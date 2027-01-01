@@ -31,7 +31,7 @@ AS.NEXT=function(host,o={}){
   const right=()=>[...host.querySelectorAll(".good,.cb-end")].find(e=>(e.classList.contains("cb-end")||named(e,"-bar"))&&shown(e))||null;
   /* the next question that is not done, from this one on and then from the start */
   function usual(){ const n=nav(); if(!n) return null; const B=[...n.querySelectorAll("[data-i]")], Q=B.filter(b=>/^\d+$/.test(b.dataset.i)&&!b.classList.contains("free")), at=Q.findIndex(b=>b.getAttribute("aria-current")==="true"); if(at<0||!Q[at].classList.contains("done")) return null;
-    for(let i=1;i<Q.length;i++){ const b=Q[(at+i)%Q.length]; if(!b.classList.contains("done")) return {label:"Next",go:()=>{ const n=nav(); n.querySelector(`[data-i="${b.dataset.i}"]`).click(); }}; } const more=B.find(b=>b.dataset.i==="more"); return more?{label:"New Set",go:()=>more.click()}:null; }
+    for(let i=1;i<Q.length;i++){ const b=Q[(at+i)%Q.length]; if(!b.classList.contains("done")) return {label:"Next",go:()=>{ const n=nav(); n.querySelector(`[data-i="${b.dataset.i}"]`).click(); }}; } const more=B.find(b=>b.dataset.i==="more"); return more?{label:"New set",go:()=>more.click()}:null; }
   function find(){ if(!right()) return null; const u=o.next?o.next():undefined; return u===undefined?usual():u; }
   const off=()=>{ if(btn&&btn.classList.contains("bx-next")){ btn.classList.remove("bx-next"); btn.textContent="Check"; btn.style.minWidth=""; } if(low){ low.remove(); low=null; } on=null; };
   function look(){ due=0; if(!host.isConnected) return; const n=find(), b=check(); if(!n||!b){ if(on) off(); return; } if(btn!==b) off(); if(!on) since=performance.now(); btn=b;
