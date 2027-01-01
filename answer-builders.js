@@ -525,7 +525,7 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false&&(Qs.length>1
   $(".bld-check").addEventListener("click",()=>check());
   /* work done in another tab shows up here */
   window.addEventListener("storage",function f(e){ if(!host.isConnected){ window.removeEventListener("storage",f); return; } if(e.key!==key&&e.key!==null) return; const was=JSON.stringify(mem.d[id()]||0); mem=load(); if(JSON.stringify(mem.d[id()]||0)!==was) board.set(mem.d[id()],Q(),at()); show(); });
-  show(); return {pad:board,go,level:toLevel,check,grade:()=>grade(Q(),board.get(),at())}; }
+  show(); if(AS.NEXT) AS.NEXT(host); return {pad:board,go,level:toLevel,check,grade:()=>grade(Q(),board.get(),at())}; }
 /* an answer without the ids and the order of its parts */
 const plain=S=>S.t!=null?S.t.replace(/\s+/g," ").trim():S.T?S.T.map(t=>[t.d,t.k,t.k==="nuclide"?[t.a,t.z,t.s]:coef(t.c)||t.c].join()).sort():S.v?Object.keys(S.v).sort().map(k=>k+String(linear(S.v[k])||S.v[k])):S;
 const on=f=>(q,...a)=>{ const l=f==="build"?a[0]:a[1], Q=atLevel(q,l); return kind(Q)[f](Q,a[0]); }, grade=on("grade"), build=on("build"), figure=(S,q,l)=>{ if(typeof document!=="undefined") styles(); return on("figure")(q,S,l); }, ask=(host,q,o={})=>quiz(host,[q],Object.assign({levels:false,level:q.level||3},o));

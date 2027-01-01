@@ -497,6 +497,6 @@ AS.DOT.quiz=function(host,Qs,o={}){ const key=o.key||"lewis-builder-v2"; let mem
   function show(){ $(".ldb-q p").innerHTML=cur==="free"?"Draw any atom, ion or molecule.":rich(Qs[cur].ask); nav(); model(); }
   $(".ldb-nav").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b) return; cur=b.dataset.i==="free"?"free":+b.dataset.i; mem.at=cur; keep(); pad.set(mem.d[cur]); show(); });
   $(".ldb-check").addEventListener("click",()=>{ const r=AS.DOT.check(pad.get(),cur==="free"?{}:Qs[cur]); if(cur!=="free"){ if(r.ok) mem.ok[cur]=1; else { delete mem.ok[cur]; const S=pad.get(), w=AS.DOT.sig(S); if(S.atoms.length&&mem.w[cur]!==w){ mem.w[cur]=w; mem.t[cur]=(mem.t[cur]||0)+1; } } } keep(); pad.say(r.ok?"good":"bad",`<span>${AS.FB?AS.FB.words(r.ok,r.msg):r.msg}</span>`,r.bad); nav(); model(); });
-  show(); const recolor=map=>{ Object.assign(COL,map); host.querySelectorAll(".ldb-pt [data-p]").forEach(b=>b.innerHTML=ballIcon(b.dataset.p.slice(3))); pad.redraw(); model(); };
+  show(); if(AS.NEXT) AS.NEXT(host); const recolor=map=>{ Object.assign(COL,map); host.querySelectorAll(".ldb-pt [data-p]").forEach(b=>b.innerHTML=ballIcon(b.dataset.p.slice(3))); pad.redraw(); model(); };
   return {pad,recolor,go:i=>{ cur=i; pad.set(mem.d[cur]); show(); }}; };
 })();

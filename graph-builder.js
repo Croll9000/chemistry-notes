@@ -441,5 +441,5 @@ G.quiz=function(host,Qs,o={}){ const free=o.free?Qs.length:-1, id=i=>i===free?"f
   const go=i=>{ const k=id(i); cur=i; mem.at=k; P.forEach((p,n)=>p.hidden=n!==i); nav(); keep(); if(!pads[i]){ const q=Qs[i]; pads[i]=G.build(P[i],Object.assign({},q,{bare:true,tries:mem.t[k]||0,onChange:v=>{ if(quiet) return; mem.d[k]=v; keep(k); if(q.onChange) q.onChange(v); },onCheck:r=>{ if(i!==free){ if(r.score===r.of) mem.ok[k]=1; else if(!r.again) mem.t[k]=(mem.t[k]||0)+1; } keep(k); nav(); if(q.onCheck) q.onCheck(r); }})); if(mem.d[k]) pads[i].set(mem.d[k]); } };
   /* work done in another tab shows up here too */
   addEventListener("storage",e=>{ if(e.key!==key||!e.newValue) return; const old=mem, same=(a,b)=>JSON.stringify(Object.assign({},a,{min:0}))===JSON.stringify(Object.assign({},b,{min:0})); mem=read(); mem.at=old.at; nav(); quiet=true; pads.forEach((p,i)=>{ const v=mem.d[id(i)]; if(v&&!same(v,old.d[id(i)])) p.set(v); }); quiet=false; });
-  B.forEach((b,i)=>b.addEventListener("click",()=>go(i))); go(cur); return {pads,go}; };
+  B.forEach((b,i)=>b.addEventListener("click",()=>go(i))); go(cur); if(window.AS&&AS.NEXT) AS.NEXT(host); return {pads,go}; };
 })();

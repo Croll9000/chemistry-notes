@@ -88,5 +88,5 @@ X.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"builder-questions", f
   function check(){ const S=board.get(), q=Q(), k=id(), r=X.grade(q,S,at()); let t=r.msg||""; if(cur!=="free"){ if(r.ok) mem.ok[k]=X.sig(q,S); else { delete mem.ok[k]; if(!r.wait&&!r.almost){ const w=X.sig(q,S); if(mem.w[k]!==w){ mem.w[k]=w; mem.t[k]=(mem.t[k]||0)+1; } if(mem.t[k]>1&&r.look) t+=" "+r.look; } } mem.d[k]=S; mem.f[k]=print(q); } keep();
     board.say(r.ok?"good":r.wait||r.almost?"ask":"bad",`<span>${r.note?"":r.ok?"Correct. ":r.almost?"Almost. ":r.wait?"Not yet. ":"Not quite. "}${X.rich(t)}</span>`,r.bad,r.field||r.ok); nav(); model();
     /* on a small screen the message can be below the window */ const bar=$(".ldb-bar"), b=bar&&bar.getBoundingClientRect(); if(b&&(b.bottom>innerHeight-4||b.top<70)) scrollBy({top:b.bottom>innerHeight-4?b.bottom-innerHeight+16:b.top-90,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); if(o.onCheck) o.onCheck(r,mem.t[k]||0); }
-  $(".ldb-check").addEventListener("click",()=>check()); open(); return {get pad(){ return board; },go,level,check}; };
+  $(".ldb-check").addEventListener("click",()=>check()); open(); if(AS.NEXT) AS.NEXT(host); return {get pad(){ return board; },go,level,check}; };
 })();
