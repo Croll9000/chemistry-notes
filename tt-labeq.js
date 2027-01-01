@@ -2062,7 +2062,7 @@ make("cathodeRayTube",560,270,(q)=>{ const {o,p,l,b,e,grd}=q, on=o.field!==false
   return {w:560,h:264,full:g,layers:[BK,g.slice(BK.length)]}; });
 /* the gold foil experiment, seen from straight above: the lead block, the foil and the round screen that flashes */
 /* the gold foil experiment from the side and above. The front of the screen is lower than the foil, so that you can see inside */
-const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, by=fy-44, AL="#0070C0", U=Math.PI/180, F=v=>v.toFixed(1), P=(a,k,y)=>[cx+RX*k*Math.cos(a*U),fy+y+RY*k*Math.sin(a*U)], S=(a0,a1,k,y,rev)=>{ const L=Array.from({length:41},(_,i)=>P(a0+(a1-a0)*i/40,k,y).map(F).join(" ")); return (rev?L.reverse():L).join("L"); };
+const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, by=fy-44, AL="#e8590c", U=Math.PI/180, F=v=>v.toFixed(1), P=(a,k,y)=>[cx+RX*k*Math.cos(a*U),fy+y+RY*k*Math.sin(a*U)], S=(a0,a1,k,y,rev)=>{ const L=Array.from({length:41},(_,i)=>P(a0+(a1-a0)*i/40,k,y).map(F).join(" ")); return (rev?L.reverse():L).join("L"); };
   const G0=166, G1=194, K=.93, SC=o.screen||"#ffffff";
   /* the round base, the inner side of the back wall, and its top edge */
   let g=`<ellipse cx="${cx+4}" cy="${fy+8}" rx="${RX+8}" ry="${RY+7}" fill="#0f1417" opacity=".16"/>`+e(cx,fy+3,RX+5,RY+5,grd("v","#868e96","#495057"),1)+e(cx,fy,RX*K,RY*K,grd("v","#dfe4e8","#f4f6f7"),.7);
@@ -2082,7 +2082,7 @@ const foilSide=({o,p,l,b,e,grd})=>{ const cx=340, fy=212, RX=160, RY=58, H=62, b
   g+=front(0,G0)+l(`M${S(38,80,1.03,-H*.24)}`,"#fff",2.4,.4);
   if(o.labels) return {w:520,h:330,full:g+tag([[70,236,"alpha particle"],[70,253,"source in lead"],[cx,fy-92,"gold foil"],[cx,300,"the front of the screen is cut lower"],[cx,120-26,"screen flashes where a particle hits"]].slice(0,2).concat([[cx,302,"screen, cut lower in front"],[cx,86,"gold foil","middle",`M${cx} 91V${fy-72}`]]))};
   return {w:520,h:290,full:g}; };
-make("goldFoil",520,330,(q)=>{ if(q.o.view==="side") return foilSide(q); const {o,p,l,b,e,grd}=q, cx=340, cy=164, R=146, AL="#0070C0", U=Math.PI/180, at=(a,r)=>[+(cx+r*Math.cos(a*U)).toFixed(1),+(cy+r*Math.sin(a*U)).toFixed(1)], arc=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`, open=165;
+make("goldFoil",520,330,(q)=>{ if(q.o.view==="side") return foilSide(q); const {o,p,l,b,e,grd}=q, cx=340, cy=164, R=146, AL="#e8590c", U=Math.PI/180, at=(a,r)=>[+(cx+r*Math.cos(a*U)).toFixed(1),+(cy+r*Math.sin(a*U)).toFixed(1)], arc=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`, open=165;
   /* a dark metal ring with a coating of zinc sulfide on its inner side (o.screen = its color) on its inner side. The gap at the left lets the beam in */
   const BT=s=>s.replace(/stroke-linecap="round"/g,'stroke-linecap="butt"'), ringBig=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`;
   let g=BT(l(ringBig(R,open),INK,26))+BT(l(ringBig(R,open-.8),"#5c636a",21.6))+BT(l(ringBig(R+5,open-3),"#aab4bc",2.2,.75))+BT(l(ringBig(R-8,open-.4),INK,9))+BT(l(ringBig(R-8.6,open-.8),o.screen||"#ffffff",6.4));
@@ -11591,30 +11591,6 @@ art("heatedWater",280,330,(o={})=>{ const t=o.t==null?22:+o.t, hot=Math.max(0,Ma
 /* petBottle also returns top and foot = its highest and lowest line, and x0, x1 (the shrunk bottle, hot: true, doesn't) */
 { const was=EQ.petBottle, f=(o={})=>{ const it=was(o), k=it.w/130; return o.hot?it:{...it,top:9.700*k,foot:263.500*k,x0:21.500*k,x1:108.500*k}; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ.petBottle=f; }
 
-/* the Mars Climate Orbiter at Mars in 1999: the planned path (226 km above the surface at its lowest point) and the real path (about 57 km).
-   The planet, the thin atmosphere (up to 125 km) and both heights are at one scale: 700 units are the radius of Mars, 3390 km. Each path is a true flyby curve around the middle of Mars. The spacecraft is drawn much larger.
-   labels = false: without words. more: planned and real = the lowest point of each path, ground = the surface under it, km = the length of 1 km */
-EQ.marsFlyby=EQ.marsFlyby||(()=>({g:"",w:640,h:330}));
-art("marsFlyby",640,330,(o={})=>{ const R=700, K=R/3390, cx=340, gy=172, cy=gy+R, BL="#005EA3", RD="#C40000", id="mf"+(EQ.zb=(EQ.zb||0)+1);
-  /* r = rp(1+e)/(1+e cos t), e = 1 + rp v²/GM with v = 2.65 km/s */
-  const pt=(h,t)=>{ const rp=3390+h, ec=1+rp*2.65*2.65/42828, r=rp*(1+ec)/(1+ec*Math.cos(t))*K; return [cx+r*Math.sin(t),cy-r*Math.cos(t)]; };
-  const PA=(h,a,z)=>"M"+Array.from({length:41},(_,i)=>pt(h,a+(z-a)*i/40).map(F).join(" ")).join("L");
-  const CI=r=>`M${cx-r} ${cy}A${r} ${r} 0 1 1 ${cx+r} ${cy}A${r} ${r} 0 1 1 ${cx-r} ${cy}Z`, AR=(h,t,c)=>{ const a=pt(h,t-.004), q=pt(h,t), an=Math.atan2(q[1]-a[1],q[0]-a[0])*180/Math.PI; return `<path transform="translate(${F(q[0])} ${F(q[1])}) rotate(${F(an)})" d="M13 0L-5 -8.500V8.500Z" fill="${c}"/>`; };
-  const P1=pt(226,0), P2=pt(57,0), DX=7;
-  let g=b(3,3,634,324,14,"#f4f8fc",0)+p(CI(R+125*K),"#ffe3cc",0)+p(CI(R+80*K),"#ffcfa8",0)+`<path d="${CI(R+125*K)}" fill="none" stroke="#f0a070" stroke-width="1.600" stroke-dasharray="3 5" stroke-linecap="round"/>`;
-  g+=clip(CI(R),b(-400,100,1500,1500,0,"#d9622b",0)+p(`M0 262Q70 214 170 226Q250 240 330 222Q420 206 520 232Q600 250 660 300V330H520Q400 262 300 276Q180 296 90 290Q40 292 0 312Z`,"#b0451a",0)+p("M120 200Q170 186 230 192Q210 206 160 208Z","#f08a50",0)+p("M420 192Q470 190 530 210Q480 216 440 206Z","#f08a50",0)
-    +[[90,262,20],[262,203,11],[575,262,17],[396,246,12],[196,306,15],[470,300,20]].map(([x,y,r])=>e(x,y,r,r*.48,"#8f3410",0)+e(x+1,y+r*.16,r*.74,r*.28,"#f08a50",0)).join(""))+p(CI(R),"none",1.350);
-  g+=`<path d="${PA(226,-.36,.335)}" fill="none" stroke="${BL}" stroke-width="4.500" stroke-dasharray="12 8" stroke-linecap="round"/>`+AR(226,.35,BL)+`<path d="${PA(57,-.36,.155)}" fill="none" stroke="${RD}" stroke-width="4.500" stroke-linecap="round"/>`+AR(57,.17,RD);
-  /* the two heights */
-  const HT=(x,h,c)=>{ const y0=pt(h,Math.asin((x-cx)/(R+h*K)))[1]+2.500, y1=cy-Math.sqrt(R*R-(x-cx)**2)-1.500, d=`M${x} ${F(y0+(h>100?7:0))}V${F(y1-(h>100?7:0))}`; return h>100?l(d,"#ffffff",8)+l(d,c,3)+`<path d="M${x} ${F(y0)}l-5.500 9.500h11ZM${x} ${F(y1)}l-5.500 -9.500h11Z" fill="${c}"/>`:""; };
-  g+=HT(cx-34,226,BL);
-  const or=EQ.marsOrbiter({w:84}), s=pt(57,-.36); g+=`<g transform="translate(${F(s[0]-42)} ${F(s[1]-or.h/2)}) rotate(-9 42 ${F(or.h/2)})">${or.g}</g>`;
-  if(o.labels!==false){ const TG=(x,y,w,t1,t2,c)=>b(x,y,w,46,8,"#ffffff",0)+`<rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="none" stroke="${c}" stroke-width="2.500"/>`+TX(x+w/2,y+19,t1,15,c,800)+TX(x+w/2,y+38,t2,16,INK,800);
-    g+=l(`M${cx-34} 84V${F(P1[1]-5)}`,BL,2)+TG(cx-124,36,180,"planned path","226 km above Mars",BL)+l(`M${cx+70} ${F(P2[1]+5)}V204`,"#ffffff",5)+l(`M${cx+70} ${F(P2[1]+4)}V204`,RD,2.500)+TG(cx-38,204,216,"real path","about 57 km above Mars",RD)
-      +`<path id="${id}" d="M${F(cx+(R+8)*Math.sin(.2))} ${F(cy-(R+8)*Math.cos(.2))}A${R+8} ${R+8} 0 0 1 ${F(cx+(R+8)*Math.sin(.42))} ${F(cy-(R+8)*Math.cos(.42))}" fill="none"/><text font-family="Inter,Arial,sans-serif" font-weight="700" font-size="14" fill="${INK}"><textPath href="#${id}">thin atmosphere</textPath></text>`+OT(TX(86,312,"Mars",20,"#ffffff",800),INK,4); }
-  g=clip("M17 3H623Q637 3 637 17V313Q637 327 623 327H17Q3 327 3 313V17Q3 3 17 3Z",g)+b(3,3,634,324,14,"none",1.350);
-  return {g,more:k=>({planned:P1.map(v=>v*k),real:P2.map(v=>v*k),ground:[cx*k,gy*k],km:K*k})}; });
-
 /* a block seen straight from the side: only its front face shows. The bottom line is flat, so it rests on a pan, a plate or a bench with no gap.
    c = "wood" (with grain) or "metal", s = [width, height] in units */
 EQ.sideBlock=EQ.sideBlock||(()=>({g:"",w:60,h:40}));
@@ -11638,14 +11614,19 @@ EQ.onBalance=EQ.onBalance||(()=>({g:"",w:240,h:180}));
   const h=B.h+up, q=v=>v.map(z=>z*k), g=`<g transform="scale(${F(k*1000)/1000})"><g transform="translate(0 ${up})">${B.g}</g>${it.g}</g>`;
   return {g,w:240*k,h:h*k,sht:(B.sht||[]).map(([a,b,c,d])=>[a,(b*B.h+up)/h,c,d]),pan:{...B.pan,x:B.pan.x*k,y:(B.pan.y+up)*k,rx:B.pan.rx*k,ry:B.pan.ry*k},rest:q([B.rest[0],ry]),item:{x0:it.x0*k,x1:it.x1*k,top:it.top*k,foot:it.foot*k,g:`<g transform="${k===1?"":`scale(${+k.toFixed(4)}) `}translate(${F(-cx)} ${F(-ry)})">${it.g}</g>`},spot:q(it.spot)}; }; EQ.onBalance=mk; }
 
-/* the end of a finger close up, from the nail side. 10 units are 1 mm: the nail is 1 cm wide. The picture runs off at the bottom edge.
-   more: nail = {x0, x1, y0, y1} */
-EQ.fingertip=EQ.fingertip||(()=>({g:"",w:200,h:290}));
-art("fingertip",200,290,()=>{ const T=["#ffbd85","#f48f4e","#c45f26"], O="M24 290V122C24 54 56 9 100 9C144 9 176 54 176 122V290", N="M50 82C50 52 68 38 100 38C132 38 150 52 150 82V132C150 160 130 176 100 176C70 176 50 160 50 132Z";
-  let g=clip(O+"Z",b(0,0,200,290,0,T[0],0)+p("M200 290V0H128C152 34 160 78 160 126V290Z",T[1],0)+l("M66 238Q100 226 134 238M76 254Q100 246 124 254",T[2],5));
-  g+=clip(N,b(40,20,120,170,0,"#ffae9f",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+p("M128 0H170V190H60Q128 176 128 130Z","#f78c7b",0)+p("M40 20H160V72Q100 50 40 72Z","#ffffff",0)+l("M68 94V122","#ffffff",8))+l(N,INK,5);
-  g+=l(O,INK,6);
-  return {g,more:k=>({nail:{x0:50*k,x1:150*k,y0:38*k,y1:176*k}})}; });
+/* an eye from the side, looking along a line. look = "right" or "left", tilt = degrees: 20 looks down, -20 looks up. more: front = where the line of sight starts */
+EQ.eyeSide=EQ.eyeSide||(()=>({g:"",w:80,h:80}));
+art("eyeSide",80,80,(o={})=>{ const L=o.look==="left"?-1:1, t=(o.tilt||0)*L, D="M10 41Q28 17 60 20Q69 29 69 40Q69 51 60 59Q28 62 10 41Z", a=t*Math.PI/180, fx=40+L*29*Math.cos(a), fy=40+L*29*Math.sin(a);
+  const g=clip(D,p(D,"#ffffff",0)+p("M10 41Q28 52 69 46V66H10Z","#dce6ee",0)+e(64,40,9.500,15.500,"#3f86d8",1)+e(68,40,5,8.500,INK,0)+e(62,33.500,2.300,3.200,"#ffffff",0))+p(D,"none",1.350)+l("M10 41Q28 17 60 20",INK,5);
+  return {g:`<g transform="rotate(${t} 40 40)"><g transform="${L<0?"translate(80 0) scale(-1 1)":""}">${g}</g></g>`,more:k=>({front:[fx*k,fy*k]})}; });
+
+/* things to measure with a meter stick, from the side. more: top and foot = the highest and the lowest line, x0, x1 */
+EQ.bookStack=EQ.bookStack||(()=>({g:"",w:140,h:110}));
+art("bookStack",140,110,()=>{ const C=[["#ff7a70","#e5322d","#a81c1c"],["#7db6ff","#2f7de1","#1d4f99"],["#7be08c","#35b04e","#1e7a34"],["#c9a3f2","#8a4fd0","#5b2d96"],["#ffe07a","#f5b91c","#bd850a"]], X=[[4,128],[12,118],[6,124],[14,110],[9,116]], H=[22,20,23,19,20]; let y=107, g=""; for(let i=0;i<5;i++){ y-=H[i]; const [x,w]=X[i]; g+=BR(x,y,w,H[i],3,C[i],1.250,2.500,4)+b(x+12,y+2,5,H[i]-4,0,"#ffffff",0)+b(x+w-17,y+2,5,H[i]-4,0,"#ffffff",0)+l(`M${x+w*.32} ${y+H[i]/2}H${x+w*.68}`,"#ffffff",3.600); } return {g,more:k=>({top:1.650*k,foot:108.350*k,x0:2.650*k,x1:133.350*k})}; });
+EQ.trashCan=EQ.trashCan||(()=>({g:"",w:100,h:140}));
+art("trashCan",100,140,()=>{ const C=["#dbe4ee","#9fb0c3","#66788c"]; return {g:BR(40,3,20,11,4,C,1.200,2,3)+B("M13 27H87L80 133Q79.500 137 75.500 137H24.500Q20.500 137 20 133Z",C,1.350,3,7)+l([30,43,57,70].map(x=>`M${x} 40L${F(50+(x-50)*.86)} 126`).join(""),"#66788c",3.400)+l("M22 40L25 84","#ffffff",3.400)+BR(7,13,86,15,4,C,1.350,3,4),more:k=>({top:1.700*k,foot:138.5*k,x0:5.5*k,x1:94.5*k})}; });
+EQ.trafficCone=EQ.trafficCone||(()=>({g:"",w:110,h:140}));
+art("trafficCone",110,140,()=>{ const C=["#ffa45c","#ff6a13","#c24606"], D="M46 7Q46 3 50 3H60Q64 3 64 7L87 124H23Z"; return {g:B(D,C,1.350,0,8,p("M0 38H110V62H0ZM0 84H110V106H0Z","#ffffff",0)+p("M62 3L86 124H100V3Z","#1b2328",0).replace("<path",'<path fill-opacity=".16"'))+l("M51 12L46 32","#ffd9bd",3.600)+BR(5,123,100,14,4,C,1.350,3,4),more:k=>({top:1.5*k,foot:138.5*k,x0:3.5*k,x1:106.5*k})}; });
 
 /* the Sun, cut open. cut = false: only the outside */
 art("sunCore",380,240,(o={})=>{ const cut=o.cut!==false, lab=cut&&o.labels!==false, C=120, id="su"+(EQ.zb=(EQ.zb||0)+1);
@@ -13005,6 +12986,25 @@ art("dischargeTube",130,252.400,(o={})=>{ const on=o.on!==false, c=o.c||"#ff6b6b
   g+=p(T,on?c:"#dfe8f1",1.200)+l("M65 66V170","#ffffff",2.600,on?.95:.6)+BR(52,20,26,17,4,ST,1.200,3,4)+BR(59.500,34,11,9,2.500,ST,1.050,1.500,2)+BR(52,200,26,17,4,ST,1.200,3,4)+BR(59.500,193,11,9,2.500,ST,1.050,1.500,2);
   return {g:g+(o.label?TX(65,264,o.label,14,INK):""),h}; });
 /* Rutherford's gold foil experiment. view "side", labels, screen = the color of the coating, live: no particles, an animation draws them */
+if(EQ.goldFoil){ const was=EQ.goldFoil, AL="#0070C0", U=Math.PI/180, BT=s=>s.replace(/stroke-linecap="round"/g,'stroke-linecap="butt"');
+art("goldFoil",520,330,(o={})=>{ /* rays: [x0,y0,x1,y1] each, or [x0,y0,x1,y1,0] without a head. All the blue edges go first, so that the light middles join */
+  const RAY=(L,w)=>{ const D=L.map(([x0,y0,x1,y1,hd])=>{ const d=Math.hypot(x1-x0,y1-y0), c=(x1-x0)/d, q=(y1-y0)/d, H=w*2.300, N=w*1.350, P=(a,b)=>`${F(x0+c*a-q*b)} ${F(y0+q*a+c*b)}`; return [hd===0?`M${P(0,0)}L${P(d,0)}`:`M${P(0,0)}L${P(d-H+1,0)}`, hd===0?"":`M${P(d-H,-N)}L${P(d,0)}L${P(d-H,N)}Z`]; });
+    return BT(l(D.map(v=>v[0]).join(""),AL,w))+`<path d="${D.map(v=>v[1]).join("")||"M0 0"}" fill="${AL}" stroke="${AL}" stroke-width="${F(w*.55)}" stroke-linejoin="round"/>`+BT(l(D.map(v=>v[0]).join(""),"#bfe0ff",w*.42))+`<path d="${D.map(v=>v[1]).join("")||"M0 0"}" fill="#bfe0ff" stroke="#bfe0ff" stroke-width=".1" stroke-linejoin="round" ${""}/>`; };
+  const SCR=o.screen||"#ffffff", boom=(x,y,r=11)=>p([...Array(16)].map((_,i)=>{ const a=i*Math.PI/8, q=i%2?r*.52:r; return `${i?"L":"M"}${F(x+q*Math.cos(a))} ${F(y+q*Math.sin(a))}`; }).join("")+"Z","#ffd43b",.75);
+  if(o.view==="side"){ const cx=340, fy=212, RX=160, RY=58, H=62, by=fy-44, P=(a,k,y)=>[cx+RX*k*Math.cos(a*U),fy+y+RY*k*Math.sin(a*U)], S=(a0,a1,k,y,rev)=>{ const L=Array.from({length:41},(_,i)=>P(a0+(a1-a0)*i/40,k,y).map(F).join(" ")); return (rev?L.reverse():L).join("L"); }, K=.92;
+    let g=sh(cx+4,fy+10,RX+8,RY+7)+e(cx,fy+4,RX+6,RY+6,GY[2],1.250)+e(cx,fy,RX*K,RY*K,"#eef4fa",1.100)+p(`M${S(194,360,K,0)}L${S(194,360,K,-H,true)}Z`,SCR,1.150)+p(`M${S(194,360,K,-H)}L${S(194,360,1.04,-H,true)}Z`,GY[0],1.150)+p(`M${P(0,K,0).map(F).join(" ")}L${P(0,1.04,0).map(F).join(" ")}V${F(fy-H)}L${P(0,K,-H).map(F).join(" ")}Z`,GY[1],1.100);
+    g+=p("M30 146L48 128H128L110 146Z",GY[0],1.250)+p("M110 146L128 128V194L110 214Z",GY[2],1.250)+BR(30,146,80,68,3,GY,1.250,3,6)+e(119,by,4,8,"#1d242b",.9)+TX(70,by+22,"α",36,"#ffffff");
+    const ray=a=>{ const [X,Y]=P(a,K,by-fy), L=Math.hypot(X-cx,Y-by); return [cx,by,X-(X-cx)/L*11,Y-(Y-by)/L*11]; }, hit=a=>{ const [X,Y]=P(a,K,by-fy); return boom(X,Y,9); }, FW=[-62,-34,-15,0]; g+=[-128,...FW].map(hit).join("")+RAY([ray(-128),[119,by,cx,by,0]],5.800);
+    g+=e(cx,fy,20,7,ST[1],1.100)+b(cx-3.500,fy-18,7,18,1,ST[1],1)+p(`M${cx-9} ${fy-64}L${cx+9} ${fy-76}V${fy-28}L${cx-9} ${fy-16}Z`,"#ffd43b",1.250)+l(`M${cx-4.500} ${fy-59}V${fy-28}`,"#fff6cf",3)+RAY(FW.map(ray),5.800);
+    const D=`M${S(0,166,1.04,0)}L${S(0,166,1.04,-H*.42,true)}Z`; g+=p(D,GY[1],1.250)+p(`M${S(0,166,K,-H*.42)}L${S(0,166,1.04,-H*.42,true)}Z`,GY[0],1.150);
+    return o.labels?{g:g+LAB(70,236,"alpha particle")+LAB(70,254,"source in lead")+LAB(cx,304,"screen, cut lower in front")+l(`M${cx} 88V${fy-74}`,INK,2)+LAB(cx,82,"gold foil"),h:330}:{g,h:290}; }
+  const cx=340, cy=164, R=146, at=(a,r)=>[F(cx+r*Math.cos(a*U)),F(cy+r*Math.sin(a*U))], ring=(r,a)=>`M${at(-a,r).join(" ")}A${r} ${r} 0 1 1 ${at(a,r).join(" ")}`;
+  let g=BT(l(ring(R,165.300),INK,28)+l(ring(R,164.200),GY[1],22.400)+l(ring(R+7,164.200),GY[0],7)+l(ring(R-10.500,164.900),INK,10)+l(ring(R-10.500,164.200),SCR,5.400));
+  const A=[-7.500,0,7.500,38,-52,-142]; g+=e(cx,cy,34,34,ST[1],1.250)+`<path d="M${cx-25} ${cy-9}A27 27 0 0 1 ${cx-9} ${cy-25}" fill="none" stroke="#ffffff" stroke-width="3.600" stroke-linecap="round"/>`; if(!o.live) g+=A.map(a=>boom(...at(a,R-12))).join("")+RAY(A.map(a=>[cx,cy,...at(a,R-24).map(Number)]),6.400);
+  const FO=BR(cx-3.500,cy-27,7,54,1.500,["#fff3b8","#ffd43b","#e0a800"],1.050,0,0)+[cy-27,cy+27].map(y=>e(cx,y,6,6,ST[0],1.100)).join("");
+  let q=BR(16,cy-42,98,84,7,GY,1.350,4,7)+p(`M58 ${cy-8}H114V${cy+8}H58Q50 ${cy+8} 50 ${cy}Q50 ${cy-8} 58 ${cy-8}Z`,"#1d242b",1.050)+(o.live?"":RAY([[62,cy,cx,cy,0]],6.400))+e(59,cy,6,6,"#ffa94d",.9)+TX(34,cy+10,"α",30,"#ffffff");
+  if(o.labels) return {g:`<g transform="translate(0 22)">${g+q+FO}</g>`+LAB(65,cy+84,"alpha particle")+LAB(65,cy+102,"source in lead")+LAB(cx,367,"screen flashes where a particle hits")+LAB(cx,14,"seen from above")+l(`M${cx-7} ${cy+48}L${cx-19} ${cy+60}`,INK,2)+LAB(cx-22,cy+70,"gold foil",16,"end"),h:372};
+  return o.live?{g:g+q+FO,h:330,back:g+q,front:FO}:{g:g+q+FO,h:330}; }); EQ.goldFoil.before=was; }
 /* a mass spectrometer, cut open. live: no ions and no bars, an animation draws them between back and front */
 art("massSpec",716,392,(o={})=>{ const cx=286, cy=268, R=150, y=118, EY=316, DX=cx+R, C=[["#e03131",-16,4.600],["#7048e8",0,5.700],["#1c7ed6",16,6.800]], P=(a,r)=>[F(cx+r*Math.cos(a)),F(cy+r*Math.sin(a))], bt=s=>s.replace('stroke-linecap="round"','stroke-linecap="butt"'), BB=(x,Y,w,h,r,t=4,u=6)=>BR(x,Y,w,h,r,BL,1.350,t,u);
   const seg=(u,v,a,z)=>`M${P(a,u).join(" ")}A${u} ${u} 0 0 1 ${P(z,u).join(" ")}L${P(z,v).join(" ")}A${v} ${v} 0 0 0 ${P(a,v).join(" ")}Z`, arc=(r,a,z)=>`M${P(a,r).join(" ")}A${r} ${r} 0 0 1 ${P(z,r).join(" ")}`, dot=(x,Y)=>e(x,Y,7.500,7.500,"#1b438c",0)+`<circle cx="${x}" cy="${Y}" r="7.500" fill="none" stroke="#ffffff" stroke-width="2.400"/>`+e(x,Y,2.800,2.800,"#ffffff",0);
@@ -13029,7 +13029,7 @@ art("massSpec",716,392,(o={})=>{ const cx=286, cy=268, R=150, y=118, EY=316, DX=
 
 /* a calculator. show = the number on the screen, press = the key that is held down */
 art("calculator",130,206,(o={})=>{ const K=[["7","8","9","÷"],["4","5","6","×"],["1","2","3","−"],["0",".","EE","+"]], s0=String(o.show==null?"6.02E23":o.show); let g=BR(3,3,124,200,16,BL,1.350,4,6)+BR(12,14,106,38,6,GY,1.200,3,0)+LCD(17,19,96,28,s0,s0.length>9?12:17);
-  ["sin","log","(",")"].forEach((s,j)=>g+=BR(16+j*25,58,23,16,4.500,GY,1.050,2,3)+TX(27.500+j*25,69.500,s,9.500,"#ffffff"));
+  ["sin","(−)","(",")"].forEach((s,j)=>g+=BR(16+j*25,58,23,16,4.500,GY,1.050,2,3)+TX(27.500+j*25,69.500,s,9.500,"#ffffff"));
   K.forEach((r,i)=>r.forEach((s,j)=>{ const on=o.press===s, C=on?OR:s==="EE"?YE:j===3?["#e6eef6","#a9b8c7","#7f91a4"]:WH, y=79+i*23+(on?1.500:0); g+=BR(16+j*25,y,23,20,5,C,1.100,2,on?1.500:3.500)+TX(27.500+j*25,y+14,s,s==="EE"?11:14,INK); }));
   return g+BR(16,171,48,20,5,RD,1.100,2.500,3.500)+TX(40,184.500,"clear",11.500,"#ffffff")+BR(66,171,48,20,5,WH,1.100,2.500,3.500)+TX(90,186,"=",16,INK); });
 /* a stopwatch. value = seconds, pressed, r = the radius */
@@ -13853,8 +13853,7 @@ RIG("paperTowel",it=>it.w/124,()=>{ /* a 3D model: a roll 40 across from its cen
 /* a target */
 const TGT=()=>e(100,100,96.500,96.500,GY[1],1.350)+[["#ffffff",86],["#5c9bff",69],["#ffffff",52],["#5c9bff",35],["#f03e3e",18]].map(([c,r])=>e(100,100,r,r,c,1.050)).join("");
 RIG("dartboard",it=>it.w/200,()=>({g:TGT()}));
-/* dartTarget: show = "holes" marks where the darts landed with dots and leaves the darts out, so that the middle of a close group is easy to see. r = the size of a dot */
-RIG("dartTarget",it=>it.w/200,o=>({g:TGT()+(o.show==="holes"?(o.darts||[[0,0]]).map(([a,c])=>`<circle data-part="hole" cx="${F(100+a*92)}" cy="${F(100+c*92)}" r="${o.r||6.500}" fill="#1b2328" stroke="#ffffff" stroke-width="2.400"/>`).join(""):"")+(o.show==="holes"?[]:o.darts||[[0,0]]).map(([a,c])=>`<g data-part="dart" transform="translate(${F(100+a*92)} ${F(100+c*92)}) rotate(-38)">`+l("M0 0H10",INK,4)+l("M1 0H10",ST[1],1.600)+B("M36 0L42 -9H54L49 0L54 9H42Z",OR,1.100,2.500,3)+BR(9,-4,21,8,3,GY,1.050,2,2)+l("M31 0H38",INK,3.600)+"</g>").join("")}));
+RIG("dartTarget",it=>it.w/200,o=>({g:TGT()+(o.darts||[[0,0]]).map(([a,c])=>`<g data-part="dart" transform="translate(${F(100+a*92)} ${F(100+c*92)}) rotate(-38)">`+l("M0 0H10",INK,4)+l("M1 0H10",ST[1],1.600)+B("M36 0L42 -9H54L49 0L54 9H42Z",OR,1.100,2.500,3)+BR(9,-4,21,8,3,GY,1.050,2,2)+l("M31 0H38",INK,3.600)+"</g>").join("")}));
 /* a watch with hands that glow. glow = 0 to 1 */
 RIG("glowWatch",it=>it.w/120,o=>{ const k=CL(o.glow||0), D=MIX("#f8fbff","#16252b",k), G=MIX("#dfeccb","#7dff72",k), BRN=["#c98548","#96531f","#5f300d"]; let g=VBH("M38 5H82L86 62H34Z",BRN,34,86,1.300,.2,.22)+VBH("M34 138H86L81 189Q80 195 74 195H46Q40 195 39 189Z",BRN,34,86,1.300,.2,.22)+[166,177,188].map(y=>e(60,y,2.700,2.700,INK,0)).join("")+BR(107,92,11,16,3,ST,1.150,3,4)+B(RC(60,100,50),ST,1.350,5,7)+e(60,100,40,40,D,1.150);
   for(let i=0;i<12;i++){ const a=i*Math.PI/6, x=F(60+32*Math.sin(a)), y=F(100-32*Math.cos(a)); g+=(k?`<circle cx="${x}" cy="${y}" r="7" fill="#7dff72" opacity="${F(k*4)/10}"/>`:"")+`<circle cx="${x}" cy="${y}" r="${i%3?2.600:4.200}" fill="${k>.05?G:INK}"/>`; }
@@ -16142,6 +16141,15 @@ EQ.chargedPlates=(o={})=>{ const I="#3b332e", F=v=>+v.toFixed(2), P=AS.P||(()=>{
   const f=o=>{ const r=old(o); return {...r,g:r.g.replace(RX,(m,a,d,b,w,at,all)=>{ const c=/stroke="#3b332e" stroke-width="([\d.]+)"/.exec(all.slice(at+m.length)); return a+Math.round((+w+2*(c?+c[1]:2.300))*10)/10+b+w; })}; }; for(const k of Object.keys(old)) f[k]=old[k]; EQ[n]=f; }); }
 
 { const EQ=AS.LABEQ; "real iceCalorimeter bath distillation gasOverWater chromatography sepFunnel buchner hydrometerTest nailTest balloonFlask tyndallBeam enzymeColumn iodineClock no2Tubes cobaltTube twoTanks fermentFlask silverPlating cloudyCross heavyWaterTest frozenFlask fumeHood condTester electrolytic".split(" ").forEach(n=>{ const old=EQ[n]; if(!old) return; const f=(...a)=>{ const w=EQ.GLB; EQ.GLB=1; try{ return old(...a); } finally{ EQ.GLB=w; } }; for(const k of Object.keys(old)) f[k]=old[k]; EQ[n]=f; }); }
+
+(()=>{ const EQ=AS.LABEQ, {INK,F,p,l,b,clip}=EQ.KIT, RR=(x,y,w,h,r)=>`M${F(x+r)} ${F(y)}H${F(x+w-r)}Q${F(x+w)} ${F(y)} ${F(x+w)} ${F(y+r)}V${F(y+h-r)}Q${F(x+w)} ${F(y+h)} ${F(x+w-r)} ${F(y+h)}H${F(x+r)}Q${F(x)} ${F(y+h)} ${F(x)} ${F(y+h-r)}V${F(y+r)}Q${F(x)} ${F(y)} ${F(x+r)} ${F(y)}Z`;
+/* a rubber eraser from the side. len = the exact length from end to end, outline included, ht = the height. more: x0 = 0 and x1 = len */
+{ const LAY={
+  eraser:(L,H,w)=>{ const h=w/2, D=RR(h,h,L-w,H-w,H*.16), x=L*.42; return clip(D,b(0,0,L,H,0,"#ffffff",0)+b(0,H*.7,L,H,0,"#cfd9e4",0)+b(0,0,x,H,0,"#2f7de1",0)+b(0,0,x,H*.24,0,"#7db6ff",0)+b(0,H*.7,x,H,0,"#1d4f99",0)+b(x*.62,0,x*.14,H,0,"#ffffff",0))+l(`M${F(x)} ${F(h)}V${F(H-h)}`,INK,w*.9)+l(D,INK,w); }},
+  HT={eraser:[.34,26,45]}, DEF={eraser:[130,44]};
+  for(const n of Object.keys(LAY)){ const was=EQ[n], f=(o={})=>{ if(o.len==null&&was) return was(o); const s=o.len==null&&o.w?o.w/DEF[n][0]:1, L=o.len==null?DEF[n][0]*s:o.len, [a,lo,hi]=HT[n], H=o.ht||(o.len==null?DEF[n][1]*s:Math.max(lo,Math.min(hi,L*a))), w=Math.max(2,Math.min(3.200,H*.095)); return {g:LAY[n](L,H,w),w:L,h:H,x0:0,x1:L}; }; if(was){ for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; } EQ[n]=f; } }
+
+})();
 /* ---------- WHOLE LAB SETUPS. EQ.scene(name) gives {w,h,g}: the whole setup at one scale, with one outline thickness. w = its width on the page. The names are in drawings.md ---------- */
 /* ---------- SCENES: whole setups made from the finished drawings, seen straight from the side ----------
    EQ.LINE(svg, k): one outline thickness for a whole picture. Every dark outline becomes 3 k px, a small detail 2 k or 1.4 k px, whatever the size of the piece it belongs to */
