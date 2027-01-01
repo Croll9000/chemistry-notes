@@ -462,9 +462,9 @@ C["l-graphs#build"]={p:"Make a complete graph from a table of data.",
   art:t=>show(go(t,.2,.6),XY("Independent variable","Dependent variable"))+dots([[90,146],[140,124],[190,98],[240,76],[290,50]],t-.5)};
 C["l-graphs#slope"]={p:"Calculate the slope of a line, including its unit.",
   art:t=>XY("x","y")+`<path d="M70 160L310 40" stroke="#c40000" stroke-width="4"/>`+show(go(t,.8,1.3),`<path d="M110 140H270" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(190,160,"Δx",19))+show(go(t,1.6,2.1),`<path d="M270 140V60" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(292,106,"Δy",19))};
-C["l-graphs#rel"]={p:"Compare direct and inverse relationships in a table and on a graph.",
+C["l-relationships#rel"]={p:"Compare direct and inverse relationships in a table and on a graph.",
   art:t=>[0,1].map(i=>{ const x=26+i*170, u=go(t,.4+i*1.2,1.5+i*1.2); let d=""; for(let k=0;k<=30*u;k++){ const X=8+k*4; d+=(k?"L":"M")+f(x+X)+" "+f(i?166-1040/(X+2):164-X*.95); } return `<path d="M${x} 32V166H${x+142}" fill="none" stroke="${INK}" stroke-width="2.5"/>`+(u>.03?`<path d="${d}" fill="none" stroke="#c40000" stroke-width="4"/>`:"")+big(x+70,196,["Direct","Inverse"][i],18); }).join("")};
-C["l-graphs#shape"]={p:"Match a data table or description to the correct graph.",
+C["l-relationships#shape"]={p:"Match a data table or description to the correct graph.",
   art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),`<path d="M${20+i*114} 50V150H${114+i*114}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${["M20 150L104 62","M142 58Q148 136 222 140","M248 100H336"][i]}" fill="none" stroke="#c40000" stroke-width="4"/>`)).join("")+show(go(t,1.9,2.4),big(180,192,"Which graph?",21))};
 
 C["l-hypothesis#hb"]={p:"Write a testable hypothesis that answers a question.",
@@ -486,9 +486,9 @@ C["l-linearize#lin"]={p:"Linearize a graph, and use the slope to determine the c
   art:t=>{ const u=go(t,1.2,3.2); return XY("?","y")+[0,1,2,3,4,5].map(i=>{ const v=1+i*.75, Y=170-132/v, x0=80+i*42, x1=74+224*(1/v); return `<circle cx="${f(x0+(x1-x0)*u)}" cy="${f(Y)}" r="7" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`; }).join(""); }};
 
 C["l-measure#station"]={p:"Read measuring instruments to the correct number of decimal places.",
-  art:t=>{ const u=go(t,.4,1.4); return ruler(24,110,312,4,5)+`<rect x="36" y="${f(20+u*62)}" width="169" height="28" fill="#2E75D6" stroke="${INK}" stroke-width="2.5"/>`+show(go(t,1.7,2.2),`<path d="M205 78V126" stroke="#c40000" stroke-width="3"/>`+big(250,70,"2.3_ cm",22)); }};
+  art:t=>{ const u=go(t,.4,1.4); const Q=AS.LABEQ.ruler({from:0,to:4,pxu:70,fs:17,face:54}), a=17+Q.xAt(0), b=17+Q.xAt(2.34); return `<g transform="translate(17 108)">${Q.g}</g><rect x="${f(a+1.25)}" y="${f(20+u*61)}" width="${f(b-a-2.5)}" height="26" fill="#5aa9e6" stroke="${INK}" stroke-width="2.5"/>`+show(go(t,1.7,2.2),`<path d="M${f(b)} 74V126" stroke="#c40000" stroke-width="3"/>`+big(250,70,"2.3_ cm",22)); }};
 C["l-measure#record"]={p:"Choose the reading that is written to the correct decimal place.",
-  art:t=>cylinder(60,22,66,164,.56)+cards(t,[[190,30,130,44,"28 mL","#fff",19],[190,88,130,44,"28.0 mL","#fff",19],[190,146,130,44,"28.00 mL","#fff",19]],{gap:.5})};
+  art:t=>(()=>{ const C=AS.LABEQ.cylinder({max:50,value:28,h:184,tw:46,nfs:13}); return `<g transform="translate(34 8)">${C.g}</g>`; })()+cards(t,[[190,30,130,44,"28 mL","#fff",19],[190,88,130,44,"28.0 mL","#fff",19],[190,146,130,44,"28.00 mL","#fff",19]],{gap:.5})};
 
 C["l-method#lp"]={p:"Match events from the discovery of the ozone hole to the steps of an investigation.",
   art:t=>{ const P=[[180,40,"Question"],[288,92,"Test"],[246,178,"Data"],[114,178,"Conclusion"],[72,92,"New idea"]], k=Math.floor(t*1.1)%5; return `<ellipse cx="180" cy="112" rx="104" ry="72" fill="none" stroke="#7a868d" stroke-width="3"/>`+P.map((q,i)=>`<rect x="${q[0]-55}" y="${q[1]-19}" width="110" height="38" rx="4" fill="${i===k?"#ffe28a":"#fff"}" stroke="${INK}" stroke-width="2.5"/>`+big(q[0],q[1]+6,q[2],16)).join(""); }};
@@ -498,9 +498,9 @@ C["l-method#pte"]={p:"Predict the result of an experiment, and then explain what
 C["l-metric#zoom"]={p:"Compare the sizes represented by metric prefixes.",
   art:t=>{ const L=["1 km","1 m","1 mm","1 µm","1 nm"], k=Math.min(4,Math.floor(t/.9)), u=(t/.9)%1; return big(180,60,L[k],36)+[0,1,2,3].map(i=>{ const s=(i+(k<4?u:0))/4; return `<rect x="${f(180-100*s)}" y="${f(140-55*s)}" width="${f(200*s)}" height="${f(110*s)}" fill="none" stroke="#1f8aa0" stroke-width="3"/>`; }).join(""); }};
 C["l-metric#match"]={p:"Match each metric unit to the same amount of the base unit.",
-  art:t=>cards(t,[[24,30,140,44,"1 kg","#e2f4f8",20],[24,88,140,44,"1 mL","#e2f4f8",20],[24,146,140,44,"1 cm","#e2f4f8",20],[196,30,140,44,"0.01 m","#fff",20],[196,88,140,44,"1000 g","#fff",20],[196,146,140,44,"0.001 L","#fff",20]],{gap:.3})};
+  art:t=>cards(t,[[24,30,140,44,"1 kg","#e2f4f8",20],[24,88,140,44,"1 mL","#e2f4f8",20],[24,146,140,44,"1 cm","#e2f4f8",20],[196,30,140,44,"0.01 m","#fff",20],[196,88,140,44,"1,000 g","#fff",20],[196,146,140,44,"0.001 L","#fff",20]],{gap:.3})};
 C["l-metric#mconv"]={p:"Convert between metric units.",
-  art:lines([["2.5 kg = ? g",36],["× 1000 or ÷ 1000?",24]])};
+  art:lines([["2.5 kg = ? g",36],["× 1,000 or ÷ 1,000?",24]])};
 
 C["l-observe#see"]={p:"Distinguish between observations and inferences.",
   art:bins(["Observation","Inference"],{fs:20})};

@@ -8,9 +8,10 @@
 <title>Physical & Chemical Changes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=48e0723e48">
+<link rel="stylesheet" href="site.css?v=435486fff9">
 <link rel="stylesheet" href="folds.css?v=34414a959f">
 <link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
 </head>
 <body>
 <style>
@@ -148,7 +149,7 @@
 
   <section class="lab" id="sort">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Physical or Chemical?</h3></div>
-    <div id="pc-host"></div>
+    <div class="lab-b" id="pc-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -162,8 +163,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=dfd0d7bdd6"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
+<script src="site.js?v=9cfeb50288"></script>
+<script src="title-cards.js?v=dba623b97d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
@@ -224,25 +225,6 @@ A.$("#rx-art").innerHTML=U.pairFig(`<span style="color:#005ea3">Reactants: hydro
   start(EXP[0]);
 })();
 
-/* ---------- Physical or Chemical? ---------- */
-(function(){
-  const CARDS=[["Ice melting","p"],["Water boiling","p"],["Salt dissolving in water","p"],["Cutting paper","p"],["Crushing a can","p"],["Breaking glass","p"],["Water vapor condensing on a cold glass","p"],["Wood burning","c"],["Iron rusting","c"],["Baking a cake","c"],["Milk souring","c"],["Fireworks exploding","c"],["Digesting food","c"],["Baking soda and vinegar fizzing","c"]];
-  let placed=0; const total=CARDS.length;
-  const g=A.Game(A.$("#pc-host"),{how:"Drag each change into the right box, or tap a card and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=[["p","Physical change","same substance"],["c","Chemical change","new substance"]].map(([k,t,s])=>`<div class="dd-bin" data-k="${k}"><h4>${t}<span class="muted" style="font-weight:600;font-size:14px">(${s})</span></h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(CARDS).map(([t,k],i)=>({id:"c"+i,html:t,key:k})),
-      accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t}: ${c.key==="p"?"the substance is the same, only its form or phase changed.":"a new substance forms."}`,"good"); } else g.msg(`Ask: does “${t.toLowerCase()}” make a new substance?`,"bad"); }});
-    g.msg("");
-  }
-  setup();
-})();
 
 const pair=(b,a,s)=>`<span class="ch-pair">${box(b,s,{w:150,h:110,r:8,label:false})}<b style="font-size:22px;color:#0070C0">➜</b>${box(a,s+1,{w:150,h:110,r:8,label:false})}</span>`;
 
@@ -328,6 +310,10 @@ A.QSet(A.$("#lq-station"),[
 ],{id:"lq-station",title:"Lab Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("pc-host"),AS.SORT.SETS["m-changes"],{key:"cards-m-changes"});</script>
 <script>AS.U3.addSources("m-changes");AS.completion(document.querySelector(".wrap"),"m-changes");AS.chrome("m-changes");</script>
 </body>
 </html>
