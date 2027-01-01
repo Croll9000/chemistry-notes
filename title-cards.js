@@ -417,13 +417,13 @@ const balance=(x,y,v)=>`<path d="M${x} ${y}H${x+130}V${y+42}H${x}Z" fill="#dfe5e
 const fm=s=>String(s).replace(/([A-Za-z)])(\d+)/g,(m,a,b)=>a+[...b].map(d=>"₀₁₂₃₄₅₆₇₈₉"[d]).join(""));
 
 C["l-accuracy#darts"]={p:"Distinguish between accuracy and precision.",
-  art:t=>{ const A1=[[-6,4],[7,-3],[2,9]], B1=[[26,-24],[34,-18],[27,-12]], n=i=>Math.max(0,Math.min(3,Math.floor((t-.5-i*1.8)/.5)+1)); return target(94,104,70,A1.slice(0,n(0)))+target(266,104,70,B1.slice(0,n(1))); }};
+  art:t=>{ const A1=[[-.07,-.05],[.09,-.03],[0,.1]], B1=[[.38,-.5],[.53,-.42],[.41,-.33]], n=i=>Math.max(0,Math.min(3,Math.floor((t-.5-i*1.8)/.5)+1)); const D=(x,P)=>{ const Q=AS.LABEQ, g=P.length?Q.dartTarget({show:"holes",darts:P}).g:Q.dartboard().g; return `<g transform="translate(${x} 30) scale(.76)">${g}</g>`; }; return D(18,A1.slice(0,n(0)))+D(190,B1.slice(0,n(1))); }};
 C["l-accuracy#classify"]={p:"Determine whether a set of measurements is accurate, precise, both or neither.",
   art:t=>`<path d="M30 110H330" stroke="${INK}" stroke-width="3"/><path d="M180 66V154" stroke="#00853b" stroke-width="4"/>`+words(180,186,"Accepted value",{fs:17})+[236,254,268].map((x,i)=>show(go(t,.6+i*.5,.9+i*.5),`<circle cx="${x}" cy="110" r="9" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`)).join("")};
 C["l-accuracy#place"]={p:"Make a data set that is accurate, precise, both or neither.",
   art:t=>`<path d="M30 124H330" stroke="${INK}" stroke-width="3"/><path d="M180 84V164" stroke="#00853b" stroke-width="4"/>`+[90,150,300].map((x,i)=>{ const u=go(t,.4+i*.8,1.1+i*.8); return show(u*3,`<circle cx="${x}" cy="${f(40+u*84)}" r="9" fill="#2E75D6" stroke="${INK}" stroke-width="2"/>`); }).join("")};
 C["l-accuracy#calib"]={p:"Check whether an instrument is accurate by comparing its readings with a known value.",
-  art:t=>{ const u=go(t,.4,1.3), y=20+u*62; return balance(115,138,u<1?"0.00":"50.62")+`<path d="M158 ${f(y+46)}V${f(y+12)}Q158 ${f(y+8)} 166 ${f(y+8)}V${f(y)}H194V${f(y+8)}Q202 ${f(y+8)} 202 ${f(y+12)}V${f(y+46)}Z" fill="#c9ced6" stroke="${INK}" stroke-width="2.5"/>`+words(180,f(y+34),"50 g",{fs:15,math:false}); }};
+  art:t=>{ const u=go(t,.4,1.3), Q=AS.LABEQ, B=Q.balance({value:u<1?"0.00":"50.62"}), M=Q.standardMass({mass:"50 g"}); return `<g transform="translate(60 78)">${B.g}<g transform="translate(${B.pan.x-30} ${f(B.rest[1]-69.5-(1-u)*62)})">${M.g}</g></g>`; }};
 C["l-accuracy#pepr"]={p:"Calculate the percent error of a measurement.",
   art:t=>show(go(t,.2,.7),big(180,58,"measured − accepted",22)+`<path d="M58 74H282" stroke="${INK}" stroke-width="3"/>`+big(170,104,"accepted",22)+big(320,82,"× 100",22))+show(go(t,1.4,1.9),big(180,170,"= ? %",32))};
 
