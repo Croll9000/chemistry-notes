@@ -24999,7 +24999,6 @@ EQ.thermometer=function(o={}){
   let g=G.defs+`<path d="${outline}" fill="${G.glass}"${ve}/>`;
   const ly=yAt(Math.max(min,Math.min(max,val))), cw=Math.max(2.6,tw*.34), lr=br*.66;
   g+=`<path d="M${cx-cw/2} ${ly}V${bulbY-lr*.8}A${lr} ${lr} 0 1 0 ${cx+cw/2} ${bulbY-lr*.8}V${ly}Z" fill="${S.red}"${ve}/>`;
-  if(bulbY-lr-ly>14) g+=`<line x1="${r1(cx-cw*.18)}" y1="${r1(ly+6)}" x2="${r1(cx-cw*.18)}" y2="${r1(bulbY-lr)}" stroke="${S.redHi}" stroke-width="${Math.max(1,cw*.24)}" stroke-linecap="round" opacity=".8"/>`;
   g+=`<path d="M${cx-lr*.45} ${bulbY-lr*.15}A${lr*.5} ${lr*.5} 0 0 1 ${cx-lr*.05} ${bulbY-lr*.55}" fill="none" stroke="${S.redHi}" stroke-width="${Math.max(1.4,lr*.22)}" stroke-linecap="round"/>`;
   if(L!=="icon") g+=ticks({from:min,to:max,step:Math.max(o.minor||5,5),major:o.major||10,mid:0,pos:yAt,lens:[(tw-cw)*.42,(tw-cw)*.34,(tw-cw)*.26],draw:(y,len,maj,md)=>hline(cx+cw/2,y,len,maj,md,ve,1,GLINE),labelEvery:o.labelEvery||o.major||10,label:null});
   g+=glare(`M${x0+tw*.22} ${top+tw*.7}V${neck-3}`,Math.max(1.6,tw*.13),ve)+`<path d="${outline}" fill="none" ${st(sw,ve)}/>`;
@@ -51383,6 +51382,13 @@ EQ.chargedPlates=(o={})=>{ const I="#3b332e", F=v=>+v.toFixed(2), P=AS.P||(()=>{
   HT={crayon:[.15,18,34],eraser:[.34,26,45],pencil:[.11,15,30],nail:[.17,20,36],doorKey:[.32,28,45]}, DEF={crayon:[210,30],eraser:[130,44]};
   for(const n of Object.keys(LAY)){ const was=EQ[n], f=(o={})=>{ if(o.len==null&&was) return was(o); const s=o.len==null&&o.w?o.w/DEF[n][0]:1, L=o.len==null?DEF[n][0]*s:o.len, [a,lo,hi]=HT[n], H=o.ht||(o.len==null?DEF[n][1]*s:Math.max(lo,Math.min(hi,L*a))), w=Math.max(2,Math.min(3.200,H*.095)); return {g:LAY[n](L,H,w),w:L,h:H,x0:0,x1:L}; }; if(was){ for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; } EQ[n]=f; } }
 
+/* an upright meter stick, in the style of the ruler: meterStick({pxu}) with pxu = the height of 1 cm. The wood goes on past 0 and past 100, as on the ruler. end = the length of that part (19). wd = the width.
+   Hold it in front of the edge of the table or the floor, so that its 0 line is level with the surface that the object stands on.
+   more: yAt(cm), x1 = the right edge, where an object touches it, foot = the 0 line, top = the 100 line, bottom = the lower end of the wood. Without pxu it is the usual drawing. */
+{ const was=EQ.meterStick, f=(o={})=>{ if(!o.pxu) return was(o); const u=o.pxu, W=o.wd||38, E=o.end==null?19:+o.end, H=100*u+2*E, w=2.400, h=w/2, Y=c=>H-E-c*u, D=RR(h,h,W-w,H-w,2.500), C=["#fff0c4","#f9dc9c","#d29d48"], fs=o.fs||13, T=(t,y,z)=>`<text x="${F(W*.42)}" y="${F(y+z*.36)}" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="${z}" text-anchor="middle" fill="${INK}">${t}</text>`;
+    let m="",M="",L="",n=""; for(let c=0;c<=100;c++){ const d=`M${F(W-h)} ${F(Y(c))}h${c%10?c%5?-4.500:-6.500:-8.500}`; if(c%10===0) L+=d; else if(c%5===0) M+=d; else m+=d; }
+    for(let c=0;c<=100;c+=10) n+=c<100?T(c,Y(c),fs):T(c,Y(c),fs-1.800); n+=T("cm",Y(5),12).replace(/font-weight="\d+"/,'font-weight="600"').replace(/fill="[^"]*"/,'fill="#7a5a2a"');
+    return {g:clip(D,b(0,0,W,H,0,C[1],0)+b(0,0,w+3.200,H,0,C[2],0)+b(w+3.200,0,1.400,H,0,C[0],0))+l(m,"#6b5230",.9)+l(M,INK,1.300)+l(L,INK,1.800)+l(D,INK,w)+n,w:W,h:H,x0:0,x1:W,top:Y(100),foot:Y(0),bottom:H,yAt:Y}; }; if(was){ for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; } EQ.meterStick=f; }
 /* thermometer: unit = "K" writes K beside the scale in place of °C. Choose min and max for it, such as {unit: "K", min: 0, max: 430}.
    thermometer and cylinder: ufs = the size of the unit (11), so that it can be as large as the numbers */
 for(const [n,U] of [["thermometer","°C"],["cylinder","mL"]]){ const was=EQ[n], f=(o={})=>{ const it=was(o), u=n==="thermometer"&&o.unit||U, z=o.ufs; if(u===U&&!z) return it; const c=s=>s&&s.replace(new RegExp('<text x="([^"]*)"([^>]*)font-size="11"([^>]*)>'+U+'<'),(m,x,d,a)=>`<text x="${z?+x+5:x}"${d}font-size="${z||11}"${a}>${u}<`), r={...it,g:c(it.g)}; if(it.front) r.front=c(it.front); if(it.back) r.back=c(it.back); if(z) r.w=it.w+5+(z-11)*1.500; return r; }; for(const q of Object.keys(was)) f[q]=was[q]; f.before=was; EQ[n]=f; }
