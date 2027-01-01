@@ -916,6 +916,24 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Earth from space: `earth()`, `earth({atmosphere: true})`
 - Mars: `mars()`, `mars({atmosphere: true})`
 
+## Objects for animations
+These also give `parts` (pieces that can move by themselves) and `pts` (named points).
+- Small piece of a leaf with its veins: `leafVeins()`
+- Plant cells side by side, 10 in a row: `leafCells({mark: true})`
+- Eye of a penguin, close up: `penguinEye()`
+- Small blood vessels at the rim of the eye: `rimVessels()`
+- DNA threads in a nucleus: `nucleusThreads()`
+- DNA double helix in parts, 2 nm wide: `dnaHelix()`
+- One loose crystal, five shapes: `looseCrystal({of: "iodine", kind: 0})`, also "copper sulfate", "salt", "sugar" and "alum"
+- Pile of crystals, which can leave one at a time: `crystalPile({of: "iodine", left: 15})`
+- Sugar cube that dissolves: `dissolvingSugarCube({left: 0.3})`
+- Solid that has settled on the bottom: `settledLayer({of: "mud", wide: 200, tall: 16})`, also "sugar", "salt", "iodine" and "chalk"
+- Seed crystal on a thread: `seedCrystal({size: 2})`
+- Cylinder with a piston over water: `pistonOverLiquid({gas: 1})`
+- Glass tube with a gas and metal ends: `gasTube({glow: "#ff7bb0"})`, without `glow` it is off
+- Cube of water: `waterCube()`
+- Knife switch with its lever at any angle: `knifeSwitch({angle: 15})`
+
 ## Vehicles
 
 - Airbag: `airbag({time: 0.2})`
