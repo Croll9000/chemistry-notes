@@ -498,9 +498,9 @@ C["l-method#pte"]={p:"Predict the result of an experiment, and then explain what
 C["l-metric#zoom"]={p:"Compare the sizes represented by metric prefixes.",
   art:t=>{ const L=["1 km","1 m","1 mm","1 µm","1 nm"], k=Math.min(4,Math.floor(t/.9)), u=(t/.9)%1; return big(180,60,L[k],36)+[0,1,2,3].map(i=>{ const s=(i+(k<4?u:0))/4; return `<rect x="${f(180-100*s)}" y="${f(140-55*s)}" width="${f(200*s)}" height="${f(110*s)}" fill="none" stroke="#1f8aa0" stroke-width="3"/>`; }).join(""); }};
 C["l-metric#match"]={p:"Match each metric unit to the same amount of the base unit.",
-  art:t=>cards(t,[[24,30,140,44,"1 kg","#e2f4f8",20],[24,88,140,44,"1 mL","#e2f4f8",20],[24,146,140,44,"1 cm","#e2f4f8",20],[196,30,140,44,"0.01 m","#fff",20],[196,88,140,44,"1000 g","#fff",20],[196,146,140,44,"0.001 L","#fff",20]],{gap:.3})};
+  art:t=>cards(t,[[24,30,140,44,"1 kg","#e2f4f8",20],[24,88,140,44,"1 mL","#e2f4f8",20],[24,146,140,44,"1 cm","#e2f4f8",20],[196,30,140,44,"0.01 m","#fff",20],[196,88,140,44,"1,000 g","#fff",20],[196,146,140,44,"0.001 L","#fff",20]],{gap:.3})};
 C["l-metric#mconv"]={p:"Convert between metric units.",
-  art:lines([["2.5 kg = ? g",36],["× 1000 or ÷ 1000?",24]])};
+  art:lines([["2.5 kg = ? g",36],["× 1,000 or ÷ 1,000?",24]])};
 
 C["l-observe#see"]={p:"Distinguish between observations and inferences.",
   art:bins(["Observation","Inference"],{fs:20})};
