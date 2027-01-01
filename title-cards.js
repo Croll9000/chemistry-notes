@@ -462,9 +462,9 @@ C["l-graphs#build"]={p:"Make a complete graph from a table of data.",
   art:t=>show(go(t,.2,.6),XY("Independent variable","Dependent variable"))+dots([[90,146],[140,124],[190,98],[240,76],[290,50]],t-.5)};
 C["l-graphs#slope"]={p:"Calculate the slope of a line, including its unit.",
   art:t=>XY("x","y")+`<path d="M70 160L310 40" stroke="#c40000" stroke-width="4"/>`+show(go(t,.8,1.3),`<path d="M110 140H270" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(190,160,"Δx",19))+show(go(t,1.6,2.1),`<path d="M270 140V60" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>`+big(292,106,"Δy",19))};
-C["l-graphs#rel"]={p:"Compare direct and inverse relationships in a table and on a graph.",
+C["l-relationships#rel"]={p:"Compare direct and inverse relationships in a table and on a graph.",
   art:t=>[0,1].map(i=>{ const x=26+i*170, u=go(t,.4+i*1.2,1.5+i*1.2); let d=""; for(let k=0;k<=30*u;k++){ const X=8+k*4; d+=(k?"L":"M")+f(x+X)+" "+f(i?166-1040/(X+2):164-X*.95); } return `<path d="M${x} 32V166H${x+142}" fill="none" stroke="${INK}" stroke-width="2.5"/>`+(u>.03?`<path d="${d}" fill="none" stroke="#c40000" stroke-width="4"/>`:"")+big(x+70,196,["Direct","Inverse"][i],18); }).join("")};
-C["l-graphs#shape"]={p:"Match a data table or description to the correct graph.",
+C["l-relationships#shape"]={p:"Match a data table or description to the correct graph.",
   art:t=>[0,1,2].map(i=>show(go(t,.3+i*.5,.8+i*.5),`<path d="M${20+i*114} 50V150H${114+i*114}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="${["M20 150L104 62","M142 58Q148 136 222 140","M248 100H336"][i]}" fill="none" stroke="#c40000" stroke-width="4"/>`)).join("")+show(go(t,1.9,2.4),big(180,192,"Which graph?",21))};
 
 C["l-hypothesis#hb"]={p:"Write a testable hypothesis that answers a question.",
