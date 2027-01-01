@@ -4067,7 +4067,7 @@ A.ionColor=lab=>{ const t=String(lab).replace(/[\s\u200b-\u200d\u2060]/g,""); if
 /* the same look as A.SIMK.ion: the letters of one element are centered, and the charge is in a small bubble on the edge, so it never pushes them to one side */
 B.ionMark=(x,y,r,q)=>{ const n=Math.abs(q), bx=x+r*.74, by=y-r*.72, tr=Math.max(4,r*.28)*(n>1?1.3:1), a=tr*.5; return `<circle class="iq" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${tr.toFixed(1)}" fill="#fff" stroke="#1b2328" stroke-width="${Math.min(1.5,tr*.24).toFixed(2)}"/>`+(n>1?`<text x="${bx.toFixed(1)}" y="${(by+tr*.42).toFixed(1)}" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${(tr*1.2).toFixed(1)}" font-weight="800" fill="#1b2328">${n}${q>0?"+":"−"}</text>`:`<path d="M${(bx-a).toFixed(1)} ${by.toFixed(1)}h${(2*a).toFixed(1)}${q>0?`M${bx.toFixed(1)} ${(by-a).toFixed(1)}v${(2*a).toFixed(1)}`:""}" stroke="#1b2328" stroke-width="${Math.max(1.1,tr*.24).toFixed(2)}" fill="none"/>`); };
 B.ion=(x,y,pos,o={})=>{ const r=o.r||(pos?15:21), lab=o.lab||(pos?"Na⁺":"Cl⁻"), ec=!o.fill&&A.ionColor(lab), m=String(lab).match(/^([A-Z][a-z]?)([²³]?)([⁺⁻])$/), D=A.STD; if(ec&&!o.tc) o=Object.assign({},o,{tc:"#1b2328"});
-  const c=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||ec||(pos?"#2E75D6":"#E00000")}" stroke="#000" stroke-width="1.6"/>`; if(o.text===false) return `<g>${c}</g>`;
+  const c=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${o.fill||ec||(pos?"#2E75D6":"#E00000")}" stroke="${o.stroke||"#000"}" stroke-width="1.6"/>`; if(o.text===false) return `<g>${c}</g>`;
   if(m&&D&&D.letter&&[...m[1]].every(k=>D.GL[k])){ const fs=r*(m[1].length>1?.86:1); return `<g>${c}${D.letter(x,y+fs*.364,fs,m[1])}${B.ionMark(x,y,r,({"²":2,"³":3}[m[2]]||1)*(m[3]==="⁺"?1:-1))}</g>`; }
   const pm=String(lab).match(/^([A-Za-z₀-₉]+)([²³]?)([⁺⁻])$/); if(pm) return `<g>${c}<text x="${x.toFixed(1)}" y="${(y+r*.27).toFixed(1)}" text-anchor="middle" font-size="${(r*(pm[1].length>2?.74:.86)).toFixed(1)}" font-weight="800" fill="#fff" stroke="#1b2328" stroke-width="${(r*.15).toFixed(2)}" stroke-linejoin="round" paint-order="stroke" font-family="InterSupSub,Inter,Arial">${pm[1]}</text>${B.ionMark(x,y,r,({"²":2,"³":3}[pm[2]]||1)*(pm[3]==="⁺"?1:-1))}</g>`;
   return `<g>${c}<text x="${x.toFixed(1)}" y="${(y+r*.33).toFixed(1)}" text-anchor="middle" font-size="${(r*.78).toFixed(1)}" font-weight="800" fill="${o.tc||"#fff"}" font-family="InterSupSub,Inter,Arial">${lab}</text></g>`; };
@@ -4077,9 +4077,11 @@ B.battery=(cx,cy,o={})=>{ const w=o.w||64, h=o.h||26, x=cx-w/2, y=cy-h/2; return
 B.kion=(x,y,pos,r)=>B.ion(x,y,pos,pos?{r,lab:"K⁺",fill:ELC.K,tc:"#1b2328"}:{r,lab:"I⁻",fill:ELC.I,tc:"#fff"});
 /* a 3-D NaCl lattice: an n×n×n cube of alternating ions joined by lattice lines (oblique view, drawn back to front) */
 B.latticeSVG=(o={})=>{ const n=o.n||3, d=o.d||56, k2=.5, m=d*.6+3, W=(n-1)*d*(1+k2)+2*m, H=(n-1)*d*(1+k2)+2*m, X0=m, Y0=m+(n-1)*d*k2; /* the ions touch: the two radii add up to the distance between centers */
+  /* layers farther back are paler, with a lighter outline, so the front layer stands out */
+  const mix=(c,w,p)=>"#"+[1,3,5].map(q=>Math.round(parseInt(c.slice(q,q+2),16)*(1-p)+parseInt(w.slice(q,q+2),16)*p).toString(16).padStart(2,"0")).join(""), DEP=[0,.4,.68], far=(pos,k)=>{ const p=DEP[Math.min(k,2)]; return {fill:mix(A.ionColor(pos?"Na⁺":"Cl⁻"),"#ffffff",p),stroke:mix("#1b2328","#ffffff",p*.85)}; };
   const P=(i,j,k)=>[X0+j*d+k*d*k2, Y0+i*d-k*d*k2];
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${o.w||W}" style="max-width:100%;height:auto" role="img" aria-label="${o.label||"Crystal lattice of sodium chloride: a repeating 3-dimensional arrangement of alternating Na+ and Cl- ions"}">`;
-  for(let k=n-1;k>=0;k--) for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const [x,y]=P(i,j,k), pos=(i+j+k)%2===0; s+=B.ion(x,y,pos,{r:pos?d*.41:d*.59,text:k===0}); }
+  for(let k=n-1;k>=0;k--) for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const [x,y]=P(i,j,k), pos=(i+j+k)%2===0; s+=B.ion(x,y,pos,Object.assign({r:pos?d*.41:d*.59,text:k===0},k?far(pos,k):{})); }
   return s+`</svg>`; };
 
 /* ---------- Push the Lattice: shift the top layers; like charges line up and repel, so the crystal splits (brittle) ---------- */
