@@ -17,17 +17,17 @@ header.top .who{margin-top:6px;font-size:16px;font-weight:500}
 nav{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 nav[hidden]{display:none}
 nav button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
-nav button.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff;font-weight:600}
+nav button.on{background:var(--teal);border-color:var(--teal-deep);color:#fff;font-weight:600}
 nav button.rt{margin-left:auto;border-color:var(--teal-deep);color:var(--teal-ink);font-weight:600}
 .band{background:var(--teal);color:#fff;border-radius:12px 12px 0 0;padding:10px 20px;font-size:23px;font-weight:600;margin-top:18px}
 .band.top0{margin:-16px -18px 14px}
 .bandp{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px 20px;color:var(--body)}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:#fff}
 .qh{display:flex;gap:12px;align-items:flex-start}
-.chip{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--teal-deep);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.chip{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
 .qp{flex:1;font-size:19px;font-weight:500;padding-top:2px;min-width:0}
 .pts{display:block;font-size:14px;font-weight:400;color:#5b6b78}
-button.chk,button.big{background:var(--teal-deep);color:#fff;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;flex:0 0 auto}
+button.chk,button.big{background:var(--teal);color:#fff;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;flex:0 0 auto}
 button.chk:disabled{background:#c6d3d8;cursor:default}
 button.big{padding:12px 24px;font-size:18px}
 button.plain{background:#fff;border:1.5px solid var(--teal-deep);color:var(--teal-ink);border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
@@ -110,7 +110,7 @@ table.dt td{border-top:1.5px solid var(--line);padding:7px 18px;text-align:cente
 /* Reference Tables and calculator windows */
 .win{position:fixed;z-index:60;background:#fff;border:2px solid var(--teal-deep);border-radius:12px;box-shadow:0 8px 26px rgba(14,95,114,.25);max-width:calc(100vw - 16px)}
 .win[hidden]{display:none}
-.wh{display:flex;align-items:center;gap:10px;background:var(--teal-deep);color:#fff;font-weight:600;font-size:16px;padding:7px 8px 7px 14px;border-radius:9px 9px 0 0;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.wh{display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;font-weight:600;font-size:16px;padding:7px 8px 7px 14px;border-radius:9px 9px 0 0;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
 .wh button{margin-left:auto;background:#fff;color:var(--teal-ink);border:0;border-radius:7px;font:inherit;font-size:15px;padding:4px 11px;cursor:pointer}
 .wb{padding:10px}
 .wbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
@@ -124,6 +124,6 @@ table.dt td{border-top:1.5px solid var(--line);padding:7px 18px;text-align:cente
 #calc output{display:block;text-align:right;font:600 24px/1.4 var(--math);min-height:34px;padding:2px 6px}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .keys button{font-size:17px;padding:8px 0}
-.keys button.eq{background:var(--teal-deep);color:#fff}
+.keys button.eq{background:var(--teal);color:#fff}
 @media(max-width:700px){.read .two{grid-template-columns:1fr}.read figure{max-width:320px}}
 @media(max-width:600px){.eqn,.wr,.key{margin-left:0}.work{flex-wrap:wrap}.ff input{width:112px;font-size:18px}.eqn{gap:8px 6px;font-size:20px}.eqn>span{gap:5px}.eqn input{width:46px}.ff select{width:132px}.read{padding:14px}.fb{margin-left:0}nav button.rt{margin-left:0}#rt{width:100%}}

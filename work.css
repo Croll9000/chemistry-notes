@@ -6,7 +6,7 @@
 .wo ol.wo-s{list-style:none;margin:10px 0 0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:8px}
 .wo .wo-s>li{position:relative;display:grid;grid-template-columns:minmax(140px,23%) minmax(0,1fr);gap:4px 18px;align-items:center;margin:0;min-height:58px;padding:10px 10px 10px 30px;border:1px solid var(--line,#cfdde1);border-left:5px solid var(--teal,#0E5F72);border-radius:12px;background:#fff;outline:0}
 .wo .wo-s>li::before{content:none}
-.wo-i{position:absolute;left:-20px;top:50%;width:34px;height:34px;transform:translateY(-50%);display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:var(--teal-deep,#0b4c5b);color:#fff;font-size:16px;font-weight:800;box-shadow:0 0 0 2px var(--teal,#0E5F72)}
+.wo-i{position:absolute;left:-20px;top:50%;width:34px;height:34px;transform:translateY(-50%);display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:var(--teal-btn,var(--teal-deep));color:#fff;font-size:16px;font-weight:800;box-shadow:0 0 0 2px var(--teal,#0E5F72)}
 .wo-say{font-size:16px;font-weight:600;line-height:1.4}.wo-say b{font-weight:600}.wo-say .hs-note{display:block;margin-top:4px}.wo-say small{display:block;margin-top:2px;color:var(--ink,#1b2328);font-size:14px;font-weight:400}/* the work stands out from the directions in a pale box */
 .wo-do{--room:calc(77cqw - 96px);align-self:stretch;justify-content:center;min-width:0;padding:10px 14px;border:1px solid #e1eaf0;border-radius:10px;background:#f4f8fb;font-size:20px;line-height:1.35;display:flex;flex-direction:column;align-items:center;text-align:center}
 :is(.note.enr,.lab.enr,details.enr-box,li.enr-i,.enr-scope,body.enr-page,.wo-enr) .wo-do{border-color:#e9e2f3;background:#f9f6fd}.wo-do>*{max-width:100%}
