@@ -64,7 +64,7 @@ D.animSteps=host=>{ const w=560, h=392, WAT=[[366,140,30],[424,122,160],[424,184
   D.slide(host,{max:3,ms:9000,lab:"Steps of dissolving",marks:["Start","Step 1","Step 2","Step 3"],draw,cap:u=>stage(u,["The ions are held together by attractions, and so are the water molecules.","<b>Step 1:</b> The solute particles have separated. <b class=\"dsv-ab\">Energy is absorbed.</b>","<b>Step 2:</b> The water molecules have moved apart to make room. <b class=\"dsv-ab\">Energy is absorbed.</b>","<b>Step 3:</b> Water molecules surround each solute particle. <b class=\"dsv-re\">Energy is released.</b>"])}); };
 
 /* the asset library's beaker without its marks, with the particles inside. The front has no liquid, so the colors of the particles stay the same */
-const inBeaker=(w,h,fill,x,y,inner)=>{ const Q=A.LABEQ, o={level:"scene",w,h,marks:false}; return Q.at(Q.beaker({...o,fill,part:"back"}),x,y)+inner+Q.at(Q.beaker({...o,fill:0,part:"front"}),x,y); };
+const inBeaker=(w,h,fill,x,y,inner)=>{ const Q=A.LABEQ, o={level:"scene",w,h,marks:false}; return Q.at(Q.beaker({...o,fill,part:"back"}),x,y)+inner+Q.at(Q.beaker({...o,fill:0,part:"front"}),x,y).replace(/fill="none" stroke="#ffffff"/g,'fill="none" stroke="#ffffff" stroke-opacity=".45"'); };
 /* salt and sand in two beakers: the slider is the time */
 D.animSoluble=host=>{ const w=350, h=262, SALT=[["Na",116,154,80,100],["Cl",156,154,150,92],["Na",196,154,222,104],["Cl",236,154,282,96],["Cl",116,193,74,178],["Na",156,193,142,168],["Cl",196,193,210,182],["Na",236,193,276,174]];
   const SAND=[[60,216,9],[82,214,11],[106,215,10],[130,213,12],[156,214,11],[181,215,10],[205,213,12],[231,214,11],[255,215,10],[278,214,11],[118,195,10],[143,193,11],[168,195,10],[192,193,11],[217,195,10],[180,176,9],[156,176,10]];
