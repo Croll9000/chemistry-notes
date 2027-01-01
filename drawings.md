@@ -921,7 +921,7 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Small piece of a leaf with its veins: `leafVeins()`
 - Plant cells side by side, 10 in a row: `leafCells({mark: true})`
 - Eye of a penguin, close up: `penguinEye()`
-- Small blood vessels at the rim of the eye: `rimVessels()`
+- Small blood vessels at the rim of the eye: `rimVessels()`, a piece that is 4 mm wide: `rimVessels({mm: true})`
 - DNA threads in a nucleus: `nucleusThreads()`
 - DNA double helix in parts, 2 nm wide: `dnaHelix()`
 - One loose crystal, five shapes: `looseCrystal({of: "iodine", kind: 0})`, also "copper sulfate", "salt", "sugar" and "alum"
@@ -939,8 +939,10 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Mitochondrion from above: `mitochondrionTop()`
 - Red blood cell of a bird: `birdBloodCell()`
 - DNA wound around proteins: `dnaBeads()`, from farther away: `dnaBeads({far: true})`
-- Blood vessel of a bird, cut open: `bloodVesselCells()`, a piece that is 0.1 mm long: `bloodVesselCells({long: 600})`
+- Blood vessel of a bird, cut open: `bloodVesselCells()`, a piece that is 0.1 mm long: `bloodVesselCells({long: 600})`, a vessel that is 0.1 mm wide: `bloodVesselCells({wide: true})`
 - Emperor penguin, 1 meter tall: `penguin()`
+- Sunflower, 1 meter tall: `sunflower()`
+- Sunflower leaf, close up: `sunflowerLeaf()`
 - Knife switch with its lever at any angle: `knifeSwitch({angle: 15})`
 
 ## Vehicles
