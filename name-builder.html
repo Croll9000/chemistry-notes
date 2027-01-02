@@ -17,18 +17,20 @@
 <body>
 <main class="wrap">
   <section class="hero">
-    <div class="hero-t"><span class="eyebrow">Practice</span><h1>Naming and Formula Builder</h1><p>Write the name of a compound from its formula, or the formula from its name.</p></div>
+    <div class="hero-t"><span class="eyebrow">Practice</span><h1 id="names-title">Naming and Formula Builder</h1><p>Write the name of a compound from its formula, or the formula from its name.</p></div>
   </section>
   <section class="lab" id="names"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Name the Compound or Write Its Formula</h3></div><div class="lab-b"><div id="names-host"></div></div></section>
+  <section class="lab" id="own"><div class="lab-h"><h3>Make Your Own List</h3></div><div class="lab-b"><div id="own-host"></div></div></section>
 </main>
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=9e1d8751d8"></script>
+<script src="site.js?v=99995851a4"></script>
 <script src="builder-next.js?v=5350f33c71"></script>
 <script src="lewis-builder.js?v=483160e3a6"></script>
 <script src="organic-builder.js?v=d20aaaabdd"></script>
 <script src="naming.js?v=fb1fe8514b"></script>
-<script src="name-builder.js?v=ee210acae3"></script>
-<script>AS.NAMES.quiz(document.getElementById("names-host"),AS.NAMES.SETS,{key:"name-builder"});</script>
+<script src="name-builder.js?v=4deab3a824"></script>
+<script src="name-list.js?v=cdca056206"></script>
+<script>AS.NAMES.page({host:"#names-host",own:"#own",ownHost:"#own-host",title:"#names-title"});</script>
 </body>
 </html>
