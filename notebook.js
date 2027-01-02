@@ -54,7 +54,6 @@ NB.TOOLS=[
  built("reaction","Chemical Equation",'<path d="M3 12h3M4.500 10.500v3M9 12h11M16.500 8.500L20 12l-3.500 3.500"/>',[],{check:s=>balance(s.t,"reaction")}),
  built("half","Half-Reaction",'<path d="M4 12h9M10 8.500l3.500 3.500-3.500 3.500"/><circle cx="18" cy="12" r="3.500"/><path d="M16.500 12h3"/>',[],{check:s=>balance(s.t,"half")}),
  built("nuclear","Nuclear Equation",'<circle cx="9" cy="10" r="3"/><circle cx="14.500" cy="9.500" r="3"/><circle cx="11.500" cy="14.500" r="3"/><path d="M17 17l4 4M18 21h3v-3"/>',[],{check:s=>balance(s.t,"nuclear")}),
- {k:"name",name:"Name and Formula",group:"Equations",icon:'<path d="M4 17V7l6 10V7M14 9.500h6M14 14.500h6"/>',files:[LEWIS[0],"name-builder.js?v=4deab3a824"],mount:(h,s,ch)=>A.NAMES.note(h,{state:s,onChange:ch}),draw:(h,s)=>{ h.innerHTML=A.NAMES.note.figure(s); },empty:s=>!s||!String(s.f||"").trim()&&!String(s.n||"").trim(),check:s=>A.NAMES.match(s)},
  /* an ICE table that comes from a lesson. A student starts one from Table */
  built("ice","ICE Table",'<rect x="3" y="4" width="18" height="16" rx="1.500"/><path d="M8.500 4v16M3 9.300h18M3 14.700h18M5.700 6v1.500M14.800 4v16"/>',[],{hidden:true,mount:iceTable,draw:iceDraw})
 ];
