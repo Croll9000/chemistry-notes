@@ -545,10 +545,10 @@ A.blockArrow=(x1,y1,x2,y2,c,w=8)=>{ const L=Math.hypot(x2-x1,y2-y1)||1, a=Math.a
   return `<path transform="translate(${f(x1)} ${f(y1)}) rotate(${f(a)})" d="M0 ${f(-w/2)}H${f(L-h)}V${f(-k)}L${f(L)} 0L${f(L-h)} ${f(k)}V${f(w/2)}H0z" fill="${c}" stroke="#1b2328" stroke-width="1.3" stroke-linejoin="round"/>`; };
 A.eAngle = (i,j,k) => (-90 + (j+0.5)*360/k + i*17) * Math.PI/180;
 /* Bohr Model.
-   opts: p, n, shells[], size, labels (n= labels, subtle), valence (light teal behind the outermost level), ghost {shell,idx}, watch(i,j) (the electron to watch), shellIds, nucleusHit, minShells, label */
-/* light teal marks what to watch: a band behind the outermost level, or a glow around one electron */
-A.outerBand=(cx,cy,r,er)=>`<circle class="outer-band" cx="${cx}" cy="${cy}" r="${(+r).toFixed(1)}" fill="none" stroke="#40BAD2" stroke-opacity=".42" stroke-width="${(er*2+7).toFixed(1)}" pointer-events="none"/>`;
-A.watchE=(x,y,er)=>`<circle cx="${x}" cy="${y}" r="${(er*1.75+2).toFixed(1)}" fill="#40BAD2" fill-opacity=".55"/>`+A.P.electron(x,y,er);
+   opts: p, n, shells[], size, labels (n= labels, subtle), valence (pale yellow behind the outermost level), ghost {shell,idx}, watch(i,j) (the electron to watch), shellIds, nucleusHit, minShells, label */
+/* yellow marks what to watch: a pale band behind the outermost level, or a brighter circle around one electron. The two yellows differ, so both can show in the same atom */
+A.outerBand=(cx,cy,r,er)=>`<g class="outer-band" fill="none" pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${(+r).toFixed(1)}" stroke="#F2B705" stroke-width="${(er*2+6).toFixed(1)}"/><circle cx="${cx}" cy="${cy}" r="${(+r).toFixed(1)}" stroke="#FFF3B8" stroke-width="${(er*2+3.8).toFixed(1)}"/></g>`;
+A.watchE=(x,y,er)=>`<circle cx="${x}" cy="${y}" r="${(er*1.75+2).toFixed(1)}" fill="#FFEB3B" stroke="#C99700" stroke-width="${Math.min(2,er*.3).toFixed(1)}"/>`+A.P.electron(x,y,er);
 A.bohrSVG = function(o){
   const g=A.bohrGeom(o), {size,cx,cy,rings,er}=g, sh=o.shells||[];
   /* ghost = the dotted spot an electron left. That energy level keeps one slot empty so no other electron covers the old spot. */
@@ -19297,7 +19297,7 @@ add(22,{box:"Sodium has 11 electrons: 2 in the first energy level, 8 in the seco
 
 /* 23 Patterns: Group 1 Bohr Models */
 add(23,{box:"Lithium, sodium and potassium each have 1 valence electron. Each one down the group has one more energy level. As a result, they react in similar ways.",
- alt:"Bohr Models of lithium (2-1), sodium (2-8-1) and potassium (2-8-8-1). Each has one valence electron in a light teal level, and each has one more energy level than the one above it.",
+ alt:"Bohr Models of lithium (2-1), sodium (2-8-1) and potassium (2-8-8-1). Each has one valence electron in a pale yellow level, and each has one more energy level than the one above it.",
  art:()=>rowB(...[[3,"Li  2-1"],[11,"Na  2-8-1"],[19,"K  2-8-8-1"]].map(([Z,l])=>col(scale(tb(Z),.55),cap(l,{c:C.ink}))))});
 
 /* 24 Why valence electrons matter: stable vs. reactive */
