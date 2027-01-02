@@ -67,6 +67,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Balance: `balance()`
 - Balance, turned off: `balance({on: false})`
 - Calculator: `calculator()`
+- Celsius and Kelvin thermometers with a close-up of their marks: `thermometersZoom()` (also `from`, `to`, `value`, `min`, `max`, and `steps: false` for no arrows)
 - Celsius and Kelvin thermometers, side by side: `twoThermometers({value: 25})` (also `min`, `max` and `marks`)
 - Digital thermometer: `digitalThermometer()`
 - Graduated cylinder: `cylinder()`
