@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Table Builder</title>
+<meta name="description" content="Fill in data tables, ICE tables and other tables, graph the data, and make new tables.">
+<meta name="claude:search" content="Table builder for chemistry class. Students fill in data tables, ICE tables and before, change, after tables that check each box and give hints. Values can be plotted automatically with a best-fit line or curve, or students can graph them by hand. A table maker lets a teacher choose the boxes and the graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="site.css?v=435486fff9">
+<link rel="stylesheet" href="lewis-builder.css?v=45c4422d07">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-t"><span class="eyebrow">Practice</span><h1>Table Builder</h1><p>Fill in each table, then check your work. Some tables are also graphed.</p></div>
+  </section>
+
+  <section class="lab" id="tables"><div class="lab-h"><span class="tag t-prac">Practice</span><h3>Tables</h3></div><div class="lab-b" id="tb-host"></div></section>
+
+  <section class="lab" id="make"><div class="lab-h"><span class="tag t-prac">For teachers</span><h3>Make a Table</h3></div><div class="lab-b" id="tm-host"></div></section>
+</main>
+<script>window.SITE_MODE="gsites";</script>
+<script src="site.js?v=9cfeb50288"></script>
+<script src="answer-builders.js?v=2b49dd0bf0"></script>
+<script src="graph-builder.js?v=78ad2255db"></script>
+<script src="builder-shell.js?v=8ad3f6f944"></script>
+<script src="table-builder.js?v=29641c0ef9"></script>
+<script src="table-editor.js?v=f96dde0196"></script>
+<script src="table-questions.js?v=b799db1674"></script>
+<script src="table-maker.js?v=be1edb62f1"></script>
+<script>AS.SHELL.quiz(document.getElementById("tb-host"),AS.DATA.Q,{key:"table-builder",free:AS.DATA.FREE,freeName:"Free table"}); AS.DATA.maker(document.getElementById("tm-host"));</script>
+</body>
+</html>
