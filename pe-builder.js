@@ -199,7 +199,7 @@ const CSS=`
 .peb *{box-sizing:border-box}.peb button{font:inherit;color:inherit;cursor:pointer}.peb :focus-visible{outline:3px solid #e07b00;outline-offset:2px}.peb [hidden]{display:none!important}.peb sub,.peb sup{font-size:.72em;line-height:0}
 .peb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .peb-nav button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--peb-line);border-radius:19px;background:#fff;color:var(--peb-deep);font-weight:600}
-.peb-nav button:hover{border-color:var(--peb-teal)}.peb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.peb-nav button[aria-current=true]{background:var(--peb-teal);border-color:var(--peb-teal);color:#fff}.peb-nav .free{margin-left:auto;padding:0 16px}
+.peb-nav button:hover{border-color:var(--peb-teal)}.peb-nav button.done{background:#e3f6ea;border-color:#00843c;color:#00843c}.peb-nav button[aria-current=true]{background:var(--peb-teal);border-color:var(--peb-teal);color:#fff}.peb-nav button.done[aria-current=true]{background:#00843c;border-color:#00843c}.peb-nav .free{margin-left:auto;padding:0 16px}
 .peb-q{display:flex;gap:16px;align-items:center;justify-content:space-between}.peb-q p{margin:0;font-size:20px;line-height:1.35;font-weight:600;color:var(--peb-ink);max-width:44em;text-wrap:pretty}.peb-q small{display:block;margin-top:6px;font-size:14px;font-weight:400;color:#5f6b72}
 .peb-check{flex:none;height:38px;padding:0 20px;border:0;border-radius:8px;background:var(--peb-teal);color:#fff!important;font-weight:600!important}.peb-check:hover{filter:brightness(.95)}
 .peb-main{display:grid;grid-template-columns:128px minmax(0,1fr);border:1.5px solid var(--peb-line);border-radius:12px;background:#fff;overflow:hidden}
@@ -439,5 +439,5 @@ AS.PE.quiz=function(host,Qs,o={}){ styles(); const seen={}, key=o.key||"pe-build
   const go=i=>{ cur=i; mem.at=i; keep(); pad.set(mem.d[i],Q()); show(); };
   $(".peb-nav").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b) go(b.dataset.i==="free"?"free":+b.dataset.i); });
   $(".peb-check").addEventListener("click",()=>{ const S=pad.get(), q=Q(), r=cur==="free"?read(S,q):grade(q,S), miss=!r.ok&&UNDONE.test(r.msg); if(cur!=="free"){ if(r.ok) mem.ok[cur]=1; else { delete mem.ok[cur]; const w=JSON.stringify(S); if(!same(S,full(q.start))&&w!==seen[cur]&&!miss&&!(AS.FB&&AS.FB.tone("bad",r.msg)==="ask")) mem.t[cur]=(mem.t[cur]||0)+1; seen[cur]=w; } } keep(); pad.say(r.ok?"good":miss?"ask":"bad",`<span>${miss?"Not yet. "+r.msg:AS.FB?AS.FB.words(r.ok,r.msg):r.msg}</span>`,r.bad); nav(); model(); });
-  show(); return {pad,go,grade:()=>cur==="free"?null:grade(Q(),pad.get())}; };
+  show(); if(AS.NEXT) AS.NEXT(host); return {pad,go,grade:()=>cur==="free"?null:grade(Q(),pad.get())}; };
 })();

@@ -1,5 +1,5 @@
 /* math-line.js: AS.MATHLINE, a line of math that formats itself while students type. No buttons are needed.
-   It uses math-line.css. setup.js needs it. Other tools can use the line with a reader of their own.
+   It uses math-line.css and autoformat.js. setup.js needs it. Other tools can use the line with a reader of their own.
 
    const L=AS.MATHLINE.line(host,{label, read, value, max, cls, onInput, onEnter})
      read(text) returns {html(caret, selection, wrong)}. AS.MATHLINE.reader(options) makes one for calculations
@@ -36,7 +36,7 @@ const match=(raw,i,name)=>{ let r=i, exact=true; for(let n=0;n<name.length;n++){
 const HALF={"½":".5","¼":".25","¾":".75","⅓":".33333333"}, NUM=/(?:\d[\d,]*\.?\d*|\.\d+)(?:\s*[x×*·]\s*10\s*(?:\^\s*[-+−–]?\d*|[⁰¹²³⁴-⁹⁻]+)|[eE][-+−]?\d+)?/y, TIMES=/^\s*[xX×*·•⋅](?=\s*(?:[-−–(\d.]|$))|^\s+[xX](?=\s+[A-Za-zΔ∆√%])/, OP={"×":"×","*":"×","·":"×","•":"×","⋅":"×","+":"+","-":"-","−":"-","–":"-"};
 
 /* ---------- predictions: is a digit an exponent, a subscript, a charge or a plain number? ---------- */
-const ELS=new Set("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce W Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Th U Pu Am".split(" "));
+const AF=globalThis.ChemFmt, ELS=new Set(AF.ELEMENTS);
 const FORM=/^\d*(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+(?:\^?\d*[-+−–⁺⁻]?)?$/, isForm=t=>FORM.test(t)&&t.match(/[A-Z][a-z]?/g).every(e=>ELS.has(e)), COMMON=/^(?:H2O|HCl|NaOH|KOH|HNO3|H2SO4|O2|H2|N2|CO2|NaCl|acid|base)$/;
 /* what is written as a subscript after the letter of a quantity: T final, q water, Ka */
 const SUBW=/^(?:i|f|init|initial|fin|final|water|metal|rxn|reaction|soln|sol|solution|sys|system|surr|surroundings|cal|calorimeter|acid|base|tot|total|avg|average|hot|cold|lost|gained|solute|solvent|gas|liquid|ice|STP|H\+|OH-)$/i, KSUB=/^(?:a|b|w|c|p|sp|eq|f)$/, QTY=/^[mnMVPTqQcdDNE]$/;
@@ -44,8 +44,8 @@ const SUBW=/^(?:i|f|init|initial|fin|final|water|metal|rxn|reaction|soln|sol|sol
 const sciAt=(t,o)=>{ const y=/^(([1-9]\.\d+)\s*[x×*·]\s*10)([2-9])(?![\d.])/.exec(t); return y&&(o.sci||[]).some(v=>Math.abs(y[2]*10**y[3]/v-1)<.02)?[y[0],null,null,y[1],y[3]]:null; };
 /* the role of each character: "" plain, "b" subscript, "p" superscript. hid: ^ and _ are not shown */
 const forced=(t,o)=>{ for(let i=0;i<t.length;i++) if(t[i]==="^"||t[i]==="_"){ const up=t[i]==="^", r=up?"p":"b"; o.r[i]=r; o.hid[i]=1; let j=i+1; while(j<t.length&&(up?/[-+−–\d]/:/[A-Za-z\d]/).test(t[j])) o.r[j++]=r; i=j-1; } return o; };
-const chemRoles=t=>{ const o={r:Array(t.length).fill(""),hid:{}}; for(let i=1;i<t.length;i++) if(/\d/.test(t[i])&&(/[A-Za-z)\]]/.test(t[i-1])||/\d/.test(t[i-1])&&o.r[i-1]==="b")) o.r[i]="b";
-  const m=/^(.*?[A-Za-z)\]])(\d*)(\s*\^?\s*)(\d*)([-+−–])$/.exec(t); if(m){ const e=t.length; o.r[e-1]="p"; if(m[3]) for(let i=e-1-m[4].length;i<e;i++) o.r[i]="p"; else if(m[2]&&(/^\d*[A-Z][a-z]?$/.test(m[1])?true:m[2].length>1)) o.r[e-2]="p"; } return forced(t,o); };
+/* formulas and charges come from autoformat.js, the same as everywhere on the website */
+const chemRoles=t=>AF.ion(t)?AF.roles(t):forced(t,AF.roles(t));
 const unitRoles=t=>{ const o={r:Array(t.length).fill(""),hid:{}}; for(let i=1;i<t.length;i++) if(/[-−–]/.test(t[i])&&/[A-Za-z]/.test(t[i-1])&&/\d/.test(t[i+1]||"")||/\d/.test(t[i])&&(/[A-Za-z)]/.test(t[i-1])&&!/\d/.test(t[i+1]||"")||o.r[i-1]==="p")) o.r[i]="p"; return forced(t,o); };
 /* gO2 -> 1, molH2O -> 3: how much of the word after a number is its unit */
 const LEN=/^(?:cm|m|dm|mm|km)\^?[23]$/i;

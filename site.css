@@ -4237,6 +4237,10 @@ main .lab.lab .qc-o button.right:not(.x):not(.y){background:var(--good-bg)!impor
 /* a number that is a value, with its unit symbol */
 .fm-n{font-family:var(--f-math);font-style:italic;font-size:1.09em;line-height:1;white-space:nowrap}
 .fm-n sup,sup .fm-n{font-style:italic}
+/* all numbers in a table have one size, also the two parts of a fraction */
+td .mth,.note td .mth:not(#z){font-size:1.09em}
+.hs-qt td .fm-n:not(#z){font-size:18.5px}.t7-cc td>.fm-n:not(#z){font-size:20px}
+@media(max-width:700px){.hs-qt td .fm-n:not(#z){font-size:16px}}
 .mth .fm-n,.pe-f .fm-n{font-size:1em}
 @media(max-width:700px){.fm-line,.note .prose p.pr-eq.fm-line{font-size:18px}}
 .da-eqlist .fm-line{font-size:17.5px}
