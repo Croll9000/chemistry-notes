@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=b7b325f3e8">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -93,6 +94,11 @@
     <div id="ws-host"></div>
   </section>
 
+  <section class="lab" id="namebuild">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Name It or Write Its Formula</h3></div>
+    <div class="lab-b"><div id="nb-host"></div></div>
+  </section>
+
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -104,9 +110,12 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=2973976f01"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="site.js?v=ab7f13afc6"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
+<script src="builder-next.js?v=5350f33c71"></script>
+<script src="name-builder.js?v=ee210acae3"></script>
 <script>(function(){
 
 const A=AS, B=A.U4, P=A.U3, s=B.sub;
@@ -120,6 +129,7 @@ B.CovName(A.$("#cn-host"));
 P.TapSort(A.$("#ws-host"),{prompt:"To name this compound, use…",how:"Metal + nonmetal: ionic naming (no prefixes). Two nonmetals: covalent naming with prefixes.",
   items:[["MgCl<sub>2</sub>","ion","Magnesium chloride: Mg is a metal, so no prefixes."],["CO","cov","Carbon monoxide: two nonmetals use prefixes."],["Na<sub>2</sub>O","ion","Sodium oxide: Na is a metal."],["SO<sub>3</sub>","cov","Sulfur trioxide: two nonmetals."],["CuCl<sub>2</sub>","ion","Copper (II) chloride: a metal with more than one charge gets a Roman numeral, not a prefix."],["N<sub>2</sub>O","cov","Dinitrogen monoxide: two nonmetals."],["PCl<sub>5</sub>","cov","Phosphorus pentachloride: two nonmetals."],["AlF<sub>3</sub>","ion","Aluminum fluoride: Al is a metal."],["CCl<sub>4</sub>","cov","Carbon tetrachloride: two nonmetals."],["Fe<sub>2</sub>O<sub>3</sub>","ion","Iron (III) oxide: Fe is a metal."],["SF<sub>6</sub>","cov","Sulfur hexafluoride: two nonmetals."],["K<sub>2</sub>S","ion","Potassium sulfide: K is a metal."]],
   hint:{"ion": "Ionic naming needs a metal or a polyatomic ion. Find each element on the periodic table.", "cov": "Prefixes are only for two nonmetals. Find each element on the periodic table."},choices:[["ion","Ionic naming"],["cov","Covalent prefixes"]]});
+{ const S=A.NAMES.SETS; A.NAMES.quiz(A.$("#nb-host"),[S[3]],{key:"b-covname-names"}); }
 A.VocabCheck(A.$("#vc-host"),[{"s": "Binary covalent compounds are named with ___ such as mono-, di- and tri-.", "a": "prefixes"}, {"s": "The prefix mono- is not used on the ___ element.", "a": "first"}, {"s": "The second element in a binary covalent name ends in ___.", "a": "ide"}, {"s": "Covalent compounds are made of two ___.", "a": "nonmetals"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"What is the name of the compound N<sub>2</sub>O<sub>5</sub>?",choices:["nitrogen oxide","pentanitrogen dioxide","nitrogen (V) oxide","dinitrogen pentoxide"],ans:4,explain:"di- = 2 nitrogen atoms, pent(a)- = 5 oxygen atoms."},

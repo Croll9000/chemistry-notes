@@ -390,5 +390,5 @@ AS.PBOX.quiz=function(host,Qs,o={}){ styles(); const key=o.key||"particle-builde
     const c=r.ok?"good":r.wait?"ask":"bad"; pad.say(c,`<span>${isFree()&&r.ok?"":{good:/^Correct/.test(t)?"":"Correct. ",bad:"Not quite. ",ask:"Not yet. "}[c]}${t}</span>`,r.wait?null:r.bad,r.box); nav(); model(); });
   /* work done in another tab shows up here, and the drawing on this board only changes when that question was changed there */
   window.addEventListener("storage",function other(e){ if(!host.isConnected){ window.removeEventListener("storage",other); return; } if(e.key!==key&&e.key!==null) return; const was=JSON.stringify(mem.d[cur]||0), f=mem.f; mem=load(); mem.f=f; if(JSON.stringify(mem.d[cur]||0)!==was) pad.set(mem.d[cur],Q()); show(); });
-  show(); return {pad,go,grade:()=>isFree()?null:grade(Q(),pad.get())}; };
+  show(); if(AS.NEXT) AS.NEXT(host); return {pad,go,grade:()=>isFree()?null:grade(Q(),pad.get())}; };
 })();

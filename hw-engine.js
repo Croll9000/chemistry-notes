@@ -67,7 +67,7 @@ var TIMES=M("\u00d7"),EQ=M("=");
 /* what a student types: 2.5 x 10^3 turns into 2.5 × 10³ while they type */
 var SUP="\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079";
 function up(s){return s.replace(/\d/g,function(d){return SUP[d];}).replace(/[-\u2212]/g,"\u207b");}
-function pretty(v){return v.replace(/\s*[xX*\u00d7]\s*10\s*\^\s*([-\u2212]?\d+)/g,function(_,n){return " \u00d7 10"+up(n);}).replace(/(\u00d7 10[\u207b\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+)(\d+)/g,function(_,a,n){return a+up(n);}).replace(/\s*[xX*\u00d7]\s*10(?=\^)/g," \u00d7 10");}
+function pretty(v){return ChemFmt.power(ChemFmt.format(v));}
 function parse(v){
  v=String(v==null?"":v).replace(/10([\u207b\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+)/g,function(_,s){return "10^"+s.replace(/\u207b/g,"-").replace(/[^-]/g,function(c){return SUP.indexOf(c);});});
  v=v.trim().replace(/[,\s]/g,"").replace(/[\u2212\u2013]/g,"-").replace(/(?:x|\u00d7|\*)10\^?\(?([+-]?\d+)\)?$/i,"e$1").replace(/^10\^([+-]?\d+)$/,"1e$1");
@@ -248,7 +248,7 @@ var AGAIN=" You have one more try.";
 function ex(q){return q.ex?"<div class='scroll'>"+q.ex+"</div>":"";}
 /* a box to type a number in */
 function box(v,label,on){var i=el("input");i.type="text";i.value=v||"";i.autocomplete="off";i.spellcheck=false;i.setAttribute("aria-label",label);
- i.oninput=function(){var end=i.selectionStart===i.value.length,p=pretty(i.value);if(p!==i.value){i.value=p;if(end)i.setSelectionRange(p.length,p.length);}on(i.value);};return i;}
+ i.oninput=function(){ChemFmt.live(i,pretty);on(i.value);};return i;}
 function enter(i,chk){i.onkeydown=function(e){if(e.key==="Enter"&&chk&&!chk.disabled)chk.click();};}
 var POWERS="For a power of 10, type 1.5 x 10^4 to get 1.5 \u00d7 10\u2074.";
 /* number and unit: the last step of calc and setup */
@@ -363,7 +363,7 @@ var TYPES={
   if(chk)chk.disabled=!(s.val&&s.val.trim());head(q,c,chk);
   c.append(el("div","ins","Type the formula. The subscripts form as you type."));
   var a=el("div","ans"),i=el("input");i.type="text";i.autocomplete="off";i.spellcheck=false;i.setAttribute("autocapitalize","off");i.setAttribute("aria-label","Formula");i.placeholder="Formula";i.value=s.val||"";i.disabled=!!s.d;i.style.width="180px";
-  i.oninput=function(){var end=i.selectionStart===i.value.length,p=i.value.replace(/([A-Za-z)\u2080-\u2089])(\d+)/g,function(_,x,n){return x+uni(n);});if(p!==i.value){i.value=p;if(end)i.setSelectionRange(p.length,p.length);}s.val=i.value;if(chk)chk.disabled=!s.val.trim();save();};
+  i.oninput=function(){ChemFmt.live(i,ChemFmt.formula);s.val=i.value;if(chk)chk.disabled=!s.val.trim();save();};
   if(s.d||s.m==="no")i.className=s.m==="ok"?"ok":"no";enter(i,chk);a.append(i);a.style.marginTop="8px";c.append(a);
   if(s.ask)c.append(fb("ask","Type a formula with element symbols and subscripts, such as H\u2082O."));
   else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
@@ -492,7 +492,7 @@ function judge(c,v){
   return n===Number(L[0])?{ok:true,as:chg(n)}:slip(function(x){return x===n;});}
  if(c.k==="int"||c.k==="num"){
   n=parse(v.replace(/^\+/,"").replace(/^(\d+)([+\-\u2212])$/,"$2$1").replace(/^\+/,"").replace(/%$/,""));if(isNaN(n))return{ask:"Type only a number in the box marked in orange."};
-  if(c.k==="int")return n===Number(L[0])?{ok:true}:slip(function(x){return x===n;});
+  if(c.k==="int")return L.some(function(x){return n===Number(x);})?{ok:true}:slip(function(x){return x===n;});
   g=grade(n,v.replace(/%$/,""),L.concat(c.also||[]).map(Number),c.sf||3);if(g.ok)return g;if(g.ask)return g;return slip(function(x){return Math.abs(n-x)<=Math.abs(x)*0.012;});}
  if(c.k==="formula"){if(c.caps&&v&&!/[A-Z]/.test(v))return{ask:"Capital and lowercase letters matter here. Begin each element symbol with a capital letter."};a=readFormula(v,L[0]);if(!a)return{ask:"Type a formula with element symbols and subscripts in the box marked in orange, such as H\u2082O."};
   if(L.some(function(f){return sameFormula(a,atoms(f));})){t=String(v).replace(/[\u2080-\u2089]/g,function(d){return d.charCodeAt(0)-0x2080;}).replace(/\s/g,"");return{ok:true,as:uni(/[A-Z]/.test(t)?t:L[0])};}

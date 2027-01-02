@@ -383,7 +383,7 @@ O.Builder=function(host,o={}){
   if(quiz) window.addEventListener("storage",e=>{ if(e.key!==o.quiz||!e.newValue||drag) return; let x=null; try{ x=JSON.parse(e.newValue); }catch(_){} if(!x||!Array.isArray(x.list)||!x.list.length) return; ["d","ok","t","w"].forEach(k=>x[k]=x[k]||{}); mem=x; o.targets=x.list; past=[]; next=[]; quiet=true; go2(cur==="free"||x.list[cur]?cur:0); quiet=false; hist={}; });
   size(); if(o.start){ S=fromMol(o.start,S.skel,S.hm); center(); } if(quiz) go2(cur); else render();
   if(window.ResizeObserver){ let w0=svg.getBoundingClientRect().width; new ResizeObserver(()=>{ const w=svg.getBoundingClientRect().width; if(drag||!w||Math.abs(w-w0)<2) return; const first=!w0; w0=w; size(); if(first&&!past.length) center(); else inside(); render(); }).observe(svg); }
-  return api; };
+  if(quiz&&AS.NEXT) AS.NEXT(host); return api; };
 
 /* a set of molecules to draw from their names. The set and the drawings are kept until every molecule is right and the student asks for a new set */
 O.DrawGame=function(host,o={}){ const pool=[].concat(...(o.pools||["alkane"]).map(p=>O.POOLS[p])), pick=()=>{ const L=[...new Set(pool)]; for(let i=L.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [L[i],L[j]]=[L[j],L[i]]; } return L.slice(0,o.n||12).map(s=>({smi:s,show:o.showAs})); };
