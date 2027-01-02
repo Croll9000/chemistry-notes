@@ -30,6 +30,10 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Beach: `backdrop("beach", {w: 780, h: 366})`
 - Winter, snow and mountains: `backdrop("winter", {w: 780, h: 366})`. `road: true` adds a road
 - City street: `backdrop("street", {w: 780, h: 366})`
+- Outdoors, hills and sky: `backdrop("outdoors", {w: 780, h: 366})`. `sun: false` leaves out the sun
+- Forest: `backdrop("forest", {w: 780, h: 366})`
+- Garage with a workbench: `backdrop("garage", {w: 780, h: 366})`
+- Doctor's office: `backdrop("clinic", {w: 780, h: 366})`
 - Garden with a fence: `backdrop("garden", {w: 780, h: 366})`
 - Living room: `backdrop("living", {w: 780, h: 366})`
 - Factory: `backdrop("factory", {w: 780, h: 366})`
@@ -996,6 +1000,8 @@ These also give `parts` (pieces that can move by themselves) and `pts` (named po
 - Mars rover: `marsRover()`
 - Mining truck: `oreTruck()`
 - NASA ER-2 research plane: `researchPlane()`
+- Pickup truck of a balloon crew: `crewTruck()`
+- Pickup truck, empty: `crewTruck({load: false})`
 - Rocket: `rocket()`
 - Rocket with its engine on: `rocket({fire: true})`
 - Salt truck: `saltTruck()`
