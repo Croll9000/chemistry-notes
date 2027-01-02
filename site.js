@@ -13917,19 +13917,23 @@ const NU=(()=>{
  const word="(?:kilo|centi|milli|micro|nano|deci|mega)?(?:meters?|metres?|grams?|liters?|joules?|moles?|pascals?|seconds?)|kelvins?|degrees?|celsius|feet|foot|inch(?:es)?|ounces?|pounds?|tons?|gallons?|miles?|calories|minutes?|hours?|years?|percent|yards?|days?|atmospheres?|torr";
  const isWord=new RegExp(`^(?:${sp}|-)(?:${word})(?![a-z])`,"i");
  const link=/^(?:and|or|to|is|are|was|were|by|has|have|had|rounds?|stays?|gives?|in|with|than|as|since|because|means?|equals?|becomes?|instead|from|at|on|but|for|when|so|then|which|that|goes|marks?|lines?|comes?|must|would|could|can|cannot|will|does|do|has|itself|too|inside|under|above|below|before|after|beside|through|has|it|we|you|the|an?|if|while|though|even|also|not|only|times|here|there|now|up|down|makes?|tells?|keeps?|moves?|shows?|needs?|counts?|×|→|=)(?![a-z])/i;
- const name=/(?:figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
+ const name=/(?:mechanisms?|carbons?|elements?|class|figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
  const EL=/^[ \u00a0\u2009]*(?:e[⁻\uE002]|(?:[A-Z][a-z]?|\()[\d₀-₉()\uE000-\uE00F]*)+(?![a-z])/;
  const val=(s,x,cell)=>{ const t=x[0], a=x.index, after=s.slice(a+t.length), before=s.slice(0,a);
   if(/^(1[5-9]|20)\d\ds$/.test(x[0])) return false; // 1790s
   if(cell&&(/^[1-7]s$/.test(t)||before.endsWith(SUP)||!x[2]&&EL.test(after))) return false; // in a table: the charge 3+, the subshell 1s, and the number in front of a formula (2H₂O). Every other number is a value there, counts too
   if(/notation takes $/.test(before)) return false; // a count of digits
+  if(/^[+−] $/.test(t.slice(0,2))&&EL.test(after)||/^[–=≡-][A-Z]/.test(after)) return false; // + 2Br⁻ in an equation, and 4 C–H bonds
+  if(/[A-Za-z)\]\uE001]\d*\uE002$/.test(before)) return false; // the charge in Al³⁺
   if(x[2]||isWord.test(after)) return true;
   if(/[.,%…]\d?|[−+]|×|[⁻⁰¹²³⁴-⁹]/.test(t)||t.includes(SUP)) return true;
-  if(name.test(before)||/^[A-Za-z’']/.test(after)||/^-[A-Za-z]/.test(after)||/^:\d/.test(after)||/\d:$/.test(before)) return false;
+  if(name.test(before.replace(/(?:\d+(?:,? (?:and|or|to) |, |–|-))+$/,""))||/^°(?![CF])/.test(after)||/^[A-Za-z’']/.test(after)||/^-[A-Za-z]/.test(after)||/^:\d/.test(after)||/\d:$/.test(before)) return false;
   if(/^(1[5-9]|20)\d\d$/.test(t)) return false;
   if(cell&&!/^[.)] /.test(after)) return true;
   if(/\($/.test(before)&&/^\)/.test(after)) return false;
   if(!before.trim()&&/^[.)] /.test(after)) return false;
+  /* a page without data-nums: a bare whole number stays as it is, unless it is the first number of a range such as 20 to 25 °C */
+  if(cell===0){ if(/^ [+−×÷=] \d/.test(after)) return true; const g=/^(?: (?:to|and|or) |–|, )(?=\d)/.exec(after); if(!g) return false; const y=new RegExp(re.source).exec(after.slice(g[0].length)); return !!y&&!y.index&&!!(y[2]||isWord.test(after.slice(g[0].length+y[0].length))); }
   const n=/^[ \u00a0\u2009]([A-Za-z][A-Za-z’-]*)/.exec(after); return !n||link.test(n[1]); };
  const SKN=SKIP+",.fm-n,.fm-chem,.nz,.calc-n,h1,h2,h3,h4,h5,th,header,nav,footer,.tag,.src,.srcs,.refs,.credit,.pcred,.ph-c,.g-score,.score,.score-chip,.cb-deck p,.pn,.s6-fnum,.eb-num,.qn,[data-nonum]";
  const INL=/^inline/;
@@ -13940,14 +13944,15 @@ const NU=(()=>{
   H.forEach(h=>{ const t=s.slice(h[0],h[1]), o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length; if(o===1&&s[h[1]]===")") h[1]++; if(cell&&s[h[0]-1]==="("&&s[h[1]]===")"&&o===0){ h[0]--; h[1]++; } }); return H; };
  return {find,SKN,block}; })();
 function nums(root){ const host=root.closest("[data-nums]")||root.querySelector("[data-nums]"); if(host) return numsIn(host.contains(root)?root:host);
-  /* a page without data-nums: its tables still have all numbers in one font */
-  const d=root.closest("td"); (d?[d]:root.querySelectorAll("td")).forEach(numsIn); }
-function numsIn(top){
+  /* a page without data-nums: its tables, and the sentences of its notes */
+  const d=root.closest("td"); (d?[d]:root.querySelectorAll("td")).forEach(numsIn);
+  const ok=e=>!e.closest(".lab,.game,.quiz,.g-stage,[class*=src],[class*=ref]"), q=root.closest(".prose p,.prose li,.note>ul li"); (q?[q]:root.querySelectorAll(".prose p,.prose li,.note>ul li")).forEach(e=>{ if(ok(e)) numsIn(e,true); }); }
+function numsIn(top,bare){
   const G=new Map(), w=document.createTreeWalker(top,5); let t, br=false;
   while(t=w.nextNode()){ if(t.nodeType===1){ if(/^(BR|IMG|INPUT|SELECT|TEXTAREA|svg)$/i.test(t.tagName)) br=true; continue; } if(!t.data) continue; const e=t.parentElement; if(!e||e.closest("svg,script,style")) continue; const b=NU.block(t); if(!G.has(b)) G.set(b,[]); G.get(b).push(br?[t]:t); br=false; }
   G.forEach((L,b)=>{ if(!L.some(n=>/\d/.test((n[0]||n).data))) return; let s=""; const M=[];
    L.forEach(n=>{ if(Array.isArray(n)){ n=n[0]; s+=NO; M.push(null); } const e=n.parentElement, off=e.closest(NU.SKN), up=e.closest("sup"), dn=e.closest("sub,.ssup"); if(off){ s+=NO; M.push(null); return; } if(up&&b.contains(up)){ s+=SUP; M.push(null); } else if(dn&&b.contains(dn)){ s+=SUB; M.push(null); } for(let i=0;i<n.data.length;i++) M.push([n,i]); s+=n.data; });
-   const C=[], H=NU.find(s,!!b.closest("td")); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
+   const C=[], H=NU.find(s,!!b.closest("td")||(bare===true?0:false)); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
    const P=new Map(); C.forEach(([n,i])=>{ const q=P.get(n)||[]; const l=q[q.length-1]; if(l&&l[1]===i) l[1]++; else q.push([i,i+1]); P.set(n,q); });
    P.forEach((q,n)=>q.reverse().forEach(([i,j])=>{ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,j); const e=document.createElement("span"); e.className="fm-n"; e.append(r.extractContents()); r.insertNode(e); })); }); }
 A.fmtNums=nums;
