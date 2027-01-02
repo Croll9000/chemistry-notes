@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 <link rel="stylesheet" href="setup.css?v=a40a6414ea">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
@@ -69,11 +70,6 @@
     <div id="tl-host"></div>
   </section>
 
-  <section class="lab" id="tg">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Titration Problems</h3></div>
-    <div id="tg-host"></div>
-  </section>
-
   <section class="lab" id="calcpad">
     <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
     <div class="lab-b"><div id="calcpad-host"></div></div>
@@ -114,8 +110,8 @@
     </div>
   </section>
 
-  <section class="lab" id="tc">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Building a Titration Curve</h3></div>
+  <section class="lab" id="tc" data-nums>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Titration Curves of Strong and Weak Acids</h3></div>
     <div id="tc-host"></div>
   </section>
 
@@ -135,11 +131,6 @@
         <li>The indicator must change color inside the steep jump.</li>
       </ul>
 
-  <section class="lab" id="tc2">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Titration Curves of Strong and Weak Acids</h3></div>
-    <div id="tc2-host"></div>
-  </section>
-
     </div>
   </section>
 
@@ -155,11 +146,11 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="acid-activities.js?v=51be9c5358"></script>
 <script src="math-line.js?v=203d3beba5"></script>
-<script src="setup.js?v=5a2051442d"></script>
+<script src="setup.js?v=f2bac50a17"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script src="curve.js?v=c1c60cc4e6"></script>
 <script src="builder-next.js?v=5350f33c71"></script>
@@ -170,7 +161,7 @@
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figTitration()}</div>`;
-A.$("#tit-art").innerHTML=AC.figTitration(); A.STO.Titr(A.$("#tl-host")); AC.TitrGame(A.$("#tg-host")); AC.TitrCurve(A.$("#tc-host")); AC.TitrCurve(A.$("#tc2-host"),{both:true,mode:"weak"});
+A.$("#tit-art").innerHTML=AC.figTitration(); A.STO.Titr(A.$("#tl-host")); A.ACID.curve(A.$("#tc-host"));
 S.workedTabs(A.$("#ex1"),[{label:"Find M<sub>b</sub>",...S.wk("Example: If it takes 50.0 mL of 3.0 M HCl to completely neutralize 150.0 mL of KOH, what is the concentration of the KOH?",[["Write down the given information.","M<sub>a</sub> = 3.0 M, V<sub>a</sub> = 50.0 mL, V<sub>b</sub> = 150.0 mL, M<sub>b</sub> = ?"],["Choose the correct formula.","M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>"],["Make sure the units are correct.","Both volumes are in mL."],["Solve the equation algebraically.","(3.0 M)(50.0 mL) = M<sub>b</sub>(150.0 mL), so M<sub>b</sub> = <span class='wf'><span>(3.0 M)(50.0 mL)</span><span>150.0 mL</span></span>"],["Write the final answer with units.","M<sub>b</sub> = 1.0 M"]])},
 {label:"Find V<sub>b</sub>",...S.wk("Example: What volume of 3.0 M NaOH is required to titrate 400. mL of 6.0 M HCl to its endpoint?",[["Write down the given information.","M<sub>a</sub> = 6.0 M, V<sub>a</sub> = 400. mL, M<sub>b</sub> = 3.0 M, V<sub>b</sub> = ?"],["Choose the correct formula.","M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>"],["Make sure the units are correct.","V<sub>a</sub> is in mL, so V<sub>b</sub> will be in mL."],["Solve the equation algebraically.","(6.0 M)(400. mL) = (3.0 M)V<sub>b</sub>, so V<sub>b</sub> = <span class='wf'><span>(6.0 M)(400. mL)</span><span>3.0 M</span></span>"],["Write the final answer with units.","V<sub>b</sub> = 800. mL"]])}]);
 A.VocabCheck(A.$("#vc-host"),[{"s": "A procedure that finds an unknown concentration by neutralization is a ___.", "a": "titration"}, {"s": "The point at which the indicator changes color and stays is the ___.", "a": "endpoint"}, {"s": "At the endpoint, moles of H⁺ equal moles of ___.", "a": "OH⁻"}, {"s": "The titrant is added from a ___.", "a": "buret"}]);
@@ -179,7 +170,7 @@ A.QSet(A.$("#qs"),[{"type": "mc", "stem": "After a lab, a beaker holds 40.0 mL o
 })();</script>
 <script>AS.LABEL.quiz(document.getElementById("lt-host"),[AS.LABEL.Q.titration],{key:"label-builder-titration"});</script>
 <script>AS.LABEL.quiz(document.getElementById("lt-curve-host"),[AS.LABEL.Q.curve],{key:"label-builder-curve"});</script>
-<script src="calc-builder.js?v=cd9d6cbf98"></script>
+<script src="calc-builder.js?v=d3bdc415de"></script>
 <script src="calc-questions.js?v=3472153167"></script>
 <script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"ab-titration");</script>
 <script>AS.U3.addSources("ab-titration");AS.completion(document.querySelector(".wrap"),"ab-titration");AS.chrome("ab-titration");</script>

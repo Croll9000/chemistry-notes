@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 </head>
 <body>
 <main class="wrap">
@@ -66,20 +67,16 @@
     </div>
   </section>
 
-  <section class="lab" id="or">
+  <section class="lab" id="or" data-nums>
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Aiming a Collision</h3></div>
     <div id="or-host"></div>
   </section>
 
-  <section class="lab" id="cs">
+  <section class="lab" id="cs" data-nums>
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Collision Counter</h3></div>
     <div id="cs-host"></div>
   </section>
 
-  <section class="lab" id="coll2">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Is the Collision Effective?</h3></div>
-    <div id="coll2-host"></div>
-  </section>
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -92,17 +89,17 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="collision-lab.js?v=b2c3b18ed4"></script><script src="counter-lab.js?v=a46f2ecfe4"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.figCollide()}</div>`;
 A.$("#col-art").innerHTML=K.figCollide();
-K.Orientation(A.$("#or-host")); K.CollisionSim(A.$("#cs-host"));
-A.X87.Collide(A.$("#coll2-host"));
+A.COLLAB(A.$("#or-host")); A.COUNTER(A.$("#cs-host"));
+
 A.VocabCheck(A.$("#vc-host"),[{"s": "The study of reaction rates is called ___.", "a": "kinetics"}, {"s": "The minimum energy needed to start a reaction is the ___.", "a": "activation energy"}, {"s": "A collision that produces a reaction is an ___ collision.", "a": "effective"}, {"s": "Reactants must collide with the proper ___ and enough energy.", "a": "orientation"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"According to Collision Theory, which two conditions must be met for a collision between reactant particles to produce a reaction?",choices:["same mass and same speed", "high pressure and a catalyst", "proper orientation and enough energy", "a solid reactant and a liquid reactant"],ans:3,explain:"An effective collision needs the proper orientation and at least the activation energy."},

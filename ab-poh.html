@@ -64,11 +64,6 @@
     </div>
   </section>
 
-  <section class="lab" id="pohs">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>pOH Scale Explorer</h3></div>
-    <div id="pohs-host"></div>
-  </section>
-
   <section class="lab" id="pc">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>pOH and K<sub>w</sub> Problems</h3></div>
     <div id="pc-host"></div>
@@ -86,7 +81,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="scale.js?v=eff8f1b068"></script>
@@ -98,7 +93,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 A.$("#poh-art").innerHTML=AC.figPOH();
 S.workedTabs(A.$("#ex1"),[{label:"pH from [OH⁻]",...S.wk("Example: If the concentration of OH⁻ in a solution is 3.4 × 10⁻⁶ M, what is the pH of the solution?",[["Write down the given information.","[OH⁻] = 3.4 × 10⁻⁶ M, pH = ?"],["Choose the correct formulas.","pOH = −log[OH⁻] and pH + pOH = 14"],["Solve for pOH.","pOH = −log(3.4 × 10⁻⁶) = 5.47"],["Solve for pH.","pH + 5.47 = 14, so pH = 8.53"]])},
 {label:"[OH⁻] from [H⁺]",...S.wk("Example: If the concentration of H⁺ in a solution is 2.6 × 10⁻⁸ M, what is the concentration of OH⁻?",[["Write down the given information.","[H⁺] = 2.6 × 10⁻⁸ M, [OH⁻] = ?"],["Choose the correct formula.","K<sub>w</sub> = [H⁺][OH⁻] = 1.0 × 10⁻¹⁴"],["Substitute.","1.0 × 10⁻¹⁴ = (2.6 × 10⁻⁸ M)[OH⁻]"],["Solve the equation.","[OH⁻] = 3.8 × 10⁻⁷ M"]])}]);
-AC.PHCalc(A.$("#pc-host"),{kinds:["pOH","Kw"]}); AC.PHScale(A.$("#pohs-host"),{mode:"pOH"});
+AC.PHCalc(A.$("#pc-host"),{kinds:["pOH","Kw"]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "A measurement of acidity in terms of [OH⁻] is ___.", "a": "pOH"}, {"s": "The water dissociation constant, 1.0 × 10⁻¹⁴, is written K___.", "a": "w"}, {"s": "pH + pOH = ___.", "a": "14"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "A sample of vinegar has a pH of 3. What is the pOH of the vinegar?", "choices": ["3", "7", "11", "14"], "ans": 3, "explain": "pH + pOH = 14."}, {"type": "mc", "stem": "A cup of black coffee at 25 °C has [H<sup>+</sup>] = 1 × 10<sup>−5</sup> M. What is [OH<sup>−</sup>] in the coffee?", "choices": ["1 × 10<sup>−5</sup> M", "1 × 10<sup>−9</sup> M", "1 × 10<sup>−14</sup> M", "1 × 10<sup>5</sup> M"], "ans": 2, "explain": "[OH⁻] = 10⁻¹⁴ ÷ 10⁻⁵ = 10⁻⁹ M."}, {"type": "mc", "stem": "What is the relationship between [H<sup>+</sup>] and [OH<sup>−</sup>] in a neutral solution?", "choices": ["[H<sup>+</sup>] is greater.", "[OH<sup>−</sup>] is greater.", "They are equal.", "Their sum is 14."], "ans": 3, "explain": "Both are 1.0 × 10⁻⁷ M."}, {"type": "mc", "stem": "A worker adds drain cleaner to a sink full of water, and [OH<sup>−</sup>] increases by a factor of 100. At the same time, [H<sup>+</sup>]", "choices": ["increases by a factor of 100", "decreases by a factor of 100", "increases by a factor of 2", "stays the same"], "ans": 2, "explain": "Their product stays 1.0 × 10⁻¹⁴."}, {"type": "cr", "stem": "A cleaning solution has [OH<sup>−</sup>] = 1 × 10<sup>−3</sup> M. Determine the pH of the solution.", "parts": ["pH"], "model": ["pOH = 3, so pH = 14 − 3 = 11"], "noCredit": "3, or a pOH given as the pH."}]);
 

@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="setup.css?v=a40a6414ea">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -54,6 +57,11 @@
     </div>
   </section>
 
+  <section class="lab" id="md" data-nums>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Calculating Mass Defect</h3></div>
+    <div id="md-host"></div>
+  </section>
+
   <div class="part enr" id="p2" data-short="The Curve"><div class="pn"><small>Part</small><span>2</span></div><h2>Binding Energy per Nucleon</h2></div>
 
   <section class="note enr">
@@ -70,7 +78,7 @@
     </div>
   </section>
 
-  <section class="lab" id="bc">
+  <section class="lab" id="bc" data-nums>
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Binding Energy Curve</h3></div>
     <div id="bc-host"></div>
   </section>
@@ -82,15 +90,15 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="math-line.js?v=203d3beba5"></script><script src="setup.js?v=f2bac50a17"></script><script src="calc-builder.js?v=d3bdc415de"></script><script src="activity-levels.js?v=6513218e93"></script><script src="nuclear-activities.js?v=b30f2f7a88"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const N=A.NUC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${N.figBEsmall()}</div>`;
-N.BindingCurve(A.$("#bc-host"));
+A.NUCLEAR.defect(A.$("#md-host")); A.NUCLEAR.curve(A.$("#bc-host"));
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "The mass of a nucleus is less than the total mass of its separate protons and neutrons. This difference is called the", "choices": ["half-life", "atomic mass", "mass number", "mass defect"], "ans": 4, "explain": "It is the mass defect."}, {"type": "mc", "stem": "Which nucleus has the greatest binding energy per nucleon?", "choices": ["He-4", "C-12", "Fe-56", "U-235"], "ans": 3, "explain": "Iron-56 is near the peak of the curve."}, {"type": "cr", "stem": "Using your knowledge of binding energy, explain why both the fission of uranium-235 and the fusion of hydrogen-2 release energy.", "parts": ["Explanation"], "model": ["Both reactions form nuclei with greater binding energy per nucleon (closer to iron, more stable); the mass difference is released as energy."], "noCredit": "Saying only that mass becomes energy without comparing stability."}]);
 
 })();</script>

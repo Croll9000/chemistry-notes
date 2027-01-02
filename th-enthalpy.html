@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -67,7 +68,7 @@
     </div>
   </section>
 
-  <section class="lab" id="dh">
+  <section class="lab" id="dh" data-nums>
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Exothermic or Endothermic?</h3></div>
     <div id="dh-host"></div>
   </section>
@@ -88,15 +89,15 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="thermo-activities.js?v=955d8ca31a"></script><script src="enthalpy-lab.js?v=1ae9e770bd"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.peSVG({R:250,P:330,Pr:100,C:300},{marks:false,nums:false}).svg}</div>`;
-TH.SysSurr(A.$("#ss-host")); T.DeltaHGame(A.$("#dh-host"));
+TH.SysSurr(A.$("#ss-host")); A.EXOLAB(A.$("#dh-host"));
 A.X87.HeatFlow(A.$("#heat2-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "Everything outside the system is the ___.", "a": "surroundings"}, {"s": "A system that exchanges energy but not matter is ___.", "a": "closed"}, {"s": "A negative ΔH means the process is ___.", "a": "exothermic"}]);
 A.QSet(A.$("#qs"),[

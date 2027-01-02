@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="setup.css?v=a40a6414ea">
+<link rel="stylesheet" href="math-line.css?v=c3c2145db8">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 <link rel="stylesheet" href="work.css?v=626e7b0b93">
 </head>
@@ -54,9 +57,14 @@
     </div>
   </section>
 
-  <section class="lab" id="gl">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Changing ΔH, ΔS and Temperature</h3></div>
+  <section class="lab" id="gl" data-nums>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Temperature and ΔG</h3></div>
     <div id="gl-host"></div>
+  </section>
+
+  <section class="lab" id="gcalc" data-nums>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Calculating ΔG</h3></div>
+    <div id="gcalc-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -71,9 +79,9 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="math-line.js?v=203d3beba5"></script><script src="setup.js?v=f2bac50a17"></script><script src="calc-builder.js?v=d3bdc415de"></script><script src="activity-levels.js?v=6513218e93"></script><script src="thermo-activities.js?v=955d8ca31a"></script><script src="gibbs-lab.js?v=2de840499b"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -81,7 +89,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10, E=A.EQ, TH=A.TH;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${TH.figLaws()}</div>`;
 S.workedTabs(A.$("#ex1"),[{label:"Ammonia",...S.wk("Example: For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) → 2NH<sub>3</sub>(g), ΔH = −92 kJ and ΔS = −199 J/K. Is the reaction spontaneous at 25 °C?",[["List the variables and the unknown.","ΔH = −92 kJ, ΔS = −199 J/K, T = 25 °C, ΔG = ?"],["Convert units.","T = 25 + 273.15 = 298 K; ΔS = <span class='wf'><span>−199 J/K</span><span>1000</span></span> = −0.199 kJ/K"],["Write down the equation.","Δ<i>G</i> = Δ<i>H</i> − <i>T</i>Δ<i>S</i>"],["Substitute and solve.","Δ<i>G</i> = −92 kJ − (298 K)(−0.199 kJ/K) = −92 kJ + 59 kJ"],["Write the final answer with units, and decide whether the reaction is spontaneous.","ΔG = −33 kJ; spontaneous at 25 °C"]])},{label:"Limestone",...S.wk("Example: For CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g), ΔH = +178 kJ and ΔS = +161 J/K. Above what temperature is the reaction spontaneous?",[["List the variables and the unknown.","ΔH = +178 kJ, ΔS = +161 J/K, T = ? when ΔG = 0"],["Convert units.","ΔS = <span class='wf'><span>161 J/K</span><span>1000</span></span> = 0.161 kJ/K"],["Write down the equation.","0 = Δ<i>H</i> − <i>T</i>Δ<i>S</i>, so <i>T</i> = <span class='wf'><span>Δ<i>H</i></span><span>Δ<i>S</i></span></span>"],["Substitute and solve.","<i>T</i> = <span class='wf'><span>178 kJ</span><span>0.161 kJ/K</span></span>"],["Write the final answer with units, and decide whether the reaction is spontaneous.","T = 1,110 K; the reaction is spontaneous above about 1,110 K"]])}]);
-TH.Gibbs(A.$("#gl-host"));
+A.GIBBSLAB(A.$("#gl-host")); A.THERMO.gibbs(A.$("#gcalc-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "ΔG = ΔH − ___.", "a": "TΔS"}, {"s": "A negative ΔG means the reaction is ___.", "a": "spontaneous"}, {"s": "ΔG equals zero at ___.", "a": "equilibrium"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"An engineer wants to know when a reaction will happen on its own. The reaction has ΔH = −50 kJ and ΔS = +120 J/K. The reaction is spontaneous",choices:["at no temperature", "only at low temperatures", "only at high temperatures", "at all temperatures"],ans:4,explain:"Both terms make ΔG negative."},

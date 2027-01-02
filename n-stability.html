@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -54,7 +55,7 @@
     </div>
   </section>
 
-  <section class="lab" id="nb">
+  <section class="lab" id="nb" data-nums>
     <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Building Stable Nuclei</h3></div>
     <div id="nb-host"></div>
   </section>
@@ -71,15 +72,15 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="nuclear-activities.js?v=b30f2f7a88"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 const N=A.NUC;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px;width:100%;text-align:center">${N.figBand()}</div>`;
-N.StabilityChart(A.$("#band-fig")); N.Builder(A.$("#nb-host"),{mode:"stability",Z:6,N:6,how:"Build nuclei and watch where they land on the graph. Find every stable isotope of oxygen, then make one with too many neutrons and one with too few. Turn on Large nuclei to see the whole band."});
+N.StabilityChart(A.$("#band-fig")); A.NUCLEAR.stable(A.$("#nb-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "An unstable nucleus that breaks down on its own is ___.", "a": "radioactive"}, {"s": "Stable nuclei fall in a region of the graph called the band of ___.", "a": "stability"}, {"s": "Every nucleus with more than ___ protons is radioactive.", "a": "83"}, {"s": "A nucleus with too many neutrons changes a neutron into a ___.", "a": "proton"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "Which ratio of neutrons to protons is stable for a light element such as carbon or oxygen?", "choices": ["0.5:1", "1:1", "2:1", "3:1"], "ans": 2, "explain": "Light stable nuclei sit near N = Z."}, {"type": "mc", "stem": "Which nucleus is radioactive because it has too many protons for any number of neutrons to hold it together?", "choices": ["carbon-12", "iron-56", "lead-208", "uranium-238"], "ans": 4, "explain": "Uranium has 92 protons, more than 83."}, {"type": "mc", "stem": "A nucleus lies above the band of stability. To become more stable, the nucleus will", "choices": ["change a neutron into a proton", "change a proton into a neutron", "gain an electron", "gain a neutron"], "ans": 1, "explain": "Above the band means too many neutrons."}, {"type": "cr", "stem": "Using your knowledge of the strong force and electric repulsion, explain why stable heavy nuclei contain more neutrons than protons.", "parts": ["Explanation"], "model": ["Every proton repels every other proton, while the strong force only attracts neighboring nucleons. In a large nucleus the repulsion grows faster than the attraction, so extra neutrons are needed to add attraction without adding repulsion."], "noCredit": "“They need more neutrons to be stable” with no reference to the forces."}]);
 

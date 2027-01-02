@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="setup.css?v=a40a6414ea">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 <link rel="stylesheet" href="work.css?v=626e7b0b93">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 </head>
 <body>
 <main class="wrap">
@@ -57,19 +58,14 @@
     </div>
   </section>
 
-  <section class="lab" id="ml">
+  <section class="lab" id="ml" data-nums>
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Make a Solution</h3></div>
     <div id="ml-host"></div>
   </section>
 
-  <section class="lab" id="mg">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Molarity Problems</h3></div>
+  <section class="lab" id="mg" data-nums>
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Molarity Problems</h3></div>
     <div id="mg-host"></div>
-  </section>
-
-  <section class="lab" id="calcpad">
-    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Show Your Calculation</h3></div>
-    <div class="lab-b"><div id="calcpad-host"></div></div>
   </section>
 
   <p class="bridge">Enrichment: continue on <a href="sol-dilution.html">Dilutions</a>.</p>
@@ -87,11 +83,11 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=203d3beba5"></script>
-<script src="setup.js?v=5a2051442d"></script>
+<script src="setup.js?v=f2bac50a17"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
@@ -100,8 +96,6 @@ const Z=A.U9;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${Z.figMolarity()}</div>`;
 A.$("#mol-art").innerHTML=Z.figMolarity();
 S.workedTabs(A.$("#ex1"),[{label:"From moles",...S.wk("Example: What is the molarity of 2.00 L of solution that contains 1.00 mol of NaOH?",[["List the variables and the unknown.","n = 1.00 mol, V = 2.00 L, M = ?"],["If necessary, convert the units.","The volume is already in liters, so no conversion is needed."],["Write down the equation.","M = <span class='wf'><span>n</span><span>V</span></span>"],["Substitute and solve.","M = <span class='wf'><span>1.00 mol</span><span>2.00 L</span></span>"],["Write the final answer with units.","M = 0.500 M"]])},{label:"From grams",...S.wk("Example: What is the molarity of 500. mL of solution that contains 25.0 g of NaCl?",[["List the variables and the unknown.","mass = 25.0 g NaCl, V = 500. mL, M = ?"],["If necessary, convert the units.","n = <span class='wf'><span>25.0 g</span><span>58.44 g/mol</span></span> = 0.428 mol; V = <span class='wf'><span>500. mL</span><span>1,000 mL/L</span></span> = 0.500 L"],["Write down the equation.","M = <span class='wf'><span>n</span><span>V</span></span>"],["Substitute and solve.","M = <span class='wf'><span>0.428 mol</span><span>0.500 L</span></span>"],["Write the final answer with units.","M = 0.856 M"]])}]);
-Z.MolarityLab(A.$("#ml-host"));
-Z.ConcSolve(A.$("#mg-host"),{types:["M"]});
 A.VocabCheck(A.$("#vc-host"),[{"s": "The number of moles of solute per liter of solution is ___.", "a": "molarity"}, {"s": "The unit of molarity is mol/L, written ___.", "a": "M"}, {"s": "In molarity, the volume is the volume of the ___.", "a": "solution"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"A worker makes drain cleaner that contains 0.50 mole of NaOH in 0.50 liter of solution. What is the molarity of the solution?",choices:["1.0 M","2.0 M","0.25 M","0.50 M"],ans:1,explain:"M = 0.50 mol ÷ 0.50 L = 1.0 M.".replace("÷","/")},
@@ -113,9 +107,11 @@ A.QSet(A.$("#qs"),[
 
 })();</script>
 <script src="builder-next.js?v=5350f33c71"></script>
-<script src="calc-builder.js?v=cd9d6cbf98"></script>
+<script src="calc-builder.js?v=d3bdc415de"></script>
 <script src="calc-questions.js?v=3472153167"></script>
-<script>AS.CALCPAD.lesson(document.getElementById("calcpad-host"),"sol-molarity");</script>
+<script src="activity-levels.js?v=6513218e93"></script>
+<script src="solution-lab.js?v=4b980ec92a"></script><script src="lab-parts.js?v=975130ca30"></script><script src="molarity-lab.js?v=acbd33c318"></script>
+<script>AS.MOLARITYLAB(document.getElementById("ml-host"));AS.SOLN.practice(document.getElementById("mg-host"));</script>
 <script>AS.U3.addSources("sol-molarity");AS.completion(document.querySelector(".wrap"),"sol-molarity");AS.chrome("sol-molarity");</script>
 </body>
 </html>

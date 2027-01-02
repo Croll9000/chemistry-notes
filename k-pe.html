@@ -90,10 +90,6 @@
     </div>
   </section>
 
-  <section class="lab" id="pe3">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Reading Potential Energy Diagrams</h3></div>
-    <div id="pe3-host"></div>
-  </section>
 
   <section class="lab" id="pe4">
     <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Draw a Potential Energy Diagram</h3></div>
@@ -112,7 +108,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -121,7 +117,7 @@ const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
 const K=A.U10;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${K.peSVG({R:250,P:350,Pr:100,C:300},{cat:true,marks:false,nums:false}).svg}</div>`;
 K.PEClick(A.$("#pe1-host")); K.PEDiagram(A.$("#pe2-host"));
-K.PEClick(A.$("#pe3-host")); A.$("#pe3-host")._pe.setMode("find");
+
 A.VocabCheck(A.$("#vc-host"),[{"s": "The unstable arrangement of atoms at the top of the PE curve is the ___.", "a": "activated complex"}, {"s": "ΔH equals the PE of the products minus the PE of the ___.", "a": "reactants"}, {"s": "A reaction with a negative ΔH is ___.", "a": "exothermic"}, {"s": "A catalyst lowers the ___.", "a": "activation energy"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"Given the balanced equation: Cu + S → CuS + energy. Which statement explains why the energy term is written to the right of the arrow?",choices:["The compound CuS is composed of two metals.", "The compound CuS is composed of two nonmetals.", "Energy is absorbed as the bonds in CuS form.", "Energy is released as the bonds in CuS form."],ans:4,explain:"Energy written on the products side is released; bond formation releases energy."},

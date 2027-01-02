@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 <link rel="stylesheet" href="work.css?v=626e7b0b93">
 </head>
@@ -78,6 +79,11 @@
       <div class="tbl-wrap"><table class="nt" style="max-width:560px;margin:8px auto"><tr><th>Catalyst</th><th>What it is</th><th>Activation energy (kJ/mol)</th></tr><tr><td>none</td><td>–</td><td>75</td></tr><tr><td>iodide, I<sup>−</sup>(aq)</td><td>a dissolved ion</td><td>56</td></tr><tr><td>platinum, Pt(s)</td><td>a metal surface</td><td>49</td></tr><tr><td>catalase</td><td>an enzyme</td><td>less than 20</td></tr></table></div>
 
     </div>
+  </section>
+
+  <section class="lab" id="ce" data-nums>
+    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Catalysts and Activation Energy</h3></div>
+    <div id="ce-host"></div>
   </section>
 
   <section class="lab" id="pd">
@@ -198,16 +204,16 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
 <script src="folds.js?v=806e9dbe02"></script>
-<script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
+<script src="activity-levels.js?v=6513218e93"></script><script src="catalyst-lab.js?v=014dea268f"></script><script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
 <script>(function(){
 
 const A=AS, S=A.U6, X=A.CATX;
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${X.figOne()}</div>`;
 A.$("#one-art").innerHTML=X.figOne(); A.$("#pt-art").innerHTML=X.figMetal(); A.$("#ez-art").innerHTML=X.figEnz();
-X.Surface(A.$("#sf-host")); X.Fit(A.$("#ez-host"));
+A.CATLAB.energy(A.$("#ce-host")); X.Surface(A.$("#sf-host")); X.Fit(A.$("#ez-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The ___ of a reaction is the same with or without a catalyst.", "a": "heat of reaction"}, {"s": "A reactant fits into the ___ of an enzyme.", "a": "active site"}, {"s": "A ___ takes part in a reaction and is formed again by the end.", "a": "catalyst"}, {"s": "A catalyst provides a pathway with a lower ___.", "a": "activation energy"}, {"s": "A biological catalyst is called an ___.", "a": "enzyme"}]);
 A.QSet(A.$("#qs"),[
 {"type": "mc", "stem": "Hydrogen gas and oxygen gas react on the surface of platinum. An engineer has 5.0 grams of platinum and wants the reaction to be as fast as possible. Which form of the platinum should the engineer use?", "choices": ["one solid cube", "one thick wire", "several large beads", "a thin layer of fine powder"], "ans": 4, "explain": "The powder has the greatest surface area, so more platinum atoms can bond to the gas molecules."},

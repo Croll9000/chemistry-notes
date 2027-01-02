@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="setup.css?v=a40a6414ea">
 <link rel="stylesheet" href="math-line.css?v=c3c2145db8">
 <link rel="stylesheet" href="work.css?v=626e7b0b93">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 </head>
 <body>
 <main class="wrap">
@@ -53,8 +54,8 @@
     </div>
   </section>
 
-  <section class="lab" id="pgrid">
-    <div class="lab-h"><span class="tag t-sim">Simulation</span><h3>Parts per Hundred</h3></div>
+  <section class="lab" id="pgrid" data-nums>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Percent by Mass</h3></div>
     <div id="pgr-host"></div>
   </section>
 
@@ -90,6 +91,11 @@
     </div>
   </section>
 
+  <section class="lab" id="pcg" data-nums>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Percent by Volume</h3></div>
+    <div id="pc-host"></div>
+  </section>
+
   <div class="part" id="p3" data-short="Choosing a Percent"><div class="pn"><small>Part</small><span>3</span></div><h2>Choosing a Percent</h2></div>
 
   <section class="note">
@@ -112,11 +118,6 @@
     </div>
   </section>
 
-  <section class="lab" id="pcg">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Percent Concentration Problems</h3></div>
-    <div id="pc-host"></div>
-  </section>
-
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -129,13 +130,17 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
 <script src="sol-pct.js?v=3a9c964b48"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="math-line.js?v=203d3beba5"></script>
-<script src="setup.js?v=5a2051442d"></script>
+<script src="setup.js?v=f2bac50a17"></script>
 <script src="work.js?v=0e600ea45c"></script><script>AS.WORK.use()</script>
+<script src="calc-builder.js?v=d3bdc415de"></script>
+<script src="activity-levels.js?v=6513218e93"></script>
+<script src="lab-parts.js?v=975130ca30"></script>
+<script src="percent-lab.js?v=ffe5abae47"></script>
 <script>(function(){
 
 const A=AS, G=A.U8, T=A.U7, S=A.U6, L=A.U0, P=A.U3, INK="#1b2328";
@@ -144,8 +149,7 @@ A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6
 A.$("#pct-art").innerHTML=A.PCT.figMass(); A.$("#pctv-art").innerHTML=A.PCT.figVol(); A.PCT.Heat(A.$("#ht-host"));
 S.workedTabs(A.$("#ex1"),[{label:"% by mass",...S.wk("Example: 15.0 g of NaCl is dissolved in 135.0 g of water. What is the percent by mass of NaCl?",[["List the variables and the unknown.","mass of solute = 15.0 g, mass of water = 135.0 g, % by mass = ?"],["If necessary, find the mass of the solution by adding the mass of the solute and the mass of the solvent.","15.0 g + 135.0 g = 150.0 g"],["Write down the equation.","% by mass = <span class='wf'><span>mass of solute</span><span>mass of solution</span></span> × 100"],["Substitute and solve.","% by mass = <span class='wf'><span>15.0 g</span><span>150.0 g</span></span> × 100"],["Write the final answer with a percent sign.","10.0% NaCl by mass"]])}]);
 S.workedTabs(A.$("#ex2"),[{label:"% by volume",...S.wk("Example: An engine coolant contains 40. mL of ethylene glycol in 100. mL of solution. What is its percent by volume?",[["List the variables and the unknown.","volume of solute = 40. mL, volume of solution = 100. mL, % by volume = ?"],["Write down the equation.","% by volume = <span class='wf'><span>volume of solute</span><span>volume of solution</span></span> × 100"],["Substitute and solve.","% by volume = <span class='wf'><span>40. mL</span><span>100. mL</span></span> × 100"],["Write the final answer with a percent sign.","40.% ethylene glycol by volume"]])}]);
-Z.PctGrid(A.$("#pgr-host"));
-Z.ConcSolve(A.$("#pc-host"),{types:["pm","pv"]});
+A.PERCENTLAB.mass(A.$("#pgr-host")); A.PERCENTLAB.volume(A.$("#pc-host"));
 A.VocabCheck(A.$("#vc-host"),[{"s": "The mass of solute in every 100 g of solution is percent by ___.", "a": "mass"}, {"s": "The volume of solute in every 100 mL of solution is percent by ___.", "a": "volume"}]);
 A.QSet(A.$("#qs"),[
 {type:"mc",stem:"A cook makes pickle brine by dissolving 10. g of NaCl in 90. g of water. What is the percent by mass of NaCl in the brine?",choices:["9.0%","10.%","11%","90.%"],ans:2,explain:"10. g ÷ (10. g + 90. g) × 100 = 10.%".replace("÷","/")},

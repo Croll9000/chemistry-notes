@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 </head>
 <body>
 <main class="wrap">
@@ -44,7 +45,7 @@
     </div>
   </section>
 
-  <section class="lab" id="hl">
+  <section class="lab" id="hl" data-nums>
     <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Testing Household Acids and Bases</h3></div>
     <div id="hl-host"></div>
   </section>
@@ -86,14 +87,14 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="props-lab.js?v=f99bd31902"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figLitmus()}</div>`;
-A.$("#lit-art").innerHTML=AC.figLitmus(); AC.HouseLab(A.$("#hl-host"));
+A.$("#lit-art").innerHTML=AC.figLitmus(); A.PROPSLAB(A.$("#hl-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"This substance is…",how:"Use the properties from the notes. Acids turn blue litmus red and react with magnesium; bases turn red litmus blue and feel slippery.",hint:{"a": "This doesn’t match the properties of an acid. Think about litmus, reactions with metals, and pH.", "b": "This doesn’t match the properties of a base. Think about litmus, how it feels, and pH.", "n": "This property belongs to an acid or a base, not to a neutral substance."},choices:[["a","an acid"],["b","a base"],["n","neutral"]],items:[
 ["A liquid turns blue litmus paper red.","a","Turning blue litmus red is a property of acids."],
 ["A cleaner feels slippery and turns red litmus paper blue.","b","Slippery feel and blue litmus are properties of bases."],

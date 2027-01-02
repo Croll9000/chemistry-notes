@@ -13909,7 +13909,7 @@ const NU=(()=>{
  const word="(?:kilo|centi|milli|micro|nano|deci|mega)?(?:meters?|metres?|grams?|liters?|joules?|moles?|pascals?|seconds?)|kelvins?|degrees?|celsius|feet|foot|inch(?:es)?|ounces?|pounds?|tons?|gallons?|miles?|calories|minutes?|hours?|years?|percent|yards?|days?|atmospheres?|torr";
  const isWord=new RegExp(`^(?:${sp}|-)(?:${word})(?![a-z])`,"i");
  const link=/^(?:and|or|to|is|are|was|were|by|has|have|had|rounds?|stays?|gives?|in|with|than|as|since|because|means?|equals?|becomes?|instead|from|at|on|but|for|when|so|then|which|that|goes|marks?|lines?|comes?|must|would|could|can|cannot|will|does|do|has|itself|too|inside|under|above|below|before|after|beside|through|has|it|we|you|the|an?|if|while|though|even|also|not|only|times|here|there|now|up|down|makes?|tells?|keeps?|moves?|shows?|needs?|counts?|×|→|=)(?![a-z])/i;
- const name=/(?:mechanisms?|carbons?|elements?|class|figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
+ const name=/(?:mechanisms?|carbons?|elements?|class|figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|experiments?|runs?|containers?|flasks?|beakers?|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
  const EL=/^[ \u00a0\u2009]*(?:e[⁻\uE002]|(?:[A-Z][a-z]?|\()[\d₀-₉()\uE000-\uE00F]*)+(?![a-z])/;
  const val=(s,x,cell)=>{ const t=x[0], a=x.index, after=s.slice(a+t.length), before=s.slice(0,a);
   if(/^(1[5-9]|20)\d\ds$/.test(x[0])) return false; // 1790s
@@ -13918,6 +13918,7 @@ const NU=(()=>{
   if(/^[+−] $/.test(t.slice(0,2))&&EL.test(after)||/^[–=≡-][A-Z]/.test(after)) return false; // + 2Br⁻ in an equation, and 4 C–H bonds
   if(/[A-Za-z)\]\uE001]\d*\uE002$/.test(before)) return false; // the charge in Al³⁺
   if(x[2]||isWord.test(after)) return true;
+  if(/^[A-Za-z]/.test(after)||/^[+−-](?![ \u00a0]?[\d(])/.test(after)) return false; // the 2 of 2HCl, and the 2 of a 2+ charge
   if(/[.,%…]\d?|[−+]|×|[⁻⁰¹²³⁴-⁹]/.test(t)||t.includes(SUP)) return true;
   if(name.test(before.replace(/(?:\d+(?:,? (?:and|or|to) |, |–|-))+$/,""))||/^°(?![CF])/.test(after)||/^[A-Za-z’']/.test(after)||/^-[A-Za-z]/.test(after)||/^:\d/.test(after)||/\d:$/.test(before)) return false;
   if(/^(1[5-9]|20)\d\d$/.test(t)) return false;
@@ -13935,10 +13936,11 @@ const NU=(()=>{
    if(!join&&!(val(s,x,cell)||/^\/[(\d]/.test(s.slice(x.index+x[0].length)))) continue; const z=x.index+x[0].length; if(join) l[1]=z; else H.push([x.index,z]); }
   H.forEach(h=>{ const t=s.slice(h[0],h[1]), o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length; if(o===1&&s[h[1]]===")") h[1]++; if(cell&&s[h[0]-1]==="("&&s[h[1]]===")"&&o===0){ h[0]--; h[1]++; } }); return H; };
  return {find,SKN,block}; })();
-function nums(root){ const host=root.closest("[data-nums]")||root.querySelector("[data-nums]"); if(host) return numsIn(host.contains(root)?root:host);
-  /* a page without data-nums: its tables, and the sentences of its notes */
-  const d=root.closest("td"); (d?[d]:root.querySelectorAll("td")).forEach(numsIn);
-  const ok=e=>!e.closest(".lab,.game,.quiz,.g-stage,[class*=src],[class*=ref]"), q=root.closest(".prose p,.prose li,.note>ul li"); (q?[q]:root.querySelectorAll(".prose p,.prose li,.note>ul li")).forEach(e=>{ if(ok(e)) numsIn(e,true); }); }
+function nums(root){ if(root.closest("[data-nums]")) return numsIn(root);
+  root.querySelectorAll("[data-nums]").forEach(e=>{ if(!e.parentElement.closest("[data-nums]")) numsIn(e); });
+  /* outside of data-nums: the tables, and the sentences of the notes */
+  const d=root.closest("td"); (d?[d]:root.querySelectorAll("td")).forEach(e=>{ if(!e.closest("[data-nums]")) numsIn(e); });
+  const ok=e=>!e.closest("[data-nums],.lab,.game,.quiz,.g-stage,[class*=src],[class*=ref]"), q=root.closest(".prose p,.prose li,.note>ul li"); (q?[q]:root.querySelectorAll(".prose p,.prose li,.note>ul li")).forEach(e=>{ if(ok(e)) numsIn(e,true); }); }
 function numsIn(top,bare){
   const G=new Map(), w=document.createTreeWalker(top,5); let t, br=false;
   while(t=w.nextNode()){ if(t.nodeType===1){ if(/^(BR|IMG|INPUT|SELECT|TEXTAREA|svg)$/i.test(t.tagName)) br=true; continue; } if(!t.data) continue; const e=t.parentElement; if(!e||e.closest("svg,script,style")) continue; const b=NU.block(t); if(!G.has(b)) G.set(b,[]); G.get(b).push(br?[t]:t); br=false; }
@@ -13946,6 +13948,8 @@ function numsIn(top,bare){
    L.forEach(n=>{ if(Array.isArray(n)){ n=n[0]; s+=NO; M.push(null); } const e=n.parentElement, off=e.closest(NU.SKN), up=e.closest("sup"), dn=e.closest("sub,.ssup"); if(off){ s+=NO; M.push(null); return; } if(up&&b.contains(up)){ s+=SUP; M.push(null); } else if(dn&&b.contains(dn)){ s+=SUB; M.push(null); } for(let i=0;i<n.data.length;i++) M.push([n,i]); s+=n.data; });
    const C=[], H=NU.find(s,!!b.closest("td")||(bare===true?0:false)); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
    const P=new Map(); C.forEach(([n,i])=>{ const q=P.get(n)||[]; const l=q[q.length-1]; if(l&&l[1]===i) l[1]++; else q.push([i,i+1]); P.set(n,q); });
+   /* in a flex box, the words and the value must stay one item */
+   P.forEach((q,n)=>{ const h=n.parentElement; if(/flex|grid/.test(getComputedStyle(h).display)&&(q.length>1||q[0][1]-q[0][0]<n.data.trim().length)){ const w=document.createElement("span"); n.before(w); w.append(n); } });
    P.forEach((q,n)=>q.reverse().forEach(([i,j])=>{ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,j); const e=document.createElement("span"); e.className="fm-n"; e.append(r.extractContents()); r.insertNode(e); })); }); }
 A.fmtNums=nums;
 /* the same for a label in a picture: A.numT(x,y,text,{…}) is L.T with its values in the math font. A label that is only a number on a scale keeps {ax:true} */
@@ -14627,14 +14631,12 @@ const SOLUTES=[["NaCl","sodium chloride",58.44],["KCl","potassium chloride",74.5
 /* ---------- concentration problems: the standard steps ----------
    spec: {text, rows:[[symbol, label, value|null(unknown), unit]], conv:[[label, html, answer, unit]], eqs:[html...], eq:index, sub:[html with {} boxes], subAns:[...], ans, unit, units:[...], why} */
 Z.GEN={
- M:()=>{ const [f,n,mm]=A.pick(SOLUTES), kind=A.pick(["gV","nV","MV"]);
+ M:()=>{ const [f,n,mm]=A.pick(SOLUTES), kind=A.pick(["gV","nV"]);
    if(kind==="gV"){ const g=R(5,50,1), mL=A.pick([250,500,750,1000,200]), mol=g/mm, L=mL/1000, M=mol/L;
      return {text:`What is the molarity of a solution that contains <v>${g.toFixed(1)} g</v> of ${n} (${f}, <v>${mm.toFixed(2)} g/mol</v>) in <v>${mL} mL</v> of solution?`,rows:[["n","moles of solute",null,"mol"],["V","volume of solution",mL,"mL"],["M","molarity",null,"M"]],
-       conv:[["Convert grams to moles",`n = ${fr(g+" g",mm.toFixed(2)+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["n = MV","M = mV","q = mcΔT"],eq:0,sub:[`${sf(mol)} mol = M ({} L)`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`n = MV, so ${sf(mol)} mol = M(${sf(L)} L) and M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
-   if(kind==="nV"){ const mol=R(.10,2.5,2), L=R(Math.max(.25,mol/2),2,2), M=mol/L; /* 2 M at most, so every solute really dissolves */
-     return {text:`<v>${mol.toFixed(2)} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L.toFixed(2)} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["n = MV","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`{} mol = M ({} L)`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; }
-   const M=R(.10,2.5,2), L=R(.20,2,2), mol=M*L;
-   return {text:`How many moles of ${n} (${f}) are in <v>${L.toFixed(2)} L</v> of a <v>${M.toFixed(2)} M</v> solution?`,rows:[["M","molarity",M,"M"],["V","volume of solution",L,"L"],["n","moles of solute",null,"mol"]],conv:[],eqs:["n = MV","M = mV","PV = nRT"],eq:0,sub:[`n = ({} M)({} L)`],subAns:[M,L],ans:mol,unit:"mol",units:["mol","M","L"],why:`n = (${M} M)(${L} L) = ${sf(mol)} mol.`,find:"n"}; },
+       conv:[["Convert grams to moles",`n = ${fr(g+" g",mm.toFixed(2)+" g/mol")}`,mol,"mol"],["Convert milliliters to liters",`V = ${fr(mL+" mL","1000 mL/L")}`,L,"L"]],eqs:["M = n ÷ V","M = mV","q = mcΔT"],eq:0,sub:[`M = ${fr(sf(mol)+" mol","{} L")}`],subAns:[L],ans:M,unit:"M",units:["M","mol","g/L"],why:`M = ${fr(sf(mol)+" mol",sf(L)+" L")} = ${sf(M)} M.`,find:"M"}; }
+   { const mol=R(.10,2.5,2), L=R(Math.max(.25,mol/2),2,2), M=mol/L; /* 2 M at most, so every solute really dissolves */
+     return {text:`<v>${mol.toFixed(2)} mol</v> of ${n} (${f}) is dissolved in enough water to make <v>${L.toFixed(2)} L</v> of solution. What is the molarity?`,rows:[["n","moles of solute",mol,"mol"],["V","volume of solution",L,"L"],["M","molarity",null,"M"]],conv:[],eqs:["M = n ÷ V","M = mV","ppm = (mass of solute ÷ mass of solution) × 1,000,000"],eq:0,sub:[`M = ${fr("{} mol","{} L")}`],subAns:[mol,L],ans:M,unit:"M",units:["M","mol","L"],why:`M = ${fr(mol+" mol",L+" L")} = ${sf(M)} M.`,find:"M"}; } },
  ppm:()=>{ const kind=A.pick(["ss","sol"]); const sub=A.pick([["lead","Pb"],["fluoride ions","F<sup>−</sup>"],["dissolved oxygen","O<sub>2</sub>"],["nitrate ions","NO<sub>3</sub><sup>−</sup>"],["copper (II) ions","Cu<sup>2+</sup>"]]);
    if(kind==="ss"){ const g=R(.0010,.0500,4), w=A.pick([500,1000,2000,250]), tot=g+w, p=g/tot*1e6;
      return {text:`A sample of water contains <v>${g.toFixed(4)} g</v> of ${sub[0]} dissolved in <v>${w} g</v> of water. What is the concentration of ${sub[0]} in parts per million?`,rows:[["mass of solute","mass of solute",g,"g"],["mass of solvent","mass of water",w,"g"],["ppm","concentration",null,"ppm"]],
@@ -16652,7 +16654,6 @@ const P={
 "|Testing Types of Solids":"Identify the type of solid from its properties.",
 "|Testing Solutes in Different Solvents":"Find out which solutes dissolve in polar and in nonpolar solvents.",
 "|Which Reactant Runs Out?":"Decide which reactant runs out first in each beaker from what is left over.",
-"|Make a Solution":"Prepare a solution of a given molarity.",
 "|Making a Supersaturated Solution":"Make a supersaturated solution and see what happens when a seed crystal is added.",
 "|Reading Measuring Instruments":"Read measuring instruments to the correct number of decimal places.",
 "|Iron and Sulfur":"Compare a mixture of iron and sulfur with the compound iron sulfide.",
@@ -31280,7 +31281,7 @@ const pnum=x=>parseFloat(String(x).replace(/,/g,"")), unitOf=x=>String(x).replac
 const rs=(v,n)=>+(+v).toPrecision(n);
 /* the equation of each kind of problem. v: symbol -> [name, unit, html, other ways to type it], row: the symbol of each row of the table, cv: the symbol that each conversion finds,
    su: the conversions that are dimensional analysis. eqs = students choose the equation, and on Hard they write it themselves when it has only symbols */
-const EQN={ M:{f:"n = M V",v:{n:["moles of solute","mol"],M:["molarity","M"],V:["volume of solution","L"]},cv:["n","V"],sym:1},
+const EQN={ M:{f:"M = n / V",v:{n:["moles of solute","mol"],M:["molarity","M"],V:["volume of solution","L"]},cv:["n","V"],sym:1},
   ppm:{f:"ppm = a / b * 1000000",v:{ppm:["concentration","ppm","ppm"],a:["mass of solute","g","mass of solute"],b:["mass of solution","g","mass of solution"]},cv:["b"],row:{"mass of solute":"a","mass of solution":"b"}},
   pm:{f:"P = a / b * 100",v:{P:["percent by mass","%","% by mass",["percent","%"]],a:["mass of solute","g","mass of solute"],b:["mass of solution","g","mass of solution"]},cv:["b"],row:{"mass of solute":"a"}},
   pv:{f:"P = a / b * 100",v:{P:["percent by volume","%","% by volume",["percent","%"]],a:["volume of solute","mL","volume of solute"],b:["volume of solution","mL","volume of solution"]},cv:[],row:{"volume of solute":"a","volume of solution":"b"}},

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=d211b023d6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="activity-levels.css?v=a55c3e34cd">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -49,18 +50,12 @@
     </div>
   </section>
 
-  <section class="lab" id="sl">
-    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Comparing Strong and Weak Acids</h3></div>
+  <section class="lab" id="sl" data-nums>
+    <div class="lab-h"><span class="tag t-lab">Lab</span><h3>Strong and Weak Solutions</h3></div>
     <div id="sl-host"></div>
   </section>
 
-
-  <section class="lab" id="sd">
-    <div class="lab-h"><span class="tag t-game">Game</span><h3>Which Solution Is Strong?</h3></div>
-    <div id="sd-host"></div>
-  </section>
-
-  <section class="lab" id="ps">
+  <section class="lab" id="ps" data-nums>
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Identifying Particles in a Solution</h3></div>
     <div id="psort-host"></div>
   </section>
@@ -103,14 +98,14 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=15b5b870c2"></script>
+<script src="site.js?v=c0178089ef"></script>
 <script src="title-cards.js?v=60bff1c9e1"></script>
-<script src="folds.js?v=806e9dbe02"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="activity-levels.js?v=6513218e93"></script><script src="acid-activities.js?v=51be9c5358"></script><script src="strength-lab.js?v=979ed57e70"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
 A.$("#hero").innerHTML=`<div style="background:#fff;border-radius:10px;padding:6px">${AC.figStrongWeak()}</div>`;
-A.$("#sw-art").innerHTML=AC.figStrongWeak(); A.$("#bulb-art").innerHTML=AC.figBulbs(); AC.StrengthLab(A.$("#sl-host")); AC.MolAnim(A.$("#ma-host"),{keys:["hcl","hf"],how:"Compare a strong acid (HCl) with a weak acid (HF). Step through each one and watch the last stage closely."}); AC.Showdown(A.$("#sd-host")); AC.ParticleSort(A.$("#psort-host"));
+A.$("#sw-art").innerHTML=AC.figStrongWeak(); A.$("#bulb-art").innerHTML=AC.figBulbs(); A.STRENGTHLAB(A.$("#sl-host")); A.PARTICLEVIEW(A.$("#psort-host"));
 P.TapSort(A.$("#ts-host"),{prompt:"In water, this substance is…",how:"Strong acids and bases break apart completely (strong electrolytes). Other acids and bases are weak. Molecular substances that are not acids or bases do not conduct.",hint:{"s": "A strong electrolyte breaks apart completely. Check the lists of strong acids and strong bases.", "w": "A weak electrolyte breaks apart only partly. Is this a weak acid or a weak base?", "n": "A nonelectrolyte forms no ions in water. Does this substance form ions?"},choices:[["s","a strong electrolyte"],["w","a weak electrolyte"],["n","a nonelectrolyte"]],items:[
 ["HCl","s","Hydrochloric acid is a strong acid."],["CH<sub>3</sub>COOH","w","Acetic acid is a weak acid."],["C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (glucose)","n","Glucose dissolves as neutral molecules."],["NaOH","s","Sodium hydroxide is a strong base."],
 ["NH<sub>3</sub>","w","Ammonia is a weak base."],["HNO<sub>3</sub>","s","Nitric acid is a strong acid."],["CH<sub>3</sub>OH","n","Methanol is an alcohol, a nonelectrolyte."],["HF","w","Hydrofluoric acid is weak."],["Ba(OH)<sub>2</sub>","s","Barium hydroxide is a strong base."],["H<sub>2</sub>CO<sub>3</sub>","w","Carbonic acid is weak."],["KCl","s","A soluble salt breaks apart completely."]]});
