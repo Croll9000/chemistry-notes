@@ -12,8 +12,8 @@ const split=t=>String(t||"").split(/\n|;|,(?!\d)/).map(x=>x.trim().replace(/^\d+
 N.readList=t=>{ const seen={}; return split(t).map(raw=>{ const r=N.find(raw), o={raw,f:r.f,why:r.why}; if(o.f){ if(seen[o.f]) { o.twice=true; } seen[o.f]=1; } return o; }); };
 N.toLink=(o,base)=>{ const q=[["list",o.list.join(",")]]; if(cut(o.t)) q.push(["t",cut(o.t)]); if(o.dir&&o.dir!=="both") q.push(["ask",o.dir]); if(o.kind) q.push(["kind",1]); if(o.ions) q.push(["ions",1]); return (base||location.href.split(/[?#]/)[0])+"?"+q.map(([k,v])=>k+"="+encodeURIComponent(v).replace(/%2C/g,",")).join("&"); };
 N.fromLink=search=>{ const p=new URLSearchParams(search), raw=p.get("list"); if(!raw) return null; const list=[...new Set(raw.split(",").map(x=>N.find(x).f).filter(Boolean))].slice(0,MAX), d=p.get("ask"); return {t:cut(p.get("t")),list,dir:d==="name"||d==="formula"?d:"both",kind:p.get("kind")==="1",ions:p.get("ions")==="1"}; };
-/* one set from a list. Acid is a choice only when the list has an acid */
-const setOf=o=>({name:o.t||"Your List",list:o.list,ions:o.ions,kind:o.kind?o.list.some(f=>N.of(f).kind==="acid")?"acid":true:undefined}), codeOf=o=>{ let h=5381; for(const c of N.toLink(o,"")) h=(h*33^c.charCodeAt(0))>>>0; return h.toString(36); };
+/* one set from a list. */
+const setOf=o=>({name:o.t||"Your List",list:o.list,ions:o.ions,kind:o.kind||undefined}), codeOf=o=>{ let h=5381; for(const c of N.toLink(o,"")) h=(h*33^c.charCodeAt(0))>>>0; return h.toString(36); };
 N.quizList=(host,o)=>N.quiz(host,[setOf(o)],{key:"names-list-"+codeOf(o),dirs:o.dir==="both"?["name","formula"]:[o.dir],score:true});
 
 const CSS=`.nml{display:grid;gap:16px;color:var(--ink);font-size:16px}.nml>*{min-width:0}.nml label.nml-f{display:grid;gap:6px;font-weight:600;margin:0}.nml textarea,.nml input[type=text]{width:100%;margin:0;padding:10px 12px;border:2px solid #7d8a92;border-radius:8px;background:#fff;color:var(--ink);font:500 18px/1.5 "InterSupSub","Inter",Arial,sans-serif}.nml textarea{min-height:128px;resize:vertical}.nml textarea:focus,.nml input[type=text]:focus{outline:3px solid #a9dfea;outline-offset:0;border-color:#1f8fa8}
