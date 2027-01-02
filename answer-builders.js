@@ -260,24 +260,30 @@ const real=f=>/^(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+$/.test(f)&&(f.mat
 const anyCase=f=>{ const L=SYM().slice(1).map(s=>s.toLowerCase()), t=f.toLowerCase().replace(/[()\d]/g,""), ok=i=>i===t.length||[1,2].some(n=>i+n<=t.length&&L.includes(t.slice(i,i+n))&&ok(i+n)); return !!t&&/^[a-z]+$/.test(t)&&ok(0); };
 const arrows=(raw,s)=>{ const A=[]; for(const m of s.matchAll(ARROWS)){ let a=m.index, w=m[0]; if(/^--+>$/.test(w)&&/(?:^|[^A-Za-z])(?:e|Cl|Br|I|F|OH|NO3)$/.test(s.slice(0,a))){ a++; w=w.slice(1); } A.push({s:a,e:m.index+m[0].length,two:/^(<|⇌)/.test(w)}); } return A; };
 const ORDER="In a charge, write the number before the sign, such as 2+.", ZERO="There is a zero where a letter should be. Oxygen is the capital letter O.";
+/* where the charge of a formula is comes from autoformat.js, the same as everywhere on the website. This reads the rest: coefficients, states, + and the arrow */
+const AF=globalThis.ChemFmt;
 function readChem(raw){ const s=flat(raw), A=arrows(raw,s), G=[], T=[], ops=[]; let err=null; const oops=(m,t)=>{ if(!err) err={m,t}; };
   const part=(a,b,d)=>{ let i=a, need=false; /* need: a substance came last, so a + has to come next */
     while(i<b){ if(/\s/.test(s[i])||s[i]==="."&&!s.slice(i+1).trim()){ G.push({s:i,e:i+1,k:""}); i++; continue; }
       if(s[i]==="+"&&!need||s[i]==="+"&&need){ G.push({s:i,e:i+1,k:"op"}); ops.push(d); if(!need) oops("There is a + without a substance in front of it."); need=false; i++; continue; }
       const n=T.length, t={d,k:"",c:"",p:"",w:1,s:i}, put=(x,y,k="")=>{ if(y>x) G.push({s:x,e:y,k,t:n}); }; let j=i, m;
       if(m=/^\d+(?:\/\d+|\.\d+)?/.exec(s.slice(j,b))){ t.c=m[0]; put(j,j+=m[0].length); while(j<b&&s[j]===" ") put(j,++j); }
-      const f0=j; while(j<b&&/[A-Za-z0-9()]/.test(s[j])&&!UP.test(raw[j])&&!stateAt(s,j)) j++; let f1=j, q0=-1, q1=-1; const sg=x=>x<b&&(s[x]==="+"||s[x]==="-"), closes=x=>{ const y=x+1; return y>=b||/[\s+).]/.test(s[y])||!!stateAt(s,y); };
-      if(j<b&&(s[j]==="^"||UP.test(raw[j]))){ let x=s[j]==="^"?j+1:j; q0=x; while(x<b&&/\d/.test(s[x])) x++; if(sg(x)) x++; if(x===q0+1&&sg(q0)&&/\d/.test(s[x]||"")) oops(ORDER,n); q1=x; j=x; }
+      const f0=j, pc=/^([A-Za-z0-9()]*?[A-Za-z0-9)])(\^?\()([0-9]?[-+]|[-+][0-9])\)/.exec(s.slice(j,b)), turn=x=>/^[-+]\d/.test(x)?x.slice(1)+x[0]:""; while(!pc&&j<b&&/[A-Za-z0-9()]/.test(s[j])&&!UP.test(raw[j])&&!stateAt(s,j)) j++; let f1=j, q0=-1, q1=-1, as=""; const sg=x=>x<b&&(s[x]==="+"||s[x]==="-"), closes=x=>{ const y=x+1; return y>=b||/[\s+).]/.test(s[y])||!!stateAt(s,y); };
+ let back;
+      /* SO4(2-) */ if(pc){ f1=j+pc[1].length; q0=f1+pc[2].length; q1=q0+pc[3].length; as=turn(pc[3]); j+=pc[0].length; }
+      /* SO4-2 and SO4^-2. Fe+3 only when a + or an arrow comes next, because Mg+2HCl is two substances */
+      else if(j>f0&&j<b&&(back=/^(\^?)([-+]\d)(?![\dA-Za-z(.])/.exec(s.slice(j,b)))&&(back[1]||(back[2][0]==="-"||/^\s*(?:\+|$)/.test(s.slice(j+2,b))&&(j+2<b&&s.slice(j+2,b).trim()||d==="L"&&b<s.length))&&AF.canBe(s.slice(f0,j),back[2][1],back[2][0]))){ f1=j; q0=j+back[1].length; q1=q0+2; as=turn(back[2]); j=q1; }
+      else if(j<b&&(s[j]==="^"||UP.test(raw[j]))){ let x=s[j]==="^"?j+1:j; q0=x; while(x<b&&/\d/.test(s[x])) x++; if(sg(x)) x++; if(x===q0+1&&sg(q0)&&/\d/.test(s[x]||"")) oops(ORDER,n); q1=x; j=x; }
       else if(sg(j)&&j>f0&&closes(j)){ const body=s.slice(f0,j), dg=/\d*$/.exec(body)[0].length, one=/^[A-Za-z][a-z]?\d*$/.test(body), next=s.slice(j+1,b);
         /* "H2+ O2": the + joins two substances */
         const joins=s[j]==="+"&&/^\s+\d*\s*\(?[A-Za-z]/.test(next)&&(/^(?:H|N|O|F|Cl|Br|I)2$/.test(body)||!/^\s+\d*\s*(?:e|[A-Z][A-Za-z0-9()]*)\d*[+-](?=\s|$|\+)/.test(next)&&!(one&&dg));
-        if(!joins){ f1=j-(dg>1?1:one?dg:0); q0=f1; q1=j+1; j++; } }
+        if(!joins){ f1=j-AF.tail(body,s[j]); q0=f1; q1=j+1; j++; } }
       else if(j<b&&/^ +\d[+-](?=\s|$)/.test(s.slice(j,b))&&j>f0){ const g=/^ +/.exec(s.slice(j,b))[0].length; f1=j; q0=j+g; q1=q0+2; j=q1; }
       else if(j-f0===1&&s[f0]==="e"&&/^ +-(?=\s|$|\+)/.test(s.slice(j,b))){ f1=j; q0=j+/^ +/.exec(s.slice(j,b))[0].length; q1=q0+1; j=q1; }
       for(let x=f0;x<f1;){ let y=x+1; const num=/\d/.test(s[x]); while(y<f1&&/\d/.test(s[y])===num) y++; put(x,y,num?"sub":""); x=y; }
-      if(q0>=0){ put(f1,q0,"gap"); put(q0,q1,"sup"); } let sp=j; while(s[sp]===" ") sp++; const st=j>f0?stateAt(s,sp):""; if(st){ put(j,sp); j=sp; t.p=st.slice(1,-1); put(j,j+=st.length); }
+      if(q0>=0){ put(f1,q0,"gap"); if(as) G.push({s:q0,e:q1,k:"sup",t:n,as}); else put(q0,q1,"sup"); if(pc) put(q1,j,"gap"); } let sp=j; while(s[sp]===" ") sp++; const st=j>f0?stateAt(s,sp):""; if(st){ put(j,sp); j=sp; t.p=st.slice(1,-1); put(j,j+=st.length); }
       if(j===i){ put(i,++j); oops(s[i]==="-"?/[A-Za-z0-9)]/.test(s[i-1]||"")&&/^\d+(?=\s|$)/.test(s.slice(j,b))?ORDER:"Use + between substances. A minus sign is only for a charge.":`${esc(raw[i])} can't be read here.`,n); }
-      let f=s.slice(f0,f1), ch=q0>=0?s.slice(q0,q1):""; t.e=j; if(need) oops("Put a + between the substances.",n); need=true; T.push(t); i=j;
+      let f=s.slice(f0,f1), ch=q0>=0?as||s.slice(q0,q1):""; t.e=j; if(need) oops("Put a + between the substances.",n); need=true; T.push(t); i=j;
       if(EXTRA.test(f)&&!ch) t.x=true; else if(f==="e"){ t.k="e-"; if(ch&&!/^1?-$/.test(ch)||!ch) oops(ch?"Check the charge of the electron.":"Write the charge of the electron, e-.",n); } else if(!f&&/^0/.test(t.c)||/[A-Za-z)]0/.test(f)) oops(ZERO,n); else if(!f&&t.c&&s[t.s-1]==="+"&&/[A-Za-z0-9)]/.test(s[t.s-2]||"")) oops(ORDER,n); else if(!f) oops(t.c?"Write a formula after each coefficient.":"Write a formula in front of each charge.",n);
       else if(/\((?:AQ|Aq|S|L|G)\)$/.test(f)) oops("Write the states of matter in lowercase: (s), (l), (g) or (aq).",n); else if(!real(f)) oops(anyCase(f)?`Check the capital letters in ${esc(f)}.`:`${esc(f)} is not a formula.`,n); else if(ch&&!/[+-]$/.test(ch)) oops(`Add + or ${MINUS} to the charge.`,n); else { ch=ch.replace(/^1(?=[+-])/,""); t.k=f+(ch?"^"+ch:""); } }
     return need; };
@@ -311,7 +317,7 @@ const alike=(a,b)=>{ const x=chem(a), y=chem(b); return x.f===y.f&&x.q===y.q||SA
 const comp=k=>JSON.stringify(Object.entries(chem(k).atoms).sort())+chem(k).q;
 /* the formatted view. at: where the cursor is, or null. sel: [from, to]. bad: numbers of terms */
 function view(r,at,sel,bad){ const {G,raw}=r, n=raw.length; let own=null; if(at!=null){ const P=G.filter(g=>g.k!=="gap"); own=P.find(g=>g.e===at&&g.s<at)||P.find(g=>g.s<=at&&g.e>=at); if(!own&&at>0){ const t=(G.find(g=>g.k==="gap"&&g.e>=at&&g.s<at)||{}).t; own=t!=null&&(P.find(g=>g.t===t&&g.s>=at)||{t,k:r.T[t]&&r.T[t].step===1?"bot":"sy",s:at,e:at,ghost:1})||null; } }
-  const cur='<b class="bld-cur"></b>', ch=g=>{ if(g.ghost) return cur; if(g.k==="ar"||g.as&&g.as!==raw.slice(g.s,g.e)&&!(own===g&&at>g.s&&at<g.e)){ const c=`<i data-i="${g.s}" data-n="${g.e-g.s}"${sel&&sel[0]<g.e&&sel[1]>g.s?' class="sel"':""}>${g.k==="ar"?g.two?"⇌":"→":esc(g.as)}</i>`; return own===g?at<=g.s?cur+c:c+cur:c; }
+  const cur='<b class="bld-cur"></b>', ch=g=>{ if(g.ghost) return cur; if(g.k==="ar"||g.as&&g.as!==raw.slice(g.s,g.e)&&!(own===g&&at>g.s&&at<g.e)){ const c=`<i data-i="${g.s}" data-n="${g.e-g.s}"${sel&&sel[0]<g.e&&sel[1]>g.s?' class="sel"':""}>${g.k==="ar"?g.two?"⇌":"→":esc(g.as.replace("-",MINUS))}</i>`; return own===g?at<=g.s?cur+c:c+cur:c; }
     let h=""; for(let i=g.s;i<=g.e;i++){ if(own===g&&i===at) h+=cur; if(i<g.e) h+=`<i data-i="${i}"${sel&&sel[0]<=i&&sel[1]>i?' class="sel"':""}>${esc(/[-–—]/.test(raw[i])?MINUS:raw[i])}</i>`; } return h; };
   const wrap=(g,h)=>g.k==="sub"?`<sub>${h}</sub>`:g.k==="sup"||g.k==="syp"?`<sup>${h}</sup>`:g.k==="op"||g.k==="ar"?`<span class="bld-iop">${h}</span>`:h, done={};
   let out=at===0&&!own?cur:""; for(const g of G){ if(g.t==null){ out+=wrap(g,ch(g)); continue; } if(done[g.t]) continue; done[g.t]=1; const L=G.filter(x=>x.t===g.t).concat(own&&own.ghost&&own.t===g.t?[own]:[]), of=(...k)=>L.filter(x=>k.includes(x.k)).map(x=>wrap(x,ch(x))).join(""), st=L.some(x=>x.k==="top"||x.k==="bot");
@@ -459,7 +465,7 @@ function pad(host,o={}){ styles(); host.classList.add("bld");
 
   /* typing: one undo step for each visit to a box, and the board is not drawn again while the student types */
   host.addEventListener("input",e=>{ const f=e.target.dataset.f; if(!f) return; const now=Date.now(); if(typing!==f||kind(q)===WRITE&&now-last>1200){ past.push(clone(S)); if(past.length>120) past.shift(); next=[]; typing=f; } last=now; kind(q).input(q,S,f,e.target.value,stage); const had=note||bad; clear(); if(had) host.querySelectorAll(".bld-stage .no").forEach(n=>n.classList.remove("no")); if(q.type==="bohr") stage.innerHTML=kind(q).board(q,S,U()); if(f==="l"&&q.type==="bohr"){ const none=!e.target.value.trim(); render(); if(none&&document.activeElement.select) document.activeElement.select(); } if(e.target.closest(".bld-ink")) paint(); footer(); buttons(); fire(); });
-  host.addEventListener("focusout",e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f||!e.target.isConnected) return; const b=clone(S); kind(q).tidy(q,S,f); if(!same(b,S)) fire(); if(typing===f){ typing=null; if(past.length&&same(past[past.length-1],S)) past.pop(); buttons(); } if(kind(q)===WRITE) return; const nu=q.type==="bohr"?null:f.includes(".")?(S.T.find(t=>t.id===parseInt(f))||{})[f.split(".")[1]]:S.v[f];
+  host.addEventListener("focusout",e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f||!e.target.isConnected) return; const b=clone(S); kind(q).tidy(q,S,f); if(!same(b,S)) fire(); if(typing===f){ typing=null; if(past.length&&same(past[past.length-1],S)) past.pop(); buttons(); } if(kind(q)===WRITE) return; const nu=q.type==="bohr"?null:f.includes(".")?(S.T.find(t=>t.id===parseInt(f))||{})[f.split(".")[1]]:(S.v||{})[f];
     if(q.type==="bohr") sync(f); else e.target.value=nu||""; });
   host.addEventListener("focusin",e=>{ if(e.target.dataset.f&&q.type==="bohr") e.target.select(); });
   host.addEventListener("keydown",e=>{ const f=e.target.dataset&&e.target.dataset.f; if(e.key==="Enter"&&f){ e.preventDefault(); e.target.blur(); if(o.onEnter) setTimeout(o.onEnter,0); return; }
@@ -525,7 +531,7 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false&&(Qs.length>1
   $(".bld-check").addEventListener("click",()=>check());
   /* work done in another tab shows up here */
   window.addEventListener("storage",function f(e){ if(!host.isConnected){ window.removeEventListener("storage",f); return; } if(e.key!==key&&e.key!==null) return; const was=JSON.stringify(mem.d[id()]||0); mem=load(); if(JSON.stringify(mem.d[id()]||0)!==was) board.set(mem.d[id()],Q(),at()); show(); });
-  show(); return {pad:board,go,level:toLevel,check,grade:()=>grade(Q(),board.get(),at())}; }
+  show(); if(AS.NEXT) AS.NEXT(host); return {pad:board,go,level:toLevel,check,grade:()=>grade(Q(),board.get(),at())}; }
 /* an answer without the ids and the order of its parts */
 const plain=S=>S.t!=null?S.t.replace(/\s+/g," ").trim():S.T?S.T.map(t=>[t.d,t.k,t.k==="nuclide"?[t.a,t.z,t.s]:coef(t.c)||t.c].join()).sort():S.v?Object.keys(S.v).sort().map(k=>k+String(linear(S.v[k])||S.v[k])):S;
 const on=f=>(q,...a)=>{ const l=f==="build"?a[0]:a[1], Q=atLevel(q,l); return kind(Q)[f](Q,a[0]); }, grade=on("grade"), build=on("build"), figure=(S,q,l)=>{ if(typeof document!=="undefined") styles(); return on("figure")(q,S,l); }, ask=(host,q,o={})=>quiz(host,[q],Object.assign({levels:false,level:q.level||3},o));
