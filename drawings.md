@@ -20,6 +20,23 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 
 `node checks/library-drawings.js` finds pictures that were drawn from scratch.
 
+## Backgrounds
+
+`backdrop(kind, {w, h})` gives a string that fills w by h. Put it first in the SVG, and draw the objects on top. The colors are soft and nothing in a background has a dark outline, so the objects stand out.
+
+- Science classroom with a table: `backdrop("lab", {w: 780, h: 366})`. `bare: true` leaves out the window and the shelf. `top` = where the table begins. `table: "stone"` = a gray counter
+- Kitchen counter: `backdrop("kitchen", {w: 780, h: 366})`
+- Night, hills and pines: `backdrop("night", {w: 780, h: 366})`. `glow: [x, y, r]` lights up the ground around a fire
+- Beach: `backdrop("beach", {w: 780, h: 366})`
+- Winter, snow and mountains: `backdrop("winter", {w: 780, h: 366})`. `road: true` adds a road
+- City street: `backdrop("street", {w: 780, h: 366})`
+- Under the sea: `backdrop("sea", {w: 780, h: 366})`
+- High in the sky, above the clouds: `backdrop("sky", {w: 780, h: 366})`
+- Space: `backdrop("space", {w: 780, h: 366})`. `stars: false` leaves out the stars, for a scene that moves its own
+- Inside water, with faint water molecules: `backdrop("water", {w: 780, h: 366})`. `keep: [[x, y, rx, ry]]` stays empty
+
+An object that is drawn from an angle, such as `waterCube()` or `milkCarton()`, has a shadow that stretches to the right and back: draw `castShadow({base: [front left, front right, back right, back left], h})` before it. Objects that are drawn flat from the side keep the oval under them.
+
 ## Glassware
 
 - Beaker: `beaker()`
