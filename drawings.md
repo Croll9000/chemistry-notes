@@ -30,12 +30,15 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Beach: `backdrop("beach", {w: 780, h: 366})`
 - Winter, snow and mountains: `backdrop("winter", {w: 780, h: 366})`. `road: true` adds a road
 - City street: `backdrop("street", {w: 780, h: 366})`
+- Garden with a fence: `backdrop("garden", {w: 780, h: 366})`
+- Living room: `backdrop("living", {w: 780, h: 366})`
+- Factory: `backdrop("factory", {w: 780, h: 366})`
 - Under the sea: `backdrop("sea", {w: 780, h: 366})`
 - High in the sky, above the clouds: `backdrop("sky", {w: 780, h: 366})`
 - Space: `backdrop("space", {w: 780, h: 366})`. `stars: false` leaves out the stars, for a scene that moves its own
 - Inside water, with faint water molecules: `backdrop("water", {w: 780, h: 366})`. `keep: [[x, y, rx, ry]]` stays empty
 
-An object that is drawn from an angle, such as `waterCube()` or `milkCarton()`, has a shadow that stretches to the right and back: draw `castShadow({base: [front left, front right, back right, back left], h})` before it. Objects that are drawn flat from the side keep the oval under them.
+An object that is drawn from an angle, such as `waterCube()` or `milkCarton()`, has a shadow that stretches to the right and back: `svg(waterCube())` draws it for 18 of them (`svg(it, {shadow: false})` leaves it out). In a scene, draw `castShadow({base: [front left, front right, back right, back left], h})` before it. Objects that are drawn flat from the side keep the oval under them.
 
 ## Glassware
 
