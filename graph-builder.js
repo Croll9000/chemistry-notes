@@ -80,7 +80,7 @@ const bend=L=>Math.max(...L.map(p=>seg(p,L[0],L[L.length-1])));
 G.scaleOf=a=>{ const d=a?a[1]-a[0]:NaN; return a&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&d>0?{lo:a[0],hi:a[0]+d*N/EV,sq:d/EV,step:d}:null; };
 const axes=(q,s)=>{ if(q.labels!=="type"||(q.given||[]).includes("axes")) return s.ax||{}; const t=s.lab||{}, f=v=>v&&String(v).trim()?(q.readAxis||G.readAxis)(v,q):null; return {x:f(t.x),y:f(t.y)}; };
 /* CO2 becomes CO₂ in a label that a student typed */
-const chem=t=>t.replace(/(?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+/g,w=>/^(H|N|O|F|Cl|Br|I)2$/.test(w)||(w.match(/[A-Z]/g)||[]).length>1?w.replace(/([A-Za-z)])(\d+)/g,(_,a,d)=>a+[...d].map(c=>"₀₁₂₃₄₅₆₇₈₉"[c]).join("")):w);
+const chem=t=>globalThis.ChemFmt?globalThis.ChemFmt.format(t):t;
 /* Free draw: the table and the variables come from what the student typed */
 const freeData=s=>{ const v=k=>{ const m=String((s.lab||{})[k]||"").replace(/[<>&"]/g,"").match(/^([^(,]*)[(,]?([^)]*)/); return {name:m[1].trim()||(k==="x"?"x":"y"),unit:m[2].trim()}; }; return {x:v("x"),y:v("y"),data:(s.tab||[]).map(r=>r.map(num)).filter(r=>r.every(Number.isFinite))}; };
 /* A student's own data has no known pattern. Every relationship that follows the points about as well as the best one is accepted. rms is in grid squares */
@@ -441,5 +441,5 @@ G.quiz=function(host,Qs,o={}){ const free=o.free?Qs.length:-1, id=i=>i===free?"f
   const go=i=>{ const k=id(i); cur=i; mem.at=k; P.forEach((p,n)=>p.hidden=n!==i); nav(); keep(); if(!pads[i]){ const q=Qs[i]; pads[i]=G.build(P[i],Object.assign({},q,{bare:true,tries:mem.t[k]||0,onChange:v=>{ if(quiet) return; mem.d[k]=v; keep(k); if(q.onChange) q.onChange(v); },onCheck:r=>{ if(i!==free){ if(r.score===r.of) mem.ok[k]=1; else if(!r.again) mem.t[k]=(mem.t[k]||0)+1; } keep(k); nav(); if(q.onCheck) q.onCheck(r); }})); if(mem.d[k]) pads[i].set(mem.d[k]); } };
   /* work done in another tab shows up here too */
   addEventListener("storage",e=>{ if(e.key!==key||!e.newValue) return; const old=mem, same=(a,b)=>JSON.stringify(Object.assign({},a,{min:0}))===JSON.stringify(Object.assign({},b,{min:0})); mem=read(); mem.at=old.at; nav(); quiet=true; pads.forEach((p,i)=>{ const v=mem.d[id(i)]; if(v&&!same(v,old.d[id(i)])) p.set(v); }); quiet=false; });
-  B.forEach((b,i)=>b.addEventListener("click",()=>go(i))); go(cur); return {pads,go}; };
+  B.forEach((b,i)=>b.addEventListener("click",()=>go(i))); go(cur); if(window.AS&&AS.NEXT) AS.NEXT(host); return {pads,go}; };
 })();
