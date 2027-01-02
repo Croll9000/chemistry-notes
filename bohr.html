@@ -200,7 +200,7 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=216e1b5ccb"></script>
+<script src="site.js?v=78b65eb0d4"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
@@ -367,7 +367,7 @@ function show(kind,val){
   if(kind==="g"){ strip.className="gp-strip gp-down"; strip.innerHTML=`<div class="gp-arrow" aria-hidden="true"><span>Down Group ${val}</span></div><div class="gp-stack">${zs.map(item).join("")}</div>`; }
   else { strip.className="gp-strip gp-across"; strip.innerHTML=zs.map(item).join(""); }
   const m=A.$("#gp-msg");
-  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (on the light teal level).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
+  m.innerHTML = kind==="g" ? `Group ${val}: going down, each element adds <b>one energy level</b>, but ${val===18?"every element after helium":"every element"} keeps <b>${A.valence(zs[1]||zs[0])} valence electron${A.valence(zs[1]||zs[0])>1?"s":""}</b> (on the pale yellow level).${val===18?" Helium has 2, because its only level is full with 2.":""} Same dots → similar chemical properties.` : `Period ${val}: every element has <b>${val} energy level${val>1?"s":""}</b>. The valence electrons increase by one from left to right.`;
   A.$$("#gp-g button,#gp-p button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===kind&&+b.dataset.v===val)));
 }
 A.$("#gp-g").innerHTML=groups.map(g=>`<button type="button" data-k="g" data-v="${g}">${g}</button>`).join("");

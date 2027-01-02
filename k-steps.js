@@ -7,15 +7,16 @@
    How: the collisions of the one-step and the two-step model of NO2 + CO, large. Test: guided questions and runs that count CO2 molecules for both models. */
 (function(){ const A=window.AS, T=A&&A.U7, X=A&&A.CATX; if(!T||!X) return;
 const K=A.KSTEP={}, t=T.t, {atom,bond,draw}=X.engine, {Q,scene,play,ez,f1,mix,clamp,INK,GRAY,RED,BLUE,GREEN,ORG}=X.kit, MX=A.MECH;
-const AC="#2E75D6", BC="#E00000", CC="#7030A0", GOLD="#F2B705", GLOW="#40BAD2";
-const LT={A:[AC],B:[BC],C:[CC],D:[GOLD],E:[GLOW],I:[CC]};
+const AC="#2E75D6", BC="#E00000", CC="#7030A0", GOLD="#F2B705";
+const HI="#FFEB3B", HIE="#C99700"; /* the yellow highlight and its edge */
+const LT={A:[AC],B:[BC],C:[CC],D:[GOLD],E:["#40BAD2"],I:[CC]};
 /* the letter in a circle: white with a dark outline, as in the atoms. It is a shape whose middle is at x, y. OFF moves a letter that is heavier on one side */
 const OFF={B:1.25,D:.8,E:.45}, sym=(l,x,y,fs)=>A.STD.letter(x-(OFF[l]||0)*fs/100,y+fs*.364,fs,l).replace('stroke-width="20"',`stroke-width="${f1(Math.min(20,320/fs))}"`);
 const ltr=(l,x,y,r=20,o={})=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${LT[l][0]}" stroke="#000" stroke-width="${r>14?1.8:1.3}"/>`+(o.bare?"":sym(l,x,y,r*1.05));
 K.ltr=ltr;
 /* words in a drawing are larger on a phone, where the drawing is smaller */
 const fz=(v,p)=>innerWidth<620?p||v*1.24:v;
-const glow=(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r+6)}" fill="${GLOW}" fill-opacity=".35" stroke="${GLOW}" stroke-width="3"/>`;
+const glow=(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r+6)}" fill="${HI}" stroke="${HIE}" stroke-width="2"/>`;
 /* the choices above a picture */
 const seg=(name,list,on)=>`<div class="seg" role="group" aria-label="${name}">${list.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===on}">${l}</button>`).join("")}</div>`;
 const press=(box,k)=>box.querySelectorAll("[data-v]").forEach(z=>z.setAttribute("aria-pressed",String(z.dataset.v===k)));
@@ -132,7 +133,7 @@ const curve=(()=>{ let d=""; for(let i=0;i<=240;i++){ const p=at(i/240); d+=(i?"
 /* o: sel = the part with a glow, u = where the dot is, bad = the part that was clicked by mistake */
 const wideF=(o,w)=>w*(o.fs||18)/18;
 const twoHills=o=>{ const dash=(x1,x2,y)=>`<path d="M${x1} ${y}H${x2}" stroke="${GRAY}" stroke-width="1.4" stroke-dasharray="5 4"/>`, ea=(x,a,b)=>T.arrow(x,(a+b)/2,x,a-5,BLUE,2.2,10)+T.arrow(x,(a+b)/2,x,b,BLUE,2.2,10); let s="";
-  const hot={e1:[88,Y1,YR-5],e2:[348,Y2,YI-5],dh:[530,YR,YP-5]}, spot=k=>{ const q=o.sel===k?GLOW:o.bad===k?RED:0; if(!q) return ""; if(hot[k]){ const [x,a,b]=hot[k]; return `<path d="M${x} ${a+3}V${b-3}" stroke="${q}" stroke-opacity=".45" stroke-width="18" stroke-linecap="round"/>`; } const p=at(PART[k][2]); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="16" fill="${q}" fill-opacity=".45" stroke="${q}" stroke-width="2.5"/>`; };
+  const hot={e1:[88,Y1,YR-5],e2:[348,Y2,YI-5],dh:[530,YR,YP-5]}, spot=k=>{ const y=o.sel===k, q=y?HI:o.bad===k?RED:0, e=y?HIE:q, op=y?1:.45; if(!q) return ""; if(hot[k]){ const [x,a,b]=hot[k]; return (y?`<path d="M${x} ${a+3}V${b-3}" stroke="${e}" stroke-width="21" stroke-linecap="round"/>`:"")+`<path d="M${x} ${a+3}V${b-3}" stroke="${q}" stroke-opacity="${op}" stroke-width="18" stroke-linecap="round"/>`; } const p=at(PART[k][2]); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="16" fill="${q}" fill-opacity="${op}" stroke="${e}" stroke-width="2.5"/>`; };
   s+=`<path d="M46 16V312H556" fill="none" stroke="${INK}" stroke-width="2.2"/><text transform="translate(26 164) rotate(-90)" text-anchor="middle" font-family="InterSupSub,Inter,Arial" font-size="${o.fs||18}" font-weight="700" fill="${INK}">Potential energy</text>`+t(301,338,"Reaction coordinate",{fs:o.fs||18});
   s+=dash(66,545,YR)+dash(78,183,Y1)+dash(338,437,Y2)+[[56,222,wideF(o,100)],[wideF(o,126)>126?235:252,173,wideF(o,126)],[470-wideF(o,130)/2,281,wideF(o,130)],[152,27,62],[406,73,62]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="25" fill="#fff"/>`).join("")+Object.keys(PART).map(spot).join("")+`<path d="${curve}" fill="none" stroke="${INK}" stroke-width="3.4"/>`+ea(88,YR,Y1)+ea(348,YI,Y2)+T.arrow(530,YR,530,YP-4,RED,2.6,11);
   s+=t(60,YR+25,"2NO₂ + CO",{fs:o.fs||18,a:"start",math:false})+t(315,YI+28,"NO₃ + NO + CO",{fs:o.fs||18,math:false})+t(o.fs>20?464:470,YP+(o.fs>20?27:22),"NO + NO₂ + CO₂",{fs:o.fs||18,math:false})+t(183,Y1-22,"Step 1",{fs:o.fs||18,w:800})+t(437,Y2-22,"Step 2",{fs:o.fs||18,w:800});
