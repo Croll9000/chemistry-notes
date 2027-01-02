@@ -741,6 +741,7 @@ Atoms, ions, molecules and particles have their own tools (tt-cell.js, tt-molecu
 - Zinc bucket: `zincBucket({scratched: true})`
 - Zip bag: `zipBag()`
 - Zip bag, with water: `zipBag({liquid: "#8ecbef"})`
+- Framed landscape painting: `painting()`, after its white paint darkened: `painting({dark: 1})`
 
 ## Sports, toys and motion
 
