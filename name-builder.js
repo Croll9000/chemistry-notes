@@ -204,8 +204,9 @@ function gradeIons(C,S){ for(const [box,k,q,word] of [["p",C.c,C.q,"positive"],[
 
 /* ================= the first question: ionic or covalent ================= */
 const KIND=[["ionic","Ionic"],["covalent","Covalent"]], asksKind=(q,C)=>!!q.kind&&KIND.some(([k])=>k===C.kind);
-const whyKind=C=>C.kind==="ionic"?`${IONIC.why(C)}, so it is an ionic compound.`:`${cap(EL[C.x])} and ${EL[C.y]} are both nonmetals, so it is a covalent compound.`;
-function gradeKind(C,S){ const bad=r=>Object.assign({bad:[]},r,{field:"k"}); if(!S.k) return bad(wait("Choose the kind of compound first.")); if(S.k===C.kind) return null; const both="Check whether it has a metal or a polyatomic ion."; return bad(no(`This is not ${S.k==="covalent"?"a covalent compound":"an ionic compound"}. ${both}`,whyKind(C))); }
+/* a compound with a polyatomic ion has both kinds of bonds, so the hint says where each one is */ const hasPoly=C=>C.kind==="ionic"&&!!(POLY[C.c]||POLY[C.a]);
+const whyKind=C=>C.kind==="ionic"?`${IONIC.why(C)}, so it is an ionic compound.${hasPoly(C)?" It has ionic bonds between its ions and covalent bonds inside the polyatomic ion.":""}`:`${cap(EL[C.x])} and ${EL[C.y]} are both nonmetals, so it is a covalent compound.`;
+function gradeKind(C,S){ const bad=r=>Object.assign({bad:[]},r,{field:"k"}); if(!S.k) return bad(wait("Choose the kind of compound first.")); if(S.k===C.kind) return null; if(hasPoly(C)) return bad(no("There are covalent bonds inside the polyatomic ion, but ionic bonds hold the ions together.",whyKind(C))); const both="Check whether it has a metal or a polyatomic ion."; return bad(no(`This is not ${S.k==="covalent"?"a covalent compound":"an ionic compound"}. ${both}`,whyKind(C))); }
 
 /* ================= grading ================= */
 const KINDS=[ACID,ORGANIC,IONIC,COVALENT], memo={}, kindOf=f=>{ const K=KINDS.find(k=>k.is(f)); if(!K) throw new Error("AS.NAMES: no rules for "+f); return K; }, of=f=>memo[f]||(memo[f]=kindOf(f).of(f));
