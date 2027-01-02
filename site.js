@@ -1671,7 +1671,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=6ea6aedfc9","notebook.js?v=041c9a0cd1","notebook.css?v=425191f23e"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=6ea6aedfc9","notebook.js?v=2439c4b830","notebook.css?v=425191f23e"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
@@ -58106,7 +58106,7 @@ const W=A.CHOICE_HINTS={
 "what is the name of the compound n2o5": [
 "This name doesn’t tell how many of each atom there are. What do the subscripts 2 and 5 tell you?",
 "The prefixes are switched. How many nitrogen atoms are there?",
-"Roman numerals are for metals with more than one charge. Are N and O metals?",
+"This name says that there is only 1 nitrogen atom. What does the subscript 2 tell you?",
 ""
 ],
 "which formula represents carbon tetrachloride": [
