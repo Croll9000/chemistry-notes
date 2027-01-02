@@ -58107,7 +58107,7 @@ const W=A.CHOICE_HINTS={
 "what is the name of the compound n2o5": [
 "This name doesn’t tell how many of each atom there are. What do the subscripts 2 and 5 tell you?",
 "The prefixes are switched. How many nitrogen atoms are there?",
-"Roman numerals are for metals with more than one charge. Are N and O metals?",
+"This name says that there is only 1 nitrogen atom. What does the subscript 2 tell you?",
 ""
 ],
 "which formula represents carbon tetrachloride": [

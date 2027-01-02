@@ -36,7 +36,7 @@ const MONO={F:-1,Cl:-1,Br:-1,I:-1,O:-2,S:-2,Se:-2,N:-3,P:-3};
 const POLY={NH4:[1,"ammonium"],OH:[-1,"hydroxide"],NO3:[-1,"nitrate"],NO2:[-1,"nitrite"],C2H3O2:[-1,"acetate"],HCO3:[-1,"hydrogen carbonate"],ClO4:[-1,"perchlorate"],ClO3:[-1,"chlorate"],ClO2:[-1,"chlorite"],ClO:[-1,"hypochlorite"],CN:[-1,"cyanide"],MnO4:[-1,"permanganate"],HSO4:[-1,"hydrogen sulfate"],CO3:[-2,"carbonate"],SO4:[-2,"sulfate"],SO3:[-2,"sulfite"],CrO4:[-2,"chromate"],Cr2O7:[-2,"dichromate"],PO4:[-3,"phosphate"],PO3:[-3,"phosphite"]};
 /* other ways to write the same ion */
 const ALSO={C2H3O2:["CH3COO","CH3CO2"],ClO:["OCl"]};
-const ROMAN=["","I","II","III","IV","V","VI","VII"], PRE=["","mono","di","tri","tetra","penta","hexa","hepta","octa","nona","deca"];
+const ROMAN=["","I","II","III","IV","V","VI","VII","VIII"], PRE=["","mono","di","tri","tetra","penta","hexa","hepta","octa","nona","deca"];
 const METAL=e=>e in FIXED||VARY.includes(e), ANION=Object.assign({},IDE); delete ANION.C; delete ANION.H;
 const ionName=e=>POLY[e]?POLY[e][1]:MONO[e]?IDE[e]:EL[e];
 const sub=f=>`<span class="nmb-f">${esc(f).replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>")}</span>`, ch=q=>(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"), ion=(e,q)=>`<span class="nmb-f">${e.replace(/\d+/g,"<sub>$&</sub>")}<sup>${ch(q)}</sup></span>`, tot=q=>Math.abs(q)+(q>0?"+":"−");
@@ -49,11 +49,16 @@ const dist=(a,b)=>{ let P=null; const p=Array.from({length:b.length+1},(_,j)=>j)
 const WORDS=[...new Set([...Object.values(EL),...Object.values(IDE),...Object.values(POLY).map(p=>p[1])])];
 /* a spelling mistake of w, and not a different word such as nitrite for nitrate */
 const typo=(t,w)=>{ if(!t||t===w||WORDS.includes(t)) return false; const d=dist(t,w); return d<=(w.length>7?2:1)&&WORDS.every(x=>x===w||dist(t,x)>d); };
-const tidy=s=>{ let t=String(s||"").toLowerCase().replace(/[‐-―−]/g,"-").replace(/[.,;:]/g," ").replace(/sulph/g,"sulf").replace(/aluminium/g,"aluminum").replace(/caesium/g,"cesium").replace(/phosphorous/g,"phosphorus").replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/hydrogencarbonate/g,"hydrogen carbonate").replace(/hydrogensulfate/g,"hydrogen sulfate").replace(/\bethanoate\b/g,"acetate").replace(/\bacids\b/g,"acid").replace(/\(\s*([il]*l[il]*)\s*\)/g,(m,x)=>`(${x.replace(/l/g,"i")})`).replace(/\(\s*(1{2,3})\s*\)/g,(m,x)=>`(${x.length})`);
+const tidy=s=>{ let t=String(s||"").toLowerCase().replace(/[‐-―−]/g,"-").replace(/[.,;:]/g," ").replace(/sulph/g,"sulf").replace(/aluminium/g,"aluminum").replace(/caesium/g,"cesium").replace(/phosphorous/g,"phosphorus").replace(/\bbicarbonate\b/g,"hydrogen carbonate").replace(/\bbisulfate\b/g,"hydrogen sulfate").replace(/hydrogencarbonate/g,"hydrogen carbonate").replace(/hydrogensulfate/g,"hydrogen sulfate").replace(/\bethanoate\b/g,"acetate").replace(/\bacids\b/g,"acid").replace(/\(\s*([ivxl]*l[ivxl]*)\s*\)/g,(m,x)=>`(${x.replace(/l/g,"i")})`).replace(/\(\s*(1{2,3})\s*\)/g,(m,x)=>`(${x.length})`);
   Object.entries(OLD).forEach(([k,v])=>{ t=t.replace(new RegExp("\\b"+k+"\\b"),v); });
   return t.replace(/-/g," ").replace(/\s*\(\s*/g," (").replace(/\s*\)\s*/g,") ").replace(/\s+/g," ").trim(); };
 /* older names for the same ions */
 const OLD={ferrous:"iron (ii)",ferric:"iron (iii)",cuprous:"copper (i)",cupric:"copper (ii)",stannous:"tin (ii)",stannic:"tin (iv)",plumbous:"lead (ii)",plumbic:"lead (iv)"};
+/* the Stock system also gives the oxidation number inside a polyatomic ion: potassium manganate (VII), sodium sulfate (VI), nitric (V) acid */
+const OXO={"manganate vii":"permanganate","chlorate i":"hypochlorite","chlorate iii":"chlorite","chlorate v":"chlorate","chlorate vii":"perchlorate","nitrate v":"nitrate","nitrate iii":"nitrite","sulfate vi":"sulfate","sulfate iv":"sulfite","chromate vi":"chromate","dichromate vi":"dichromate","phosphate v":"phosphate","phosphate iii":"phosphite","carbonate iv":"carbonate",
+  "chloric i":"hypochlorous","chloric iii":"chlorous","chloric v":"chloric","chloric vii":"perchloric","nitric v":"nitric","nitric iii":"nitrous","sulfuric vi":"sulfuric","sulfuric iv":"sulfurous","phosphoric v":"phosphoric","carbonic iv":"carbonic"};
+/* the numeral of copper nitrate (II) belongs to copper, so a metal that needs a numeral has to have its own first */
+const oxo=(C,t)=>C.kind!=="ionic"&&C.kind!=="acid"||C.vary&&!/\).*\(/.test(t)?t:t.replace(/([a-z]+) \(([ivx]+)\)(?=$| acid$)/,(m,w,n)=>OXO[w+" "+n]||m);
 const COMMON={NaCl:["salt","table salt"],NaHCO3:["baking soda"],CaCO3:["limestone","chalk"],Fe2O3:["rust"],NaOH:["lye"],N2O:["laughing gas","nitrous oxide"],CaO:["lime"],"Mg(OH)2":["milk of magnesia"],"HCl(aq)":["muriatic acid"],"HC2H3O2(aq)":["vinegar"]};
 const unit=(e,n)=>n>1?(POLY[e]?`(${e})${n}`:e+n):e;
 
@@ -86,6 +91,7 @@ const IONIC={
       if(C.vary){ if(!num) return no(`${cap(pos)} can form more than one ion, so the name has to show its charge.`,C.nC>1||C.nA>1?`The ${neg} ions have a total charge of ${sumNeg}−. Find the charge of each ${pos} ion, and write it as a Roman numeral in parentheses.`:`The ${neg} ion has a charge of ${tot(C.qa)}. Write the charge of the ${pos} ion as a Roman numeral in parentheses.`);
         if(nv!==C.q) return no(nv===C.nC?`The Roman numeral is the charge of each ${pos} ion. It is not the number of ${pos} ions.`:`The Roman numeral does not match the charge of ${pos} in this compound.`,`Each ${neg} ion is ${ion(C.a,C.qa)}, so the total negative charge is ${sumNeg}−. ${C.nC>1?`The ${C.nC} ${pos} ions share the same amount of positive charge.`:`The ${pos} ion has the same amount of positive charge.`}`);
         if(digits) return almost("Write the charge as a Roman numeral, such as (II)."); if(!par) return almost("Put the Roman numeral in parentheses."); if(m[4]!==neg) return almost(`The Roman numeral goes right after the name of the metal.`); return yes(`The total negative charge is ${sumNeg}−, so ${C.nC>1?"each":"the"} ${pos} ion is ${C.q}+.`); }
+      if(num&&["Ag","Zn","Cd"].includes(C.c)&&nv===C.q&&!digits&&par&&m[4]===neg) return yes(); /* silver (I) and zinc (II) are often written */
       if(num) return almost(`${cap(pos)} forms only one ion, so its name does not need a Roman numeral.`);
       return yes(POLY[C.a]?`${ion(C.a,C.qa)} keeps its own name, ${neg}.`:""); }
     if(w===`${neg} ${pos}`) return no("The ions are in the wrong order.","The positive ion is named first.");
@@ -112,6 +118,8 @@ const prefixed=(n,w)=>{ let p=PRE[n]; if(w[0]==="o"&&/[ao]$/.test(p)) p=p.slice(
 /* "tetroxide" -> {n:4, w:"oxide"}. n is 0 without a prefix */
 const unpre=(t,L)=>{ if(L.includes(t)) return {n:0,w:t}; for(let n=1;n<PRE.length;n++) for(const p of [PRE[n],PRE[n].slice(0,-1)]) if(t.startsWith(p)&&p.length>1){ const w=t.slice(p.length); if(L.includes(w)) return {n,w}; } for(let n=1;n<PRE.length;n++) for(const p of [PRE[n],PRE[n].slice(0,-1)]) if(t.startsWith(p)&&p.length>1&&L.some(x=>typo(t.slice(p.length),x))) return {n,w:t.slice(p.length)}; return {n:0,w:t}; };
 const atoms=(n,e)=>`${n} ${EL[e]} atom${n>1?"s":""}`;
+/* the oxidation number of the first element, or 0 when it is not a whole number. Hydrogen is only ever 1 */
+const stock=C=>{ const z={F:1,Cl:1,Br:1,I:1,H:1,O:2,S:2,Se:2,N:3,P:3,C:4}[C.y], q=z*C.k/C.n; return z&&ROMAN[q]&&(C.x!=="H"||q===1)?q:0; };
 const COVALENT={
   is:f=>{ const b=bin(f); return !!b&&!METAL(b.x)&&!METAL(b.y)&&!!IDE[b.y]; },
   of(f){ const b=bin(f); return {kind:"covalent",f,...b,name:`${b.n>1?prefixed(b.n,EL[b.x]):EL[b.x]} ${prefixed(b.k,IDE[b.y])}`}; },
@@ -124,7 +132,16 @@ const COVALENT={
     if(b.n===C.k&&b.k===C.n) return no("The subscripts are switched.","A prefix goes with the element right after it.");
     return b.n!==C.n?no(`The number of ${EL[C.x]} atoms does not match the name.`,P+"."):no(`The number of ${EL[C.y]} atoms does not match the name.`,`${cap(K)} means ${C.k}.`); },
   name(C,t){ const W=t.split(" "), X=Object.values(EL), D=Object.values(IDE), a=EL[C.x], b=IDE[C.y];
-    if(/\(|\b[ivx]+\b/.test(t)) return no("Roman numerals are only for metals that form more than one ion. This compound has no metal.","Use prefixes to show the number of atoms of each element.");
+    /* the Stock system also names these compounds, with an oxidation number: nitrogen (III) oxide. Both names are right */
+    const R=/^(.*?)\s*(?:\(\s*([ivx]+|\+?\s*\d\s*\+?)\s*\)|(?<=\s)([ivx]+|\+?\d\+?)(?=\s|$))\s*(.*)$/.exec(t);
+    if(R){ const num=R[2]||R[3], digit=/\d/.test(num), v=digit?+num.replace(/\D/g,""):ROMAN.indexOf(num.toUpperCase()), [x,y,...more]=(R[1]+" "+R[4]).trim().split(" "), use="You can also use prefixes, which show the number of atoms of each element."; if(!y||more.length) return no("The name has one word for each element.",`The 2 elements are ${EL[C.x]} and ${EL[C.y]}.`);
+      if([EL[C.y],b].includes(x)&&[IDE[C.x],a].includes(y)) return no("The elements are in the wrong order.","Name the elements in the same order as the formula.");
+      if(x!==a) return unpre(x,X).n&&unpre(x,X).w===a?no("This name has both a prefix and a Roman numeral.","Use only one of them."):typo(x,a)?almost("Check the spelling of the first element."):no(`Check the name of the first element, ${C.x}.`,`Find ${C.x} on the periodic table.`);
+      if(y===EL[C.y]) return no("The second element needs a different ending.",`Remove the ending of ${EL[C.y]}, and add -ide.`);
+      if(y!==b) return unpre(y,D).n&&unpre(y,D).w===b?no("This name has both a prefix and a Roman numeral.","Use only one of them."):typo(y,b)?almost("Check the spelling of the second element."):no(`Check the name of the second element, ${C.y}.`,`Remove the ending of ${EL[C.y]}, and add -ide.`);
+      if(!stock(C)||v!==stock(C)) return no("The Roman numeral does not match this compound.",use);
+      if(digit) return almost("Write the number as a Roman numeral, such as (II)."); if(!R[2]) return almost("Put the Roman numeral in parentheses."); if(R[4]!==b) return almost("The Roman numeral goes right after the name of the first element.");
+      return yes(`There ${C.n>1?"are":"is"} ${atoms(C.n,C.x)} and ${atoms(C.k,C.y)}.`); }
     if(W.length>2){ const j=t.replace(/ /g,""); return [C.name,...COVALENT.names(C)].some(n=>n.replace(/ /g,"")===j)?almost("Check the spaces. A prefix is joined to the element after it."):no("The name has one word for each element.",`The 2 elements are ${EL[C.x]} and ${EL[C.y]}.`); }
     if(W.length<2) return COVALENT.names(C).some(n=>n.replace(" ","")===t)?almost("Leave a space between the 2 elements."):no("The name has one word for each element.",`The 2 elements are ${EL[C.x]} and ${EL[C.y]}.`);
     const p=unpre(W[0],[...X,...D]), s=unpre(W[1],[...D,...X]);
@@ -205,7 +222,7 @@ const KINDS=[ACID,ORGANIC,IONIC,COVALENT], memo={}, kindOf=f=>{ const K=KINDS.fi
 function grade(q,S){ S=S||{}; const C=of(q.f), i=q.ions&&C.kind==="ionic"?gradeIons(C,S):null; if(i) return Object.assign({bad:[]},i); const some=q.ions&&(S.p||S.n); if(some&&!String(S.v||"").trim()) return Object.assign({bad:[]},wait(`The ion${S.p&&S.n?"s are":" is"} right. Now write the ${q.type==="name"?"name":"formula"}.`)); return gradeMain(q,S); }
 function gradeMain(q,S){ const C=of(q.f), K=kindOf(q.f), raw=String(S&&S.v||"").trim(), r=()=>{
   if(!raw) return wait(q.type==="name"?"Type the name in the box first.":"Type the formula in the box first.");
-  if(q.type==="name"){ const t=tidy(raw); if((C.kind==="organic"?[]:COMMON[q.f]||[]).includes(t)) return almost("That is a common name. Write the name that follows the naming rules."); if(!/[a-z]{3}/.test(t)) return wait("Write the name in words."); if(C.kind!=="organic"&&plain(raw)===(C.core||q.f)) return wait("That is the formula. Write the name in words."); if(C.vary&&/\biiii\b/.test(t)) return almost("The Roman numeral for 4 is IV."); if(C.kind!=="acid"&&C.kind!=="organic"&&/\bacid$/.test(t)) return no("This compound is not an acid.","The formula of an acid starts with hydrogen."); return K.name(C,t,raw); }
+  if(q.type==="name"){ const t=oxo(C,tidy(raw)); if((C.kind==="organic"?[]:COMMON[q.f]||[]).includes(t)) return almost("That is a common name. Write the name that follows the naming rules."); if(!/[a-z]{3}/.test(t)) return wait("Write the name in words."); if(C.kind!=="organic"&&plain(raw)===(C.core||q.f)) return wait("That is the formula. Write the name in words."); if((C.vary||C.kind==="covalent")&&/\biiii\b/.test(t)) return almost("The Roman numeral for 4 is IV."); if(C.kind!=="acid"&&C.kind!=="organic"&&/\bacid$/.test(t)) return no("This compound is not an acid.","The formula of an acid starts with hydrogen."); return K.name(C,t,raw); }
   if(C.draw) return K.formula(C);
   const F=C.core||q.f; let v=plain(raw); if(tidy(raw)===tidy(C.name)) return wait("That is the name. Write the formula with symbols."); 
   if(/[a-z]{3}/.test(v)&&v.toLowerCase()!==F.toLowerCase()) return wait("Write the formula with symbols.");
