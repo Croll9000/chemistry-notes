@@ -97,7 +97,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=bba781b8a3"></script>
+<script src="site.js?v=4db8d1edaa"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
@@ -141,7 +141,7 @@ A.$("#mix-fig").innerHTML=row("Element A",MA,{scale:false})+row("Element B",MB,{
     c.setLineDash([2,2]); c.strokeStyle="#1b2328"; c.lineWidth=1; c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); c.setLineDash([]);
     c.fillStyle="#0070C0"; c.beginPath(); c.arc(x,y,3.2,0,7); c.fill();
     let er=r, col="#FF0000";
-    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; c.strokeStyle="rgba(64,186,210,.9)"; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); }
+    if(active){ er = ph<1? r+ (ph)*7 : r+7-Math.min(1,(ph-1)/1.4)*7; c.strokeStyle="#C99700"; c.lineWidth=5; c.beginPath(); c.arc(x,y,r+9,0,7); c.stroke(); c.strokeStyle="#FFEB3B"; c.lineWidth=2.6; c.stroke(); }
     const a=-0.8+frame*0.02*(i+1); c.fillStyle=col; c.strokeStyle="#000"; c.lineWidth=.8; c.beginPath(); c.arc(x+er*Math.cos(a),y+er*Math.sin(a),3.2,0,7); c.fill(); c.stroke();
   }
   function draw(){
