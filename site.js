@@ -18095,54 +18095,70 @@ A.CCCChallenge=function(host,items){ const pick=()=>A.shuffle(items).slice(0,Mat
 })();
 
 /* common96.js (Nov 27): "Key ideas" button.
-   Where there is room beside the notes, the page has one tab on their right edge (.kip-rail). It stays in view from the first section to the
-   last, and always opens the section that is beside it. On a narrower screen each section has a button in its title band instead.
-   Replaces the "Show the key points" dropdown built by common71.js: the dropdown is hidden and its contents
-   are shown in a side panel (wide screens) or a pop-up window (phones). Closed by default. */
+   On a screen at least 1200 px wide, or wherever there is room beside the notes, the page has one tab on their right edge (.kip-rail). The tab is the handle of a window: they slide
+   out and back as one piece, and the notes get narrower to make room, so the window never covers them. Both stay in view from the first
+   section to the last, and an open window changes to the section being read.
+   On a narrower screen each section has a button in its title band, which opens its list in a side panel or, on a phone, a pop-up window.
+   Replaces the "Show the key points" dropdown built by common71.js: the dropdown is hidden and its contents are moved into the window. */
 (function(){ const A=window.AS; if(!A) return;
 const ICON=`<svg viewBox="2 5 21 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4.3"/><path d="M11.8 12H21v4M17 12v3.2"/></svg><span>Key ideas</span>`;
-const ROOM=78, LINE=157, spots=[]; /* LINE: the middle of the tab on the screen. The section that has reached it is the one the tab opens */
-const rail=A.h("div",{class:"kip-rail"}), tab=A.h("button",{class:"kip-pin",type:"button","aria-expanded":"false"},ICON); rail.hidden=true; rail.appendChild(tab);
-let at=null, side=false;
-tab.addEventListener("click",e=>{ e.stopPropagation(); if(at) open(at.sec,at.det,tab); });
+const ROOM=78, WIDE=1200, LINE=157, TAB=70, TOP=118, SLIDE=300, spots=[]; /* LINE: the middle of the tab on the screen. The section that has reached it is the one the tab opens */
+const rail=A.h("div",{class:"kip-rail"}), hold=A.h("div",{class:"kip-hold"}), slot=A.h("div",{class:"kip-slot"}), tab=A.h("button",{class:"kip-pin",type:"button","aria-expanded":"false"},ICON);
+rail.hidden=true; hold.append(tab,slot); rail.appendChild(hold);
+const panel=A.h("aside",{class:"kip",role:"region","aria-label":"Key ideas"});
+panel.innerHTML=`<div class="kip-head"><span class="kip-eyebrow">Key ideas</span><h3 class="kip-title"></h3><button type="button" class="kip-x" aria-label="Close key ideas">×</button></div><div class="kip-body"></div>`;
+const title=panel.querySelector(".kip-title"), body=panel.querySelector(".kip-body");
+let at=null, side=false, cur=null, held=null, emptied=0, turn=0, used=0, gap=0; /* at: the section beside the tab. cur: the section that is open. held: the section whose list is in the window */
+/* the list moves between its section and the window, so its pictures are never copied */
+function giveBack(){ clearTimeout(emptied); if(held){ const kb=held.det.querySelector(".kp-body"); while(body.firstChild) kb.appendChild(body.firstChild); held=null; } }
+function load(x){ giveBack(); const kb=x.det.querySelector(".kp-body"); while(kb.firstChild) body.appendChild(kb.firstChild); held=x; title.textContent=x.t; body.scrollTop=0; }
 /* the rail reaches from the first section to the last, so the tab can stick to the screen and stop at both ends */
-function fit(){ const on=spots.map(x=>({x,r:x.sec.getBoundingClientRect()})).filter(o=>o.r.width>0).sort((a,b)=>a.r.top-b.r.top);
-  const right=Math.max(0,...on.map(o=>o.r.right)); side=on.length>0&&document.documentElement.clientWidth-right>=ROOM;
-  rail.hidden=!side; spots.forEach(x=>{ x.b.hidden=side; x.tile.classList.toggle("has-kip",!side); }); if(!side){ at=null; return; }
+function fit(){ const on=spots.map(x=>({x,r:x.sec.getBoundingClientRect()})).filter(o=>o.r.width>0).sort((a,b)=>a.r.top-b.r.top), w=document.documentElement.clientWidth;
+  const right=Math.max(0,...on.map(o=>o.r.right)), was=side; side=on.length>0&&(w-right-gap>=ROOM||w>=WIDE); if(was&&!side){ close(); clearTimeout(emptied); giveBack(); rest=0; room(0); later(); } else if(!was&&side&&cur) close();
+  if(rail.hidden===side){ rail.hidden=!side; if(A.TASK&&A.TASK.fit) A.TASK.fit(); } spots.forEach(x=>{ x.b.hidden=side; x.tile.classList.toggle("has-kip",!side); }); if(!side){ at=null; return; }
   const first=on[0].r, end=Math.max(...on.map(o=>o.r.bottom)), o=rail.offsetParent||document.body, p=o.getBoundingClientRect();
   rail.style.left=(right-p.left-o.clientLeft)+"px"; rail.style.top=(first.top-p.top-o.clientTop)+"px"; rail.style.height=(end-first.top)+"px";
-  tab.style.marginTop=Math.max(0,Math.min(62,end-first.top-88))+"px"; pick(on); }
-function pick(on){ let n=on[0]; on.forEach(o=>{ if(o.r.top<=LINE) n=o; }); if(at!==n.x){ at=n.x; rail.classList.toggle("enr",at.sec.classList.contains("enr"));
-    tab.setAttribute("aria-label",`Show the key ideas for “${at.t}”`); tab.title="Key ideas: "+at.t; } mark(); }
-/* the tab looks pressed only while the list of its own section is open */
-function mark(){ const o=!!cur&&!!at&&cur.sec===at.sec; tab.classList.toggle("on",o); tab.setAttribute("aria-expanded",String(o)); }
+  hold.style.marginTop=Math.max(0,Math.min(62,end-first.top-88))+"px";
+  const W=Math.min(360,Math.round(w*.27)); hold.style.setProperty("--w",W+"px"); rest=Math.max(0,ROOM-(w-right-gap)); need=Math.max(rest,W-(w-right-gap-TAB));
+  const g=cur?need:held?gap:rest; if(Math.abs(g-gap)>1){ room(g); later(); } /* held but not open: the window is sliding back */
+  let n=on[0]; on.forEach(o=>{ if(o.r.top<=LINE) n=o; }); if(at!==n.x){ at=n.x; rail.classList.toggle("enr",at.sec.classList.contains("enr")); follow(); }
+  label(); if(cur) place(); }
+function label(){ tab.setAttribute("aria-label",cur?"Close the key ideas":`Show the key ideas for “${at.t}”`); tab.title=cur?"Close the key ideas":"Key ideas: "+at.t; }
+/* the notes get narrower by g, and the line that the student is reading stays where it is */
+let need=0, rest=0, base=null; /* need: the room for the tab and the window. rest: the room for the tab alone */
+function room(g){ const wrap=spots[0]&&spots[0].sec.closest(".wrap"); if(!wrap||g===gap) return; if(!gap) base=parseFloat(getComputedStyle(wrap).paddingRight)||0;
+  const mark=[...wrap.querySelectorAll(".tile,.body>*,.prose>*,.lab,.lab-b>*,.lab-b>*>*,.lab-b>*>*>*")].find(e=>{ const r=e.getBoundingClientRect(); return r.width>0&&r.bottom>90&&(r.top>40||!e.matches(".prose,.lab,.lab-b *")); }), y=mark&&mark.getBoundingClientRect().top;
+  gap=g; wrap.classList.toggle("kip-pad",g>0); wrap.classList.toggle("kip-room",g>rest); wrap.style.paddingRight=g?base+g+"px":""; if(A.TASK&&A.TASK.fit) A.TASK.fit(); if(mark){ const d=mark.getBoundingClientRect().top-y; if(Math.abs(d)>.5) scrollBy({top:d,behavior:"instant"}); } window.dispatchEvent(new Event("resize")); }
+/* near the bottom of the screen the window moves up along the tab, so that it always fits */
+function place(){ const y=hold.getBoundingClientRect().top, h=innerHeight;
+  panel.style.maxHeight=(h-TOP-16)+"px"; slot.style.top=Math.min(0,h-16-y-panel.offsetHeight)+"px"; }
+/* an open window changes to the section being read, once the scrolling has settled on it, and never while the student is using the window */
+function using(){ const s=getSelection(); return performance.now()-used<1200||body.contains(document.activeElement)||!!s&&!s.isCollapsed&&panel.contains(s.anchorNode); }
+function follow(){ clearTimeout(turn); if(!side||!cur||cur===at) return; turn=setTimeout(()=>{ if(!side||!cur||cur===at) return; if(using()){ follow(); return; }
+  cur=at; load(at); panel.classList.remove("turn"); void panel.offsetWidth; panel.classList.add("turn"); place(); },180); }
+["scroll","pointerdown","pointermove"].forEach(t=>body.addEventListener(t,e=>{ if(t!=="pointermove"||e.buttons) used=performance.now(); },{passive:true}));
 let due=0; const later=()=>{ if(!due) due=requestAnimationFrame(()=>{ due=0; fit(); }); };
 const seen=window.ResizeObserver?new ResizeObserver(later):null; window.addEventListener("resize",later); window.addEventListener("scroll",later,{passive:true});
-let panel=null, cur=null;
-function close(back){ if(!panel||!cur) { if(panel) panel.classList.remove("on"); return; }
-  const kb=cur.det.querySelector(".kp-body"); const body=panel.querySelector(".kip-body"); while(body.firstChild) kb.appendChild(body.firstChild);
-  cur.btn.setAttribute("aria-expanded","false"); cur.btn.classList.remove("on"); panel.classList.remove("on"); document.body.classList.remove("kip-modal"); const x=spots.find(x=>x.sec===cur.sec); cur=null; mark(); if(back&&x) (side?tab:x.b).focus({preventScroll:true}); }
-function make(){ panel=A.h("aside",{class:"kip",role:"dialog","aria-label":"Key ideas"});
-  panel.innerHTML=`<div class="kip-head"><span class="kip-eyebrow">Key ideas</span><h3 class="kip-title"></h3><button type="button" class="kip-x" aria-label="Close key ideas">×</button></div><div class="kip-body"></div>`;
-  document.body.appendChild(panel); panel.querySelector(".kip-x").addEventListener("click",()=>{ close(true); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&cur) close(true); });
-  panel.addEventListener("click",e=>{ if(e.target===panel&&document.body.classList.contains("kip-modal")) close(); }); }
-function open(sec,det,btn){ if(cur&&cur.det===det){ close(); return; } close(); if(!panel) make();
-  const t=sec.querySelector(".tile h2"); panel.querySelector(".kip-title").textContent=t?t.textContent.trim():"";
-  const body=panel.querySelector(".kip-body"), kb=det.querySelector(".kp-body"); while(kb.firstChild) body.appendChild(kb.firstChild);
-  cur={det,btn,sec}; btn.setAttribute("aria-expanded","true"); btn.classList.add("on");
-  const narrow=window.innerWidth<820; document.body.classList.toggle("kip-modal",narrow);
-  if(!narrow){ const r=sec.getBoundingClientRect(); panel.style.top=Math.max(12,Math.min(r.top,window.innerHeight-200))+"px"; } else panel.style.top="";
-  panel.classList.add("on"); body.scrollTop=0; panel.querySelector(".kip-x").focus({preventScroll:true}); mark(); }
+tab.addEventListener("click",e=>{ e.stopPropagation(); if(cur) close(); else if(at) open(at); });
+function close(back){ if(!cur) return; const x=cur; cur=null; clearTimeout(turn); x.b.setAttribute("aria-expanded","false"); x.b.classList.remove("on"); tab.setAttribute("aria-expanded","false"); tab.classList.remove("on");
+  panel.classList.remove("on"); document.body.classList.remove("kip-modal"); hold.classList.remove("open"); if(at) label();
+  if(panel.parentNode===slot){ hold.style.setProperty("--shift",gap-rest+"px"); emptied=setTimeout(()=>{ giveBack(); hold.classList.add("still"); room(rest); hold.style.setProperty("--shift","0px"); fit(); void hold.offsetWidth; hold.classList.remove("still"); },SLIDE+20); } else giveBack(); if(back) (side?tab:x.b).focus({preventScroll:true}); }
+function open(x){ if(cur===x){ close(); return; } close(); const home=side?slot:document.body; if(panel.parentNode!==home) home.appendChild(panel); panel.style.top=panel.style.maxHeight=""; load(x); cur=x; panel.classList.remove("turn"); panel.classList.add("on");
+  if(side){ tab.setAttribute("aria-expanded","true"); tab.classList.add("on"); const g=need-gap; hold.classList.add("still"); room(need); fit(); hold.style.setProperty("--shift",g+"px"); label(); place(); void hold.offsetWidth; hold.classList.remove("still"); hold.style.setProperty("--shift","0px"); hold.classList.add("open"); return; }
+  x.b.setAttribute("aria-expanded","true"); x.b.classList.add("on"); const narrow=window.innerWidth<820; document.body.classList.toggle("kip-modal",narrow);
+  if(!narrow) beside(x); panel.querySelector(".kip-x").focus({preventScroll:true}); }
+function beside(x){ panel.style.top=Math.max(12,Math.min(x.sec.getBoundingClientRect().top,window.innerHeight-200))+"px"; }
+panel.querySelector(".kip-x").addEventListener("click",()=>close(true));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&cur) close(true); });
+panel.addEventListener("click",e=>{ if(e.target===panel&&document.body.classList.contains("kip-modal")) close(); });
 function wire(){ A.$$("section.note").forEach(sec=>{ const det=sec.querySelector(".body > details.keypts"), tile=sec.querySelector(":scope > .tile");
     if(!det||!tile||spots.some(x=>x.sec===sec)) return; det.hidden=true; det.classList.add("kip-src");
     const kb=det.querySelector(".kp-body"); if(!kb||!kb.textContent.trim()&&!kb.querySelector("svg,img")) return; /* no key ideas were written for this section */
     const t=((tile.querySelector("h2")||{}).textContent||"").trim();
     const b=A.h("button",{class:"kip-pin",type:"button","aria-expanded":"false","aria-label":`Show the key ideas for “${t}”`,title:"See the main points of this section"},ICON);
-    b.addEventListener("click",e=>{ e.stopPropagation(); open(sec,det,b); }); tile.appendChild(b); spots.push({sec,det,tile,b,t}); if(seen) seen.observe(sec); });
+    const x={sec,det,tile,b,t}; b.addEventListener("click",e=>{ e.stopPropagation(); open(x); }); tile.appendChild(b); spots.push(x); if(seen) seen.observe(sec); });
   if(!spots.length) return; if(!rail.isConnected) document.body.appendChild(rail); if(seen) seen.observe(document.body); fit(); }
-window.addEventListener("scroll",()=>{ if(cur&&panel&&!document.body.classList.contains("kip-modal")){ const r=cur.sec.getBoundingClientRect();
-  if((r.bottom<0||r.top>window.innerHeight)&&!(side&&at&&at.sec===cur.sec)) close(); else panel.style.top=Math.max(12,Math.min(r.top,window.innerHeight-200))+"px"; } },{passive:true});
+window.addEventListener("scroll",()=>{ if(cur&&!side&&!document.body.classList.contains("kip-modal")){ const r=cur.sec.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight) close(); else beside(cur); } },{passive:true});
 function go(){ wire(); setTimeout(wire,400); setTimeout(wire,1500); }
 if(document.readyState==="complete") go(); else window.addEventListener("load",go);
 A.wireKeyIdeas=wire;
@@ -34648,8 +34664,8 @@ const A=window.AS; if(!A) return;
 const boxes=[]; let due=false;
 /* only the lab that fills the middle of the screen shows its box */
 const SIDE=1000, need=vw=>vw<1150?184:214; /* width of the side box plus the gap */
-function fit(lab){ const vw=document.documentElement.clientWidth, side=vw>=SIDE, p=lab.parentElement.getBoundingClientRect(), short=side?Math.max(0,need(vw)+10-p.left):0, L=side?Math.round(short)+"px":"", R=side&&vw<1400?-Math.round(Math.min(short,Math.max(0,vw-p.right-12)))+"px":""; lab.classList.toggle("task-side",side); if(lab.style.marginLeft!==L) lab.style.marginLeft=L; if(lab.style.marginRight!==R) lab.style.marginRight=R; }
-function pick(){ due=false; const on=boxes.filter(b=>b.isConnected&&b.offsetParent), labOf=b=>b.closest(".lab")||b.parentNode; on.forEach(b=>{ const l=b.closest(".lab"); if(l) fit(l); }); const m=innerHeight*.45; let best=null, d=1e9; on.forEach(b=>{ if(b.closest(".folded")) return; const r=labOf(b).getBoundingClientRect(), x=r.top>m?r.top-m:r.bottom<m?m-r.bottom:0; if(x<d){ d=x; best=b; } }); on.forEach(b=>b.classList.toggle("task-off",b!==best)); }
+function fit(lab){ const vw=document.documentElement.clientWidth, p=lab.parentElement.getBoundingClientRect(), over=Math.max(0,need(vw)+10-p.left), side=vw>=SIDE&&!(over>60&&lab.closest(".kip-room")), /* an open key ideas window takes the width that the side box needs */ tab=document.querySelector(".kip-rail:not([hidden])"), short=side?over:0, L=side?Math.round(short)+"px":"", R=side&&vw<1400&&!tab?-Math.round(Math.min(short,Math.max(0,vw-p.right-12)))+"px":""; lab.classList.toggle("task-side",side); if(lab.style.marginLeft!==L) lab.style.marginLeft=L; if(lab.style.marginRight!==R) lab.style.marginRight=R; }
+function pick(){ due=false; const on=boxes.filter(b=>b.isConnected&&b.offsetParent), labOf=b=>b.closest(".lab")||b.parentNode; boxes.forEach(b=>{ const l=b.closest(".lab"); if(l&&l.offsetWidth) fit(l); }); const m=innerHeight*.45; let best=null, d=1e9; on.forEach(b=>{ if(b.closest(".folded")) return; const r=labOf(b).getBoundingClientRect(), x=r.top>m?r.top-m:r.bottom<m?m-r.bottom:0; if(x<d){ d=x; best=b; } }); on.forEach(b=>b.classList.toggle("task-off",b!==best)); }
 const later=()=>{ if(!due){ due=true; requestAnimationFrame(pick); } };
 addEventListener("scroll",later,{passive:true}); addEventListener("resize",later);
 A.TASK=function(el){ const lab=el.closest(".lab"); let box=lab&&lab.querySelector(":scope>.task-rail>.task-box"), last=null, lit=[];
@@ -34659,6 +34675,7 @@ A.TASK=function(el){ const lab=el.closest(".lab"); let box=lab&&lab.querySelecto
       lit.forEach(e=>{ if(!at.includes(e)) e.classList.remove("task-at"); }); at.forEach(e=>e.classList.add("task-at")); lit=at;
       if(h===last) return; last=h; box.innerHTML=h; box.dataset.tag=tag; box.classList.remove("task-new"); void box.offsetWidth; box.classList.add("task-new"); later(); },
     get text(){ return box.textContent; } }; };
+A.TASK.fit=pick;
 A.TASK.review=function(pr,slot,o){ const g=k=>pr.querySelector(`[data-p="${k}"]`), rv=g("rv"), esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]); let h="", i=0;
   for(;g("t"+i);i++){ const m=g("m"+i), t=g("t"+i); h+=`<div class="task-rv"><p>${t.previousElementSibling.innerHTML}</p><p><b>You predicted:</b> ${esc(t.value.trim())||"(skipped)"}</p><p class="${m.className}">${esc(m.textContent)}</p></div>`; m.textContent=""; }
   const again=o&&rv&&!rv.hidden; if(rv) rv.hidden=true; const m=g("m"); if(m) m.textContent="";

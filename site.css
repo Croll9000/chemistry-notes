@@ -2392,13 +2392,27 @@ details.keypts .kp-body{padding:0 14px 8px;border-top:1px solid #dbe9ee}
 .tile>.kip-pin{position:absolute;right:54px;top:50%;transform:translateY(-50%);height:38px;padding:0 13px 0 10px;border-radius:8px}
 .tile>.kip-pin:hover,.tile>.kip-pin:focus-visible,.tile>.kip-pin.on{background:var(--row);color:var(--teal-ink)}
 @media(max-width:760px){.tile.has-kip h2{padding-right:0}.tile>.kip-pin{position:static;transform:none;margin-top:8px}}
-/* the one tab beside the notes */
-.kip-rail{position:absolute;width:70px;margin:0;pointer-events:none;z-index:20}.kip-rail[hidden]{display:none}
-.kip-rail>.kip-pin{pointer-events:auto;position:sticky;top:118px;width:70px;height:78px;padding:0;flex-direction:column;gap:6px;white-space:normal;line-height:1.15;text-align:center;border:0;border-radius:0 10px 10px 0;background:var(--teal-ink);color:#fff;box-shadow:0 2px 8px rgba(10,60,75,.25)}
-.kip-rail>.kip-pin svg{width:28px;height:19px}.kip-rail>.kip-pin span{width:46px}
-.kip-rail>.kip-pin:hover,.kip-rail>.kip-pin:focus-visible,.kip-rail>.kip-pin.on{background:#0a4a59}
-.kip-rail.enr{--teal-ink:#4b1d70}.kip-rail.enr>.kip-pin:hover,.kip-rail.enr>.kip-pin:focus-visible,.kip-rail.enr>.kip-pin.on,body.enr-page .kip-rail>.kip-pin:hover{background:#381455}
-@media print{.kip-rail,.tile>.kip-pin{display:none}}
+/* the one tab beside the notes, and the window that it pulls out. The tab moves and the window widens together, so they are one piece */
+.kip-rail{position:absolute;width:70px;margin:0;pointer-events:none;z-index:35}.kip-rail[hidden]{display:none}
+.kip-hold{position:sticky;top:118px;width:70px;height:78px;transform:translateX(var(--shift,0px));transition:transform .3s ease-in-out}.kip-hold.still{transition:none}
+.kip-hold.open{filter:drop-shadow(0 3px 8px rgba(10,60,75,.3))}
+.kip-hold>.kip-pin{pointer-events:auto;width:70px;height:78px;padding:0;flex-direction:column;gap:6px;white-space:normal;line-height:1.15;text-align:center;border:0;border-radius:0 10px 10px 0;background:var(--teal-ink);color:#fff;box-shadow:0 2px 8px rgba(10,60,75,.25);transition:border-radius .3s}
+.kip-hold.open>.kip-pin{border-radius:0;box-shadow:none}
+.kip-hold>.kip-pin svg{width:28px;height:19px}.kip-hold>.kip-pin span{width:46px}
+.kip-hold>.kip-pin:hover,.kip-hold>.kip-pin:focus-visible{background:#0a4a59}
+.kip-slot{pointer-events:auto;position:absolute;left:100%;top:0;width:0;overflow:hidden;visibility:hidden;border-radius:0 0 10px 10px;transition:width .3s ease-in-out,visibility 0s .3s}
+.kip-hold.open>.kip-slot{width:var(--w);visibility:visible;transition:width .3s ease-in-out,visibility 0s}
+.kip-slot>.kip{position:static;display:flex;width:var(--w);border:2px solid var(--teal-ink);border-radius:0 0 10px 10px;box-shadow:none;box-sizing:border-box}
+.kip-slot .kip-head{background:var(--teal-ink);min-height:78px;box-sizing:border-box;display:flex;align-items:center;padding:8px 46px 10px 12px}.kip-slot .kip-eyebrow{display:none}.kip-slot .kip-title{font-size:18px}
+.kip-slot .kip-body{overscroll-behavior:contain}
+/* parts that need help in the narrower notes */
+.kip-room .rules{grid-template-columns:minmax(0,1fr)!important}.kip-room .rules>*{min-width:0}.kip-room .rules li *{white-space:normal}
+.kip-room .two>div{min-width:0}.kip-room .two>div>.mathbox.mb-math{max-width:100%;box-sizing:border-box}.kip-room .two>div>.mathbox.mb-math>span,.kip-room .two>div>.mathbox.mb-math>span *{white-space:normal}
+.kip-room .vac-side table.nt.vac-tbl :is(th,td){padding:6px 3px}.kip-room .vac-side table.nt.vac-tbl th{font-size:13px;letter-spacing:-.02em}.kip-room .vac-side table.nt.vac-tbl input{max-width:70px;box-sizing:border-box}
+.kip-slot .kip.turn .kip-title,.kip-slot .kip.turn .kip-body{animation:kipturn .35s ease-out}@keyframes kipturn{from{opacity:0;transform:translateY(8px)}}
+.kip-rail.enr{--teal-ink:#4b1d70}.kip-rail.enr .kip-pin:hover,.kip-rail.enr .kip-pin:focus-visible,body.enr-page .kip-rail .kip-pin:hover{background:#381455}
+@media(prefers-reduced-motion:reduce){.kip-hold,.kip-slot,.kip-hold.open>.kip-slot,.kip-hold>.kip-pin{transition:none}.kip-slot .kip.turn .kip-title,.kip-slot .kip.turn .kip-body{animation:none}}
+@media print{.wrap.kip-pad{padding-right:0!important}.kip-rail,.tile>.kip-pin{display:none}}
 .kip{position:fixed;right:16px;top:80px;width:min(380px,32vw);max-height:calc(100vh - 32px);display:none;flex-direction:column;background:#fff;border:1.5px solid #bfdbe3;border-radius:12px;box-shadow:0 10px 32px rgba(10,60,75,.22);z-index:900;overflow:hidden}
 .kip.on{display:flex}
 .kip-head{position:relative;padding:12px 44px 10px 16px;background:var(--teal,#2aa3b8);color:#fff}

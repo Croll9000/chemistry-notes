@@ -167,3 +167,6 @@
 @media(max-width:700px){.lv-kog .kog-c{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:8px 12px;margin:0}.lv-kog .kog-c>b,.lv-kog .kog-c>.mth{text-align:left;margin:0}.lv-kog .ol-g{grid-column:1/-1}.lv-kog .ol-f{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;margin:0}}
 /* the unit on a card goes with its number in the math font */
 [data-nums] .su-c .su-u{font-family:var(--f-math);font-style:italic;font-size:1.09em}
+/* beside an open key ideas window there is no room for a table and a graph side by side */
+@media(max-width:1400px){.kip-room :is(.rl-rec,.rl-two){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1400px){.kip-room .rl-rec>svg{max-width:430px;justify-self:center}}
