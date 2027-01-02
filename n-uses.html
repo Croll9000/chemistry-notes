@@ -7,9 +7,9 @@
 <title>Uses of Radioisotopes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b87ee67849">
-<link rel="stylesheet" href="folds.css?v=34414a959f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=df755745c6">
+<link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
 <main class="wrap">
@@ -199,8 +199,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=6c61c52ef4"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
+<script src="site.js?v=29fa57fec1"></script>
+<script src="title-cards.js?v=2ef1fc93f9"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
@@ -257,7 +257,7 @@ function iodine(){ const W=660,H=386; let g=""; const Ic="#8a4fd0";
   [[cx-32,cy+28],[cx+16,cy-28],[cx-48,cy-28]].forEach(p=>g+=dot(p[0],p[1],6.5,Ic));
   g+=ln(cx-25,cy+30,cx+24,cy+46,BE,3)+ln(cx-46,cy-20,cx-34,cy+5,BE,3)+ln(cx+10,cy-23,cx-18,cy-8,BE,3);
   g+=wave(cx+22,cy-33,cx+86,cy-122);
-  const st=(x,n,a,b)=>{ g+=`<circle cx="${x}" cy="284" r="13" fill="#40BAD2"/>`+t(x,289,n,{c:"#fff",w:800,fs:15})+t(x,317,a,{w:700})+t(x,336,b,{w:700}); };
+  const st=(x,n,a,b)=>{ g+=`<circle cx="${x}" cy="284" r="13" fill="#0E5F72"/>`+t(x,289,n,{c:"#fff",w:800,fs:15})+t(x,317,a,{w:700})+t(x,336,b,{w:700}); };
   st(105,1,"I-131 is swallowed","as a pill"); st(320,2,"Blood carries it","to the thyroid"); st(cx,3,"Beta particles destroy","thyroid cells nearby");
   g+=dot(150,368,6,Ic)+t(163,373,"I-131",{a:"start",fs:13})+ln(250,368,284,368,BE,3)+t(292,373,"beta particle",{a:"start",fs:13})+wave(418,368,462,368)+t(470,373,"gamma ray",{a:"start",fs:13});
   return wrap(W,H,g,"Three steps: iodine-131 is swallowed as a pill, the blood carries it to the thyroid gland in the neck, and beta particles destroy thyroid cells close by. Some gamma rays leave the body."); }

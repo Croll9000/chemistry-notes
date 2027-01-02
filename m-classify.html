@@ -7,9 +7,10 @@
 <title>Classifying Matter & Particle Diagrams</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b87ee67849">
-<link rel="stylesheet" href="folds.css?v=34414a959f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=df755745c6">
+<link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
 </head>
 <body>
 <style>
@@ -325,7 +326,7 @@
 
   <section class="lab" id="sorter">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Classifying Matter</h3></div>
-    <div id="cs-host"></div>
+    <div class="lab-b" id="cs-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -340,9 +341,9 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=6c61c52ef4"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
-<script src="folds.js?v=806e9dbe02"></script><script src="flow.js?v=d27e179d54"></script><script src="flow-examples.js?v=581142e5b6"></script>
+<script src="site.js?v=29fa57fec1"></script>
+<script src="title-cards.js?v=2ef1fc93f9"></script>
+<script src="folds.js?v=806e9dbe02"></script><script src="flow.js?v=bbaf68d8e1"></script><script src="flow-examples.js?v=581142e5b6"></script>
 <script>(function(){
 
 const A=AS, U=A.U1;
@@ -543,24 +544,6 @@ const NAME={el:"Element",cmp:"Compound",homo:"Homogeneous mixture",het:"Heteroge
   next();
 })();
 
-/* ---------- Classify it (drag & drop) ---------- */
-(function(){
-  let placed=0; const SET=SAMPLES; const total=SET.length;
-  const g=A.Game(A.$("#cs-host"),{how:"Drag each sample into the right box, or tap a sample and then tap a box.",scoreText:()=>`${placed} of ${total} sorted`});
-  g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), bins=A.h("div",{class:"dd-bins"});
-  g.stage.append(pool,bins);
-  bins.innerHTML=["el","cmp","homo","het"].map(k=>`<div class="dd-bin" data-k="${k}"><h4>${NAME[k]}</h4><div class="dd-body" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>`).join("");
-  function setup(){
-    placed=0; A.$$(".dd-body",bins).forEach(b=>b.innerHTML=""); g.paint();
-    A.DragDrop({root:g.root,pool,mode:"immediate",targets:A.$$(".dd-bin",bins).map(el=>({el,id:el.dataset.k})),
-      cards:A.shuffle(SET).map(([t,k,why],i)=>({id:"c"+i,html:t,key:k,why})),
-      accept:(c,bin)=> c.key===bin ? true : "wrong",
-      onPlace:(c,bin,ok)=>{ const t=A.h("div",{},c.html).textContent; const w=SET.find(x=>x[0]===t); if(ok){ placed++; g.paint(); g.msg(placed===total?"✔ All sorted!":`✔ ${t} is ${w[2]}.`,"good"); } else { const pure=k=>k==="el"||k==="cmp"; g.msg(pure(c.key)!==pure(bin)? `Not quite. Use the flowchart: is “${t}” a pure substance or a mixture?` : pure(bin)? `${t} is a pure substance. Can it be broken down into simpler substances?` : `${t} is a mixture. Is it the same throughout, or can you see different parts?`,"bad"); } }});
-    g.msg("");
-  }
-  setup();
-})();
 
 A._clsQ1=([
  {type:"mc",stem:"Which sample of matter is a mixture?",choices:["H<sub>2</sub>O(ℓ)","NaCl(s)","NaCl(aq)","CO<sub>2</sub>(g)"],ans:3,explain:"NaCl(aq) is salt dissolved in water, a homogeneous mixture (solution). The others are pure compounds."},
@@ -700,6 +683,10 @@ A.QSet(A.$("#lq-fes"),[{"type": "mc", "stem": "Before heating, the magnet pulled
 A.QSet(A.$("#lq-mixer"),[{"type": "mc", "stem": "The magnifier showed the same particles in the same ratio at the top, middle and bottom of a mixture. This mixture is", "choices": ["heterogeneous", "an element", "a compound", "homogeneous"], "ans": 4, "explain": "Particles evenly distributed throughout means a homogeneous mixture."}],{id:"lq-mixer",title:"Lab Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("cs-host"),AS.SORT.SETS["m-classify"],{key:"cards-m-classify"});</script>
 <script>AS.U3.addSources("m-classify");AS.completion(document.querySelector(".wrap"),"m-classify");AS.chrome("m-classify");</script>
 </body>
 </html>

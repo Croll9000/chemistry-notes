@@ -7,9 +7,10 @@
 <title>History of the Atom</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
-<link rel="stylesheet" href="site.css?v=b87ee67849">
-<link rel="stylesheet" href="folds.css?v=34414a959f">
-<link rel="stylesheet" href="boxes.css?v=6b066e56f8">
+<link rel="stylesheet" href="site.css?v=df755745c6">
+<link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
 </head>
 <body>
 <main class="wrap">
@@ -299,7 +300,7 @@
 
   <section class="lab" id="match-lab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Evidence for Each Atomic Model</h3></div>
-    <div id="match-host"></div>
+    <div class="lab-b" id="match-host"></div>
   </section>
 
   <section class="lab" id="vocab">
@@ -313,8 +314,8 @@
 
 
 <script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=6c61c52ef4"></script>
-<script src="title-cards.js?v=44f770d68a"></script>
+<script src="site.js?v=29fa57fec1"></script>
+<script src="title-cards.js?v=2ef1fc93f9"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
 
@@ -567,26 +568,6 @@ drawCut();
   A.$("#cloud-1").addEventListener("click",()=>look(1)); A.$("#cloud-500").addEventListener("click",()=>look(500)); A.$("#cloud-reset").addEventListener("click",()=>{ n=0; base(); A.$("#cloud-n").textContent="0 looks"; });
 })();
 
-/* --- evidence match: drag each card onto a model --- */
-(function(){
-  const EV=[["Particles from the cathode were attracted to a positive plate, no matter which metal was used.","thomson"],["Most alpha particles passed through gold foil, but a few bounced back.","ruth"],["Heated atoms gave off only certain colors (wavelengths) of light.","bohr"],["Electrons behave like waves; their exact location can’t be pinpointed.","modern"],["Elements combine in fixed ratios, and reactions rearrange atoms.","dalton"]];
-  const MODELS=[["dalton","Dalton","solid sphere"],["thomson","Thomson","plum pudding"],["ruth","Rutherford","nuclear model"],["bohr","Bohr","energy levels"],["modern","Modern","wave mechanical"]];
-  const g=A.Game(A.$("#match-host"),{how:"Drag each evidence card onto the model it led to (or tap a card, then tap a model). Then press Check.",scoreText:st=>`Correct ${st.right} of 5`});
-  g.button("Check",()=>check()); g.button("Start over",()=>setup(),"ghost");
-  const pool=A.h("div",{class:"dd-pool"}), grid=A.h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"});
-  g.stage.append(pool,grid);
-  grid.innerHTML=MODELS.map(([k,n,sub])=>`<div class="dd-bin" data-k="${k}" style="min-height:0"><h4>${icon(k==="ruth"?"ruth":k,40)}<span>${n}<br><span class="muted" style="font-weight:600">${sub}</span></span></h4><div class="dd-body dd-slot" style="min-height:70px"></div></div>`).join("");
-  let dd;
-  function setup(){ g.st=0; dd=A.DragDrop({root:g.root,pool,mode:"later",targets:A.$$(".dd-bin",grid).map(el=>({el,id:el.dataset.k})),cards:A.shuffle(EV).map(([t,k],i)=>({id:"e"+i,html:t,key:k})),onChange:()=>g.msg("")}); g.right=0; g.paint(); g.msg(""); }
-  function check(){
-    const left=dd.remaining();
-    if(left){ g.msg(`Place all 5 cards first (${left} left).`); return; }
-    let ok=0; dd.mark((c,where)=>{ const r=c.key===where; if(r) ok++; return r; });
-    g.right=ok; g.paint();
-    g.msg(ok===5?"✔ All 5 match. Each new piece of evidence changed the model.":`${ok} of 5 correct. Red cards are on the wrong model: drag them to another one and check again.`, ok===5?"good":"bad");
-  }
-  setup();
-})();
 
 A.VocabCheck(A.$("#vc-host"),[{"s": "Dalton described atoms as tiny, solid ___.", "a": "spheres"}, {"s": "Thomson discovered the negatively charged ___.", "a": "electron"}, {"s": "Rutherford’s gold foil experiment revealed the small, dense ___.", "a": "nucleus"}, {"s": "Bohr placed electrons in fixed energy ___.", "a": "levels"}, {"s": "Rutherford fired positively charged ___ particles at gold foil.", "a": "alpha"}]);
 A.QSet(A.$("#qs"),[
@@ -605,6 +586,10 @@ A.QSet(A.$("#lq-crt"),[{"type": "mc", "stem": "In the simulation, the beam bent 
 A.QSet(A.$("#lq-foil"),[{"type": "mc", "stem": "In the simulation, where did most alpha particles land on the detector screen?", "choices": ["straight behind the foil", "bounced back toward the source", "at large angles to the side", "nowhere; they were absorbed"], "ans": 1, "explain": "Most alpha particles passed straight through the foil, so the atom is mostly empty space."}, {"type": "mc", "stem": "Which result could the Plum Pudding Model not explain?", "choices": ["most alpha particles passed straight through", "a few alpha particles bounced back", "the foil was made of gold", "alpha particles are positive"], "ans": 2, "explain": "A few alpha particles bounced back, which requires a small, dense, positive nucleus."}],{id:"lq-foil",title:"Lab Questions"});
 
 })();</script>
+<script src="builder-shell.js?v=0"></script>
+<script src="sort-builder.js?v=0"></script>
+<script src="card-activities.js?v=0"></script>
+<script>AS.SORT.quiz(document.getElementById("match-host"),AS.SORT.SETS["history"],{key:"cards-history"});</script>
 <script>AS.U3.addSources("history");AS.completion(document.querySelector(".wrap"),"history");AS.chrome("history");</script>
 </body>
 </html>
