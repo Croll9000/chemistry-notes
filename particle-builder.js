@@ -208,8 +208,8 @@ AS.PBOX={grade,read,build,figure,startOf,draw,frame,kind,fm,rich,empty};
 
 /* ---------- styles: the same look as the other builders ---------- */
 const CSS=`
-.pmb{--pmb-ink:#1b2328;--pmb-body:#4a5257;--pmb-line:#cfdde1;--pmb-teal:#40BAD2;--pmb-deep:#1f8fa8;color:var(--pmb-body);font:400 16px/1.45 "InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;gap:14px}
-.enr-page .pmb,.enr .pmb{--pmb-teal:var(--teal,#40BAD2);--pmb-deep:var(--teal-deep,#1f8fa8)}
+.pmb{--pmb-ink:#1b2328;--pmb-body:#4a5257;--pmb-line:#cfdde1;--pmb-teal:#0E5F72;--pmb-deep:#0b4c5b;color:var(--pmb-body);font:400 16px/1.45 "InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;gap:14px}
+.enr-page .pmb,.enr .pmb{--pmb-teal:var(--teal,#0E5F72);--pmb-deep:var(--teal-deep,#0b4c5b)}
 .pmb *{box-sizing:border-box}.pmb button{font:inherit;color:inherit;cursor:pointer}.pmb :focus-visible{outline:3px solid #e07b00;outline-offset:2px}.pmb [hidden]{display:none!important}.pmb sub,.pmb sup{font-size:.72em;line-height:0}
 .pmb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pmb-nav button,.pmb-seg button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--pmb-line);border-radius:19px;background:#fff;color:var(--pmb-deep);font-weight:600}

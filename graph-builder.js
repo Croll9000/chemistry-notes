@@ -143,7 +143,7 @@ G.grade=function(q,s,min=0){ if(q.free) return gradeFree(q,s,min); min=Math.max(
   function finish(){ out.score=rows.filter(r=>r.ok).length; out.of=rows.length; return out; } };
 
 /* ---------- styles ---------- */
-const CSS=`.gb{--gi:#1b2328;--gl:var(--line,#cfdde1);--gt:var(--teal,#40BAD2);--gd:var(--teal-deep,#1f8fa8);color:var(--gi);font-size:16px;line-height:1.45}
+const CSS=`.gb{--gi:#1b2328;--gl:var(--line,#cfdde1);--gt:var(--teal,#0E5F72);--gd:var(--teal-deep,#0b4c5b);color:var(--gi);font-size:16px;line-height:1.45}
 .gb,.gb *{box-sizing:border-box}.gb p{margin:0}.gb [hidden]{display:none!important}.gb button{font:inherit;cursor:pointer}
 /* the look of the Lewis builder, which is the standard for every builder */
 .gb-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}.gb-nav button{min-width:38px;height:38px;padding:0 10px;border:1.5px solid var(--gl);border-radius:19px;background:#fff;color:var(--gd);font-weight:600}
