@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculation setup library</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="setup.css"><link rel="stylesheet" href="math-line.css">
 <link rel="stylesheet" href="boxes.css"><meta name="robots" content="noindex">
 <style>body{background:#fff;margin:0;padding:16px}#g{max-width:900px;margin:0 auto}</style></head><body><div id="g"></div>
-<script src="autoformat.js?v=5866f856ce"></script>
+<script src="autoformat.js?v=ee4a3d6c49"></script>
 <script src="site.js"></script><script src="math-line.js"></script><script src="setup.js"></script><script src="setup-examples.js"></script>
 <script>/* ?k=heat shows one example. Without it, all of them are shown with all four amounts of help */
 (()=>{ const k=new URLSearchParams(location.search).get("k"), g=document.getElementById("g"); SETUP_EXAMPLES.filter(e=>!k||e.k===k).forEach(e=>["numbers","cards","blanks","write"].forEach(h=>{ const d=document.createElement("div"); d.id=`${e.k}-${h}`; g.append(d); AS.SETUP.mount(d,{...e.o,help:h,done:v=>{ d.dataset.v=v; }}); })); })();</script></body></html>

@@ -33,6 +33,7 @@
   const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
   const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
   /* a word starts at the beginning or after a character that is not a letter, a digit or "." */
+  const GAP="\uE000";   // holds two signs apart while a line is formatted
   const B0="(^|[^A-Za-z0-9.#])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
   /* ---- what is known about ions. A number in front of a sign can be a charge (Ca2+, SO42-) or a number of atoms (NO3-, NH4+), and this list decides ---- */
   const POLY={}; `NH4 1+ H3O 1+ Hg2 2+ PH4 1+ UO2 2+ VO2 1+ VO 2+ TiO 2+ NO 1+ NO2 1+ CH3NH3 1+ C2H5NH3 1+ C6H5NH3 1+ H 1+ H2 1+ D3O 1+ CH3 1+ H3 1+
@@ -80,7 +81,7 @@
     return null; }
   const subs=f=>f.replace(/([A-Za-z)\]])([0-9]+)/g,(m,a,d)=>a+sub(d));
   /* a box that holds one formula or one ion. Every letter is kept as it was typed */
-  function ionFormat(text){ let t=plain(text); const q=ion(t); if(q) return subs(t.slice(0,q.b))+sup(q.n+q.z); const m=/^(.*[A-Za-z)\]0-9])\^([0-9]+)$/.exec(t); return m?subs(m[1])+sup(m[2]):subs(t); }
+  function ionFormat(text){ const end=/\S(\s+)$/.exec(String(text)); if(end) return ionFormat(String(text).slice(0,-end[1].length))+end[1]; let t=plain(text); const q=ion(t); if(q) return subs(t.slice(0,q.b))+sup(q.n+q.z); const m=/^(.*[A-Za-z)\]0-9])\^([0-9]+)$/.exec(t); return m?subs(m[1])+sup(m[2]):subs(t); }
   /* the same, as a role for each character, for lines that draw their own view */
   function roles(t){ const o={r:Array(t.length).fill(""),hid:{}}, q=ion(t), b=q?q.b:t.length; for(let i=1;i<b;i++) if(/[0-9]/.test(t[i])&&(/[A-Za-z)\]]/.test(t[i-1])||/[0-9]/.test(t[i-1])&&o.r[i-1]==="b")) o.r[i]="b";
     if(q) for(let i=b;i<t.length;i++){ o.r[i]="p"; if(i<q.q0||i>=q.q1) o.hid[i]=1; } return o; }
@@ -89,23 +90,33 @@
 
   /* ---- plain typing -> Unicode ---- */
   /* words that look like formulas: substitution and elimination reactions, standards, carbon to carbon bonds */
-  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
+  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e|H[1-9]N[1-9])$/;
   const LOOSE="((?:[A-Za-z]{1,2}[0-9]*|\\([A-Za-z0-9]+\\)[0-9]*|\\[[A-Za-z0-9()]+\\][0-9]*)+)";
   /* a dash – is never a charge here, because –O– and –CO– are parts of a molecule */
-  const CH="(\\^[0-9]*[-+−–]|\\^[-+−–][0-9]|\\^?[({][0-9]?[-+−–][)}]|\\^?[({][-+−–][0-9][)}]|[-−][0-9](?=$|[\\s,;:)\\]?!+]|\\.(?![0-9]))|\\+[0-9](?=\\s*(?:\\+|->|-->|<=>|<->|→|⇌|[,;)\\]])|\\s+ions?\\b)|[0-9]*[-+−]|\\s[0-9][-+−])?";
+  const CH="(\\^[0-9]*[-+−–]|\\^[-+−–][0-9]|\\^?[({][0-9]?[-+−–][)}]|\\^?[({][-+−–][0-9][)}]|[-−][0-9](?=$|[\\s,;:)\\]?!+→⇌]|\\.(?![0-9]))|\\+[0-9](?=\\s*(?:\\+|->|-->|<=>|<->|→|⇌|[,;)\\]])|\\s+[a-z]{2}|\\.\\s|\\((?:aq|s|l|g)\\))|[0-9]*[-+−]|\\s[0-9][-+−])?";
   const reFormula=new RegExp(B0+"([0-9]*)"+FORM+CH+B1,"g"), reLoose=new RegExp(B0+"([0-9]*)"+LOOSE+CH+B1,"g");
   function word(any){ return (m,b,coef,f,ch,off,all)=>{
       if(any&&/^[a-z][0-9]?$/.test(f)&&!/^(?:[hno]2|o3)$/.test(f)) return m; const F=any?CAP[f.toLowerCase()]||(ch&&caps(f)):f; if(!F||!any&&!real(f)) return m;
       if(any&&(real(f)||!/[0-9]/.test(f+(ch||""))&&!POLY[F])) return m;
       if(SKIP.test(f.replace(/[()]/g,""))) return m;
+      /* Row B3, Vitamin B12 */
+      if(!ch&&/^[A-Z][a-z]?[0-9]+$/.test(f)&&/(?:vitamins?|sections?|rows?|tables?|columns?|seats?|rooms?|grade|unit|pages?|figures?|questions?|class|period|parts?|steps?|box|cell|point|option|choice|answer)\s$/i.test(all.slice(0,off+b.length))) return m;
       if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, and none that start with 0 */
-      /* U235 is an isotope, not 235 atoms */
-      if(/^[A-Za-z]{1,2}[0-9]{3}$/.test(f)) return m;
+      /* U235 and C14 are isotopes, not 235 or 14 atoms. C60 and C70 are molecules */
+      if(/^[A-Za-z]{1,2}[0-9]{2,3}$/.test(f)&&!/^C[67]0$/i.test(f)&&!ch) return m;
       /* a dash joins the parts of a molecule, CH3-CH3, or a word, CO2-rich. Next to anything else the text stays */
       const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch&&!(!any&&/^[-–](?:\(?[A-Z][a-z]?[0-9₀-₉]|(?:C|CH|OH|COOH|COO|COONa|CONH|NH|CHO|CO|H|O|S|Cl|Br|F|I)(?![A-Za-z])|[a-z]{3})/.test(after))) return m;
       if((b==="-"||b==="–")&&/[A-Za-z0-9₀-₉]$/.test(all.slice(0,off))&&!(!any&&/(?:^|[^A-Za-z])(?:(?:C|N|O|H|S|Cl|Br|F|I|B|P|Si|Al|Na|K)[0-9₀-₉]?|\([A-Za-z0-9₀-₉]+\)[0-9₀-₉]*)+$/.test(all.slice(0,off)))) return m;
       if(!ch&&!/[0-9]/.test(f)) return m;
       if(!ch) return b+coef+subs(f);
+      if(!any&&/^[-−+]$/.test(ch)){ const one=/^[A-Z][a-z]?$/.test(f), q0=ion(f+ch), fits=!!q0&&canBe(f.slice(0,q0.b),q0.n||"1",q0.z), plus=ch==="+";
+        /* U+¹₀n is a sum */
+        if(plus&&/^[⁰¹²³⁴-⁹]/.test(after)) return b+coef+subs(f)+ch;
+        /* a grade (B+) or a dash after a word (Na- sodium) */
+        if(one&&!fits&&/^[BCFO]$/.test(f)) return m;
+        if(!fits&&/^\s+[a-z]/.test(after)&&!/^\s+(?:ions?|e[-⁻]|aq)\b/.test(after)) return b+coef+subs(f)+ch;
+        /* HCl+ NaOH and Zn+ Cu2+: the plus belongs to the equation, unless the ion really has 1+ */
+        if(plus&&/^\s+[0-9]*\s*[A-Z(]/.test(after)&&(one?!/^(?:H|Li|Na|K|Rb|Cs|Fr|Ag|Cu|Au|Tl)$/.test(f):!fits)) return b+coef+subs(f)+ch; }
       if(ch==="+"&&!any){ const nx=after.match(/^\s+[0-9]*\s*([A-Z][A-Za-z0-9()]*)/); if(nx&&isFormula(nx[1])&&joins(f,after,/→|⇌|=/.test(all)&&!/^[A-Z][a-z]?$/.test(nx[1]))) return b+coef+subs(f)+ch; }
       const q=ion(f+ch); if(!q) return m; const body=f.slice(0,q.b);
       /* -2, +2, (2-) and a space can mean something else in a sentence, so they are only a charge when the ion really has it */
@@ -113,15 +124,24 @@
       /* C-4 and N-1 are places in a molecule, and m/s-2 is a unit */
       if(/^[-−–][0-9]/.test(ch)&&/^(?:[CHN]|[a-z]{1,2})$/.test(body)) return m;
       /* I-1 could still become I-131, so the charge of one atom waits for the next key. At the end of a box it is formatted when students leave the box */
-      if(/^[-−–][0-9]/.test(ch)&&/^[A-Z][a-z]?$/.test(body)&&!after) return m;
+      if(/^(?:[-−–][0-9]|\s[0-9][-−])/.test(ch)&&/^[A-Z][a-z]?$/.test(body)&&!after) return m;
       if(any&&!CAP[body.toLowerCase()]&&!/^(?:[1-8]\+|\^)/.test(f.slice(q.b)+ch)) return m;
       /* in lowercase, a word with a hyphen or a plus after it is an ion only when the charge fits: h2o- is not one */
       if(any&&!canBe(body,q.n||"1",q.z)) return /[0-9]/.test(f)&&CAP[f.toLowerCase()]?b+coef+subs(f)+ch:m;
       return b+coef+subs(body)+sup(q.n+q.z); }; }
   const SHELL={s:2,p:6,d:10,f:14};
   function format(text){
-    let t=plain(text);
-    t=t.replace(/<=>|<-+>/g,"⇌").replace(/-+>/g,"→");
+    let t=String(text==null?"":text);
+    /* repairs while a student edits: 10⁻^-5, Ca2⁺ and SO₄2⁻ with a digit typed before the sign, and a charge that touches an arrow */
+    t=t.replace(/⁻\^|\^[-−]?\^/g,"^").replace(/(^|[^A-Za-z0-9₀-₉)])([A-Z][a-z]?)([1-4](?=[⁺⁻^])|[₁-₄](?=\^))(\^[-+](?![0-9])|[⁺⁻])/g,(m,b,e,n,z)=>{ n=/[₁-₄]/.test(n)?unB(n):n; const s=z.length>1?sup(z[1]):z; return canBe(e,n,unS(s))?b+e+sup(n)+s:m; }).replace(/([₀-₉])([1-4])(?=[⁺⁻])/g,(m,a,n)=>a+sup(n)).replace(/⁻→/g,"⁻"+GAP+"→");
+    t=plain(t);
+    /* Cl-->AgCl is the ion Cl- and then an arrow, but 2H2+O2-->2H2O is only a long arrow. O2 and NO2 are far more often the gases */
+    t=t.replace(/([A-Za-z][A-Za-z0-9()]*)-->/g,(m,f)=>{ if(/(?:^|[^A-Z])(?:O2|NO2)$/.test(f)||f==="H") return m; if(f==="e") return "e-"+GAP+"->"; const q=ion(f+"-"); return q&&canBe(f.slice(0,q.b),q.n||"1","-")?f+"-"+GAP+"->":m; }).replace(/([0-9])e-->/g,"$1e-"+GAP+"->");
+    t=t.replace(/<[-=]+>/g,"⇌").replace(/[-=—–]+>/g,"→");
+    /* [NO2]2/[N2O4]: a number after a concentration is its power */
+    t=t.replace(/(^|[^A-Za-z)])(\[(?!(?:He|Ne|Ar|Kr|Xe|Rn)\])[^\[\]]+\])([2-9])(?=$|[\s*/=[()\]·×])/g,"$1$2^$3").replace(/(\^[2-9])(\[(?!(?:He|Ne|Ar|Kr|Xe|Rn)\])[^\[\]]+\])([2-9])(?=$|[\s*/=[()\]·×])/g,"$1$2^$3");
+    /* a weak acid HA and its ion */
+    if(/(^|[^A-Za-z])HA(?![A-Za-z])|\[A-\]/.test(t)) t=t.replace(/(^|[^A-Za-z0-9])A-(?=$|[^A-Za-z0-9>-])/g,"$1A⁻");
     /* 1s^22s^22p^6: a configuration with ^ is the same as one without it */
     t=t.replace(/(^|[^A-Za-z0-9.^])((?:\s?[1-7][spdf](?:\^?[0-9]{1,2}?)?(?=\s?[1-7][spdf]|[^0-9]|$))+)/g,(m,b,c)=>/\^/.test(c)&&/[spdf]\^?[0-9]+\s?[1-7][spdf]/.test(c)?b+c.replace(/\^(?=[0-9])/g,""):m);
     /* the charge after a group in parentheses: (SO4)2- and (SO4)-2 */
@@ -129,7 +149,7 @@
     /* SO4 -2, with a space: only when the ion has exactly that charge */
     t=t.replace(/(^|[^A-Za-z0-9.)\]])((?:NH4|[A-Z][A-Za-z]*[0-9]*[A-Za-z]*O[0-9]?|CN|SCN)) ([-−+])([1-4])(?=$|[\s,;)])/g,(m,b,f,z,n)=>POLY[f]&&canBe(f,n,z)?b+f+"^"+(n==="1"?"":n)+z:m);
     /* powers of ten: 6.02 x 10^23, 6.02x10-5, 6.02*10^23*/
-    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*[({]?([-−–+]?[0-9]+)[)}]?/g,(m,a,e)=>`${a} × 10${sup(e.replace("–","-"))}`);
+    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*(?:[({]([-−–+]?[0-9]+)[)}]|([-−–+]?[0-9]+))/g,(m,a,e1,e2)=>{ const e=e1||e2; return `${a} × 10${sup(e.replace("–","-"))}`; });
     t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−–][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e.replace("–","-"))}`);
     /* hydrates: CuSO4*5H2O, CuSO4.5H2O */
     t=t.replace(/((?:[A-Z][a-z]?|\))[0-9]*)(?:\s?[*⋅]\s?|\.|\s\.\s(?=[0-9]))([0-9]*)H2O(?![A-Za-z0-9])/g,(m,a,n)=>a+"·"+n+"H2O");
@@ -150,7 +170,7 @@
     /* ΔH, and any other ^: x^2, 10^-3, (T)^4. A lone ^ that is being typed stays */
     t=t.replace(/\b[Dd]elta\s?(?=[HSGTEPVmt](?:[^a-z]|$))/g,"Δ");
     t=t.replace(/\^\s*[({]([-−+]?[0-9]+)[)}]/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+(?![0-9]|\.[0-9])[-+]?)/g,(m,e)=>sup(e));
-    return t; }
+    return t.split(GAP).join(""); }
 
   /* ---- Unicode -> plain typing ---- */
   function plain(text){
@@ -159,7 +179,7 @@
     t=t.replace(/([1-7][spdf])([⁰¹²³⁴-⁹]+)/g,(m,a,n)=>a+[...n].map(unS).join(""));
     t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
     /* nuclear ²²²₈₆Rn */
-    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
+    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα]|$|(?=\s))/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
     /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
     t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
       if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
@@ -221,12 +241,27 @@
 
   /* ---- live boxes ---- */
   let busy=false;
+  /* Undo. A browser forgets its undo steps when a script changes a box, so each formatted box keeps its own. Typing without a pause is one step */
+  const hist=el=>el._cfH&&el._cfH.v===el.value?el._cfH:null;
+  const at=el=>el.selectionStart==null?el.value.length:el.selectionStart;
+  function begin(el){ if(!hist(el)) el._cfH={v:el.value,at:at(el),past:[],next:[],t:0,back:false}; }
+  function record(el,from,pos){ let h=el._cfH; if(!h||h.v!==from) h=el._cfH={v:from,at:pos,past:[],next:[],t:0,back:false}; if(el.value===h.v){ h.at=at(el); return; }
+    const now=Date.now(), back=el.value.length<h.v.length; if(!h.past.length||now-h.t>700||back!==h.back||Math.abs(el.value.length-h.v.length)>3){ h.past.push([h.v,h.at]); if(h.past.length>200) h.past.shift(); }
+    h.next=[]; h.v=el.value; h.at=at(el); h.t=now; h.back=back; }
+  function step(el,from,to){ const h=hist(el); if(!h||!h[from].length) return false; h[to].push([h.v,h.at]); const [v,p]=h[from].pop(); h.v=v; h.at=p; h.t=0; el.value=v; try{ el.setSelectionRange(p,p); }catch(e){}
+    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } return true; }
+  const own=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly&&!t.disabled;
+  function undoKey(e){ const k=(e.key||"").toLowerCase(), m=(e.ctrlKey||e.metaKey)&&!e.altKey; if(e.defaultPrevented||!m||k!=="z"&&k!=="y"||!own(e.target)||!e.target._cfT) return; e.preventDefault(); k==="y"||e.shiftKey?step(e.target,"next","past"):step(e.target,"past","next"); }
   function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
-    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
-    if(f===v) return;
-    const np=format(v.slice(0,pos)).length;
-    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
-    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
+    let v=el.value, pos=at(el); const was=el._cfH?el._cfH.v:null, p0=el._cfH?el._cfH.at:0; if(was===v) return;   // some boxes listen twice
+    /* 6.02 × 10³² with its power deleted: the next digit is the new power, not a part of the number 10 */
+    const left=v.slice(0,pos); if(was!=null&&v.length<was.length&&/× 10[⁻]?$/.test(left)&&/× 10[⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(was)) el._cfX=left.length;
+    else if(el._cfX!=null){ const m=/^([\s\S]*× 10)(⁻?)([-−0-9])$/.exec(left); if(m&&left.length===el._cfX+1){ const add=m[1]+"^"+(m[2]?"-":"")+(m[2]&&/[-−]/.test(m[3])?"":m[3]); v=add+v.slice(pos); pos=add.length; if(/[-−]$/.test(add)){ const n=m[1]+"⁻"; el.value=n+v.slice(pos); try{ el.setSelectionRange(n.length,n.length); }catch(e){} el._cfX=n.length; el._cfT=true; if(was!=null) record(el,was,p0); return; } } el._cfX=null; }
+    const f=format(v);
+    if(f!==el.value){ const np=format(v.slice(0,pos)).length; el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){} el._cfT=true;
+      if(was!=null) record(el,was,p0);
+      busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
+    else if(was!=null) record(el,was,p0); }
   function attach(el,o={}){ if(o.live){ const {live,...rest}=o; attach(el,rest); return mathBox(el); }
     if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
     el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
@@ -314,7 +349,8 @@
         if(a>=0){ out+=ch; sawPre=true; mode="sup"; continue; }
         if(b>=0){ out+=ch; sawPre=true; mode="sub"; continue; }
         if(ch===ZW){ out+=ZW; mode="sub"; continue; }
-        if(/[0-9]/.test(ch)){ out+= mode==="sup"? SUPD[+ch] : SUBD[+ch]; sawPre=true; continue; }
+        if((ch==="₋"||/[-−–]/.test(ch))&&mode==="sub"&&!/[₀-₉₋]$/.test(out)){ out+="₋"; continue; }
+      if(/[0-9]/.test(ch)){ out+= mode==="sup"? SUPD[+ch] : SUBD[+ch]; sawPre=true; continue; }
         if(ch==="^"){ mode="sup"; continue; }
         if(ch==="_"||ch===" "||ch===","||ch==="/"){ if(sawPre){ out+=ZW; mode="sub"; } continue; }
         if(/[A-Za-z]/.test(ch)){ stage="sym"; letters+=ch; out+=ch; continue; }
@@ -328,13 +364,13 @@
     if(!post.length) return out;
     const raw=post.map(c=>{ const a=SUPD.indexOf(c); if(a>=0) return String(a); if(c==="⁺") return "+"; if(c==="⁻"||c==="−"||c==="–"||c==="‑") return "-"; return c; }).join("");
     if(letters.length>2 || (!sawPre && /^-\d/.test(raw))) return out+raw.replace(/[^0-9-]/g,"");   // hyphen notation stays plain
-    return out+raw.replace(/[^0-9+-]/g,"").split("").map(c=>c==="+"?"⁺":c==="-"?"⁻":SUPD[+c]).join("");
+    return out+raw.replace(/[^0-9+-]/g,"").replace(/^([+-])([0-9]+)$/,"$2$1").split("").map(c=>c==="+"?"⁺":c==="-"?"⁻":SUPD[+c]).join("");
   }
   /* a box that holds one electron configuration (orbital pages): the number after s, p, d or f goes up, and letters get the right capitals */
   function config(str) { str=String(str); const SUP=SUPC.slice(0,10), CAP={d:10,f:14};
     let out = '', depth = 0, afterSub = false, subLetter = '', run = '', bracketPos = 0;
-    for (const raw of str) {
-      let ch = raw;
+    for (let k = 0; k < str.length; k++) {
+      let ch = str[k];
       if (ch === '^') continue;
       if (ch === '[') { depth = 1; bracketPos = 0; afterSub = false; run = ''; out += ch; continue; }
       if (ch === ']') { depth = 0; afterSub = false; run = ''; out += ch; continue; }
@@ -346,6 +382,7 @@
       if (supIdx >= 0) { if (afterSub || run) { run += supIdx; afterSub = false; } out += ch; continue; }
       if (/[0-9]/.test(ch)) {
         if (out.endsWith(']')) out += ' ';
+        if (afterSub && /[spdf]/i.test(str[k + 1] || '')) { out += ' ' + ch; afterSub = false; continue; }
         if (afterSub) { out += SUP[+ch]; run = ch; afterSub = false; continue; }
         if (run) {
           const cand = run + ch;
@@ -377,8 +414,12 @@
   function live(el,f){ const v=el.value, at=el.selectionStart==null?v.length:el.selectionStart, n=f(v); if(n===v) return; const np=at===v.length?n.length:Math.min(n.length,f(v.slice(0,at)).length); el.value=n; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){} }
   const api={format,formula,power,degree,unit,live,symbol,config,canBe,joins,ion,ionFormat,roles,tail,caps,isFormula,ELEMENTS:EL,IONS:POLY,plain,html,attach,attachAll,fix,mathBox,version:"2027-01"};
   /* Fe+3 in a box with nothing else: while students type it could still become an equation, so it waits until they leave the box */
-  const leave=el=>{ const v=el.value.trim(), q=/^[A-Za-z0-9()]+[-−–+][0-9]$/.test(v)&&ion(v); if(!q||!canBe(v.slice(0,q.b),q.n||"1",q.z)||/^(?:[CHN]|[a-z]{1,2})-/.test(v)) return; el.value=ionFormat(v); busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } };
+  const leave=el=>{ const v=el.value; let n=null; const q=/^\s*[A-Za-z0-9()]+[-−–+][0-9]\s*$/.test(v)&&ion(v.trim());
+    if(q&&canBe(v.trim().slice(0,q.b),q.n||"1",q.z)&&!/^(?:[CHN]|[a-z]{1,2})-/.test(v.trim())) n=ionFormat(v.trim());
+    else{ const m=/^([\s\S]*[\s(=:,])([A-Z][a-z]?)(?:([-−+])([1-4])|\s([1-4])([-−+]))$/.exec(v); if(m&&!/^[CHN]$/.test(m[2])&&canBe(m[2],m[4]||m[5],unS(sup(m[3]||m[6])))) n=m[1]+ionFormat(m[2]+(m[4]||m[5])+(m[3]||m[6]));
+      else{ const k=/^([A-Z][a-z]?)\s([1-4])([-−])$/.exec(v); if(k) n=ionFormat(v); } }
+    if(n==null||n===v) return; const p0=at(el); el.value=n; el._cfT=true; record(el,v,p0); busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } };
   const W=globalThis; W.ChemFmt=api; if(W.AS) W.AS.FMT=api;
   /* every text box on the page formats as the student types */
-  if(typeof document!=="undefined") [["input",fix],["focusout",leave]].forEach(([k,f])=>document.addEventListener(k,ev=>{ const t=ev.target; if((t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly) f(t); },k==="focusout"));
+  if(typeof document!=="undefined"){ [["input",fix],["focusout",leave],["focusin",begin]].forEach(([k,f])=>document.addEventListener(k,ev=>{ if(own(ev.target)) f(ev.target); },k==="focusout")); document.addEventListener("keydown",undoKey); }
 })();

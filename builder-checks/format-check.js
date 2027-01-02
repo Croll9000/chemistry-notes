@@ -26,11 +26,17 @@ CH4 > CH₄ | CH3CH2OH > CH₃CH₂OH | CH3(CH2)4CH3 > CH₃(CH₂)₄CH₃ | CH
 6.02 x 10^23 > 6.02 × 10²³ | 6.02x10^23 > 6.02 × 10²³ | 3.0*10^-5 > 3.0 × 10⁻⁵ | 10^-7. > 10⁻⁷. | cm3 > cm³ | g/cm3 > g/cm³ | m/s2 > m/s² | 0.05 s-1 > 0.05 s⁻¹ | x^2 > x² | P1V1=P2V2 > P₁V₁=P₂V₂ | V1/T1 = V2/T2 > V₁/T₁ = V₂/T₂ | M1V1 = M2V2 > M₁V₁ = M₂V₂ | deltaH = -286 kJ > ΔH = -286 kJ | E = mc^2. > E = mc².
 # the careless ways students type
 CH3-CH3 > CH₃-CH₃ | CH3-CH2-CH2-CH3 > CH₃-CH₂-CH₂-CH₃ | CH2=CH-CH3 > CH₂=CH-CH₃ | NH2-CH2-COOH > NH₂-CH₂-COOH | CH3–COO–C2H5 > CH₃–COO–C₂H₅ | F3B–NH3 > F₃B–NH₃ | CO2-rich air > CO₂-rich air | U235 | (SO4)2- > (SO₄)²⁻ | (SO4)-2 > (SO₄)²⁻ | (OH)- > (OH)⁻ | (NH4)2 > (NH₄)₂ | SO4 -2 > SO₄²⁻ | PO4 -3 > PO₄³⁻ | Mg +2 | 2e- > 2e⁻ | e^- > e⁻ | 1s^22s^22p^6 > 1s²2s²2p⁶ | 1s^2 2s^2 2p^3 > 1s² 2s² 2p³ | NH3 + H2O <--> NH4+ + OH- > NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ | CuSO4 . 5H2O > CuSO₄·5H₂O | NH3+H2O<->NH4++OH- > NH₃+H₂O⇌NH₄⁺+OH⁻ | Fe2+/Fe3+ > Fe²⁺/Fe³⁺ | [H3O+][OH-] > [H₃O⁺][OH⁻] | [NH3]^2/[N2][H2]^3 > [NH₃]²/[N₂][H₂]³ | Al(H2O)63+ > Al(H₂O)₆³⁺ | 2h2+o2=2h2o > 2h₂+o₂=2h₂o
+# parentheses, arrows and sums that touch a power or a charge
+(6.02x10^23) > (6.02 × 10²³) | (3x10^8)(5) > (3 × 10⁸)(5) | (1.0x10^-14)/(2.0x10^-3) > (1.0 × 10⁻¹⁴)/(2.0 × 10⁻³) | (1x10-7) > (1 × 10⁻⁷) | Ksp=(1.0x10^-5)^2 > Ksp=(1.0 × 10⁻⁵)² | 6x10^(-5) > 6 × 10⁻⁵
+Ag++Cl-->AgCl > Ag⁺+Cl⁻→AgCl | Cu2++2e-->Cu > Cu²⁺+2e⁻→Cu | H++OH-->H2O > H⁺+OH⁻→H₂O | Ba2++SO42-->BaSO4 > Ba²⁺+SO₄²⁻→BaSO₄ | 3Ca2++2PO43-->Ca3(PO4)2 > 3Ca²⁺+2PO₄³⁻→Ca₃(PO₄)₂ | Ca+2+CO3-2->CaCO3 > Ca²⁺+CO₃²⁻→CaCO₃ | 2H2+O2-->2H2O > 2H₂+O₂→2H₂O | 2NO2-->N2O4 > 2NO₂→N₂O₄ | A-->B > A→B | N2 + 3H2 ==> 2NH3 > N₂ + 3H₂ → 2NH₃
+235/92U+1/0n->141/56Ba+92/36Kr+3 1/0n > ²³⁵₉₂U+¹₀n→¹⁴¹₅₆Ba+⁹²₃₆Kr+3 ¹₀n | 14/6C->14/7N+0/-1e > ¹⁴₆C→¹⁴₇N+⁰₋₁e | P4+ 5O2 -> P4O10 > P₄+ 5O₂ → P₄O₁₀ | Zn+ Cu2+ -> Zn2+ + Cu > Zn+ Cu²⁺ → Zn²⁺ + Cu | HCl+ NaOH | Ag+ Cl- > Ag⁺ Cl⁻
+[NO2]2/[N2O4] > [NO₂]²/[N₂O₄] | [H2]3[N2]/[NH3]2 > [H₂]³[N₂]/[NH₃]² | [Co(NH3)6]3+ > [Co(NH₃)₆]³⁺ | Ca2^+ > Ca²⁺ | HA <-> H+ + A- > HA ⇌ H⁺ + A⁻ | Mg+2 and O-2 are > Mg²⁺ and O²⁻ are | Cu+2(aq) > Cu²⁺(aq) | Mg+2 HCl | O 2-6 | O 2- ion > O²⁻ ion
+I got a B+ in chem | a C- and an F | H2O- water > H₂O- water | Na- sodium | No- it is not | Row B3 | Vitamin B12 | H1N1 | C14 | Co60
 # left alone
 in 1998-2001 | 5-3=2 | I have 2 dogs | PM2.5 | Group 2 | pH 7 | vitamin b12 | SN2 | no | so | he is | Oil A | 3-4 m | a+b | cl2 is 2 words later... > cl₂ is 2 words later... | Fe+3 | m/s-2`);
 const ONE=list(`
 Fe+3 > Fe³⁺ | Fe 3+ > Fe³⁺ | fe3+ > fe³⁺ | Ca+2 > Ca²⁺ | Cl-1 > Cl⁻ | Cu1+ > Cu⁺ | cl- > cl⁻ | co3-2 > co₃²⁻ | CO3(-2) > CO₃²⁻ | CO3 (2-) > CO₃²⁻ | po4 3- > po₄³⁻ | NH4 + > NH₄⁺ | Hg2+2 > Hg₂²⁺ | c2h3o2- > c₂h₃o₂⁻ | fe2(so4)3 > fe₂(so₄)₃ | n2o5 > n₂o₅ | iron(III) | HCl(aq)`);
-const SYM=[["27 13 Al 3+","²⁷\u200b₁₃\u200bAl³⁺"],["19 9 F -","¹⁹\u200b₉\u200bF⁻"],["235 92 U","²³⁵\u200b₉₂\u200bU"],["Mg-24","Mg-24"]], CON=list(`1s2 2s2 2p6 > 1s² 2s² 2p⁶ | 1s22s22p6 > 1s² 2s² 2p⁶ | [ne]3s2 > [Ne] 3s² | [Ar]4s23d10 > [Ar] 4s² 3d¹⁰ | 2p^6 > 2p⁶`);
+const SYM=[["27 13 Al 3+","²⁷\u200b₁₃\u200bAl³⁺"],["19 9 F -","¹⁹\u200b₉\u200bF⁻"],["235 92 U","²³⁵\u200b₉₂\u200bU"],["0 -1 e","⁰\u200b₋₁\u200be"],["56 26 Fe +3","⁵⁶\u200b₂₆\u200bFe³⁺"],["Mg-24","Mg-24"]], CON=list(`1s2 2s2 2p6 > 1s² 2s² 2p⁶ | 1s22s22p6 > 1s² 2s² 2p⁶ | [ne]3s2 > [Ne] 3s² | [Ar]4s23d10 > [Ar] 4s² 3d¹⁰ | 2p^6 > 2p⁶`);
 for(const [f,L] of [[F.format,TEXT],[F.ionFormat,ONE],[F.symbol,SYM],[F.config,CON]]) for(const [t,w] of L){ n++; const p=f(t), k=[...t].reduce((v,c)=>f(v+c),""); if(p!==w) X("pasted",t,"gave",p,"wanted",w); if(k!==w) X("typed",t,"gave",k,"wanted",w); if(f(p)!==p) X(t,"changes again",p,f(p)); }
 /* every ion of the list, in every way to write its charge */
 for(const f in F.IONS) for(const c of F.IONS[f]){ if(/^(N3|VO)$/.test(f)) continue;   // N3- is nitride unless it is written N₃⁻, and VO2+ has two ions
@@ -40,6 +46,8 @@ for(const e of F.ELEMENTS) for(const a of [1,2,3,14,35,60,131,238]) for(const s 
 for(const a of ["","-","+"]) for(const b of ["2","0.50","1,000","3/4","100."]) for(const c of ["","+","-","e-3","%"," g"," J"," s"," n"," C"," M","°C"," : 1"]){ n++; const w=a+b+c, k=[...w].reduce((v,c)=>F.format(v+c),""); if(k!==w) X("number",w,"gave",k); }
 /* number boxes run ChemFmt.power before the shared format, so the two together are checked too */
 for(const [t,w] of [["I-131","I-131"],["F-18","F-18"],["SO42-","SO₄²⁻"],["Cl-","Cl⁻"],["6.02 x 10^23","6.02 × 10²³"],["1.5x10-12","1.5 × 10⁻¹²"],["1.5x10 -3","1.5 × 10⁻³"],["3.2e-14","3.2 × 10⁻¹⁴"],["12.50","12.50"],["-286","-286"],["2^3","2³"]]){ n++; const k=[...t].reduce((v,c)=>F.format(F.power(v+c)),""); if(k!==w) X("number box",t,"gave",k,"wanted",w); }
+/* text that is being corrected: a number typed again, a charge changed in the middle */
+for(const [t,w] of [["Ca2⁺","Ca²⁺"],["Ca2^+","Ca²⁺"],["SO₄2⁻","SO₄²⁻"],["NO₃⁻","NO₃⁻"],["¹⁴₆","14/6"],["¹⁴₆N","14/6N"],["Cl⁻→","Cl⁻→"],["O²⁻→","O²⁻→"],["1 × 10⁻^-5","1 × 10⁻⁵"]]){ n++; if(F.format(t)!==w) X("corrected",t,"gave",F.format(t),"wanted",w); }
 /* random keys never break it */
 { const K="H2O+-^()[]3 4xCa.e/10_>=<·²⁺₂N"; for(let i=0;i<20000;i++){ let t=""; for(let j=0;j<12;j++) t+=K[Math.random()*K.length|0]; n++; try{ F.ionFormat(t); F.html(t,{fractions:true}); const a=F.format(t); if([...a].filter(c=>/[A-Za-z]/.test(c)).join("")!==[...t].filter(c=>/[A-Za-z]/.test(c)).join("").replace(/x(?=10)/g,"")&&!/x/.test(t)) X("letters lost in",t,a); }catch(e){ X("error for",t,e.message); } } }
 console.log(n,"checks of the formatter,",bad,"to look at");
