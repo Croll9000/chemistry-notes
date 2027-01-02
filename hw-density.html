@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Density</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Density</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-density-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="graph-builder.js?v=97bf9190cc"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<p>A metal block has a mass of 54.0 g and a volume of 20.0 cm³.</p><p style="margin:0">'+M("d")+" = "+HW.F("m","V")+" = "+HW.F("54.0 g","20.0 cm³")+" = "+M("2.70 g/cm³")+'</p>');
+var EX2=eg('<p>A graduated cylinder holds 30.0 mL of water. A rock is added, and the water rises to 42.0 mL.</p><p style="margin:0">Volume of the rock = final volume \u2212 starting volume = '+M("42.0 mL \u2212 30.0 mL = 12.0 mL")+'. Recall that '+M("1 mL = 1 cm³")+'.</p>');
+var EX3=eg('<p>To find the mass, multiply both sides of '+M("d = m/V")+' by '+M("V")+': '+M("m = d \u00d7 V")+'.</p><p style="margin:0">To find the volume, divide the mass by the density: '+M("V")+" = "+HW.F("m","d")+'.</p>');
+function fx(m,v,d,mu,vu){return{t:'<span class="fr"><span>{0} '+mu+'</span><span>{1} '+vu+'</span></span> = {2} '+mu+"/"+vu,b:[N(m,"The mass goes on the top of the fraction.",[[v,"This is the volume. The mass goes on the top."]]),N(v,"The volume goes on the bottom of the fraction.",[[m,"This is the mass. The volume goes on the bottom."]]),N(d,"Divide the mass by the volume.",[[v/m,"The volume was divided by the mass. Divide the top number by the bottom number."],[m*v,"The numbers were multiplied. Divide the mass by the volume."]],{show:HW.num(d,3)})]};}
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["A piece of copper has a mass of 89.6 g and a volume of 10.0 cm³.",89.6,10,"cm³"],["A sample of ethanol has a volume of 20.0 mL and a mass of 15.8 g.",15.8,20,"mL"],["A block of wood has a volume of 50.0 cm³ and a mass of 32.5 g.",32.5,50,"cm³"]);
+ tb(1,"Easy","Density",w[0]+" Find its density.",[],[["Mass",{t:"{0} g",b:[N(w[1],"Look for the number with the unit grams (g).")]}],["Volume",{t:"{0} "+w[3],b:[N(w[2],"Look for the number with the unit "+w[3]+".")]}],["Density = mass ÷ volume",fx(w[1],w[2],w[1]/w[2],"g",w[3])]],"Put the mass on the top and the volume on the bottom. The unit of the answer is "+M("g/"+w[3])+".",{ins:"Type the numbers in the boxes.",pts:3});
+ w=p([["a sample of olive oil","18.4","20.0","mL"]],[["a piece of zinc","107","15.0","cm³"]],[["a sample of glycerol","31.5","25.0","mL"]])[0];
+ (function(){var m=+w[1],v=+w[2],d=m/v,u="g/"+w[3];
+ add({part:1,level:"Easy",topic:"Density",type:"calc",stem:cap(w[0])+" has a mass of "+w[1]+" g and a volume of "+w[2]+" "+w[3]+". What is its density?",ans:d,unit:u,units:[u,w[3]+"/g","g"],show:HW.num(d,3)+" "+u,slips:[[v/m,"The volume was divided by the mass. Divide the mass by the volume."],[m*v,"The numbers were multiplied. Divide the mass by the volume."]],hint:"Divide the mass by the volume.",ex:"<br>"+M("d")+" = "+HW.F("m","V")+" = "+HW.F(w[1]+" g",w[2]+" "+w[3])+" = "+M(HW.num(d,3)+" "+u)});})();
+ w=p([["25.0","31.5"],["40.0","52.0"]],[["20.0","28.5"],["50.0","66.0"]],[["30.0","37.5"],["45.0","58.0"]]);
+ tb(2,"Easy","Volume","An object is placed in a graduated cylinder of water. Find the volume of each object.",["Starting volume (mL)","Final volume (mL)","Volume of the object"],w.map(function(x){var a=+x[0],b=+x[1];return[x[0],x[1],{t:"{0} \u2212 {1} = {2} mL",b:[N(b,"Start with the final volume, which is larger.",[[a,"This is the starting volume. Start with the larger number."]],{w:76}),N(a,"Subtract the starting volume.",[],{w:76}),N(b-a,"Subtract the starting volume from the final volume.",[[b,"This volume includes the water."]],{w:76,sf:2,show:(b-a).toFixed(1)})]}];}),"The water rises by a volume equal to the volume of the object.");
+ w=p([["31.5","50.0","53.0",10.5,"silver"]],[["44.8","30.0","35.0",8.96,"copper"]],[["45.6","25.0","29.0",11.4,"lead"]])[0];
+ (function(){var m=+w[0],v=+w[2]-+w[1],d=m/v;
+ tb(2,"Medium","Volume","A piece of "+w[4]+" has a mass of "+w[0]+" g. When it is placed in water, the volume increases from "+w[1]+" mL to "+w[2]+" mL. Find the density of the "+w[4]+".",[],[["Volume of the metal",{t:"{0} \u2212 {1} = {2} mL",b:[N(+w[2],"Start with the final volume.",[],{w:76}),N(+w[1],"Subtract the starting volume.",[],{w:76}),N(v,"Subtract the starting volume from the final volume.",[],{w:76,sf:2,show:v.toFixed(1)})]}],["Density",{t:'<span class="fr"><span>{0} g</span><span>{1} cm³</span></span> = {2} g/cm³',b:[N(m,"The mass goes on the top."),N(v,"Use the volume of only the metal, from the first step.",[[+w[2],"This volume includes the water. Use the volume of only the metal."],[+w[1],"This is the volume of the water. Use the volume of only the metal."]],{sf:2,show:v.toFixed(1)}),N(d,"Divide the mass by the volume of the metal.",[[m/+w[2],"This uses the final volume, which includes the water."]],{show:HW.num(d,3)})]}]],"Find the volume of only the metal first. "+M("1 mL = 1 cm³")+", so the volume does not need another conversion.",{ins:"Type the numbers in the boxes.",pts:3});})();
+ w=p(["40.5","25.0","40.0",2.7,40.5/40,40.5/25],["63.0","30.0","38.0",7.875,63/38,63/30],["45.1","20.0","30.0",4.51,45.1/30,45.1/20]);
+ (function(){var v=+w[2]-+w[1],m=+w[0];
+ add({part:2,level:"Hard",topic:"Density",type:"calc",stem:"A piece of metal has a mass of "+w[0]+" g. A graduated cylinder holds "+w[1]+" mL of water. When the metal is placed in the water, the volume increases to "+w[2]+" mL. What is the density of the metal?",
+  ans:w[3],unit:"g/cm³",units:["g/cm³","cm³/g","g"],show:HW.num(w[3],3)+" g/cm³",slips:[[w[4],"The final volume includes the water. Subtract to find the volume of only the metal."],[w[5],"This uses the volume of the water. Subtract to find the volume of only the metal."],[v/m,"The mass and the volume are switched. Divide the mass by the volume."]],
+  hint:"First find how much the water level rises. That is the volume of the metal. Then divide the mass by the volume.",
+  ex:"<br>Volume of the metal: "+M(w[2]+" mL \u2212 "+w[1]+" mL = "+v.toFixed(1)+" mL = "+v.toFixed(1)+" cm³")+"<br>"+M("d")+" = "+HW.F("m","V")+" = "+HW.F(w[0]+" g",v.toFixed(1)+" cm³")+" = "+M(HW.num(w[3],3)+" g/cm³")});})();
+ w=p([["aluminum",2.70,"12.0","cm³"]],[["mercury",13.5,"5.00","mL"]],[["titanium",4.51,"20.0","cm³"]])[0];
+ (function(){var v=+w[2],m=w[1]*v,d=w[1].toFixed(w[1]>10?1:2);
+ tb(3,"Easy","Density","The density of "+w[0]+" is "+d+" g/"+w[3]+". Find the mass of a "+w[2]+" "+w[3]+" sample.",[],[[M("m = d \u00d7 V"),{t:"{0} g/"+w[3]+" \u00d7 {1} "+w[3]+" = {2} g",b:[N(w[1],"The first box is the density. Look for the unit g/"+w[3]+"."),N(v,"The second box is the volume. Look for the unit "+w[3]+"."),N(m,"Multiply the density by the volume.",[[w[1]/v,"The numbers were divided. Multiply the density by the volume."],[v/w[1],"The numbers were divided. Multiply the density by the volume."]],{show:HW.num(m,3)})]}]],"The unit "+M(w[3])+" cancels, so the answer is in grams.",{ins:"Type the numbers in the boxes."});})();
+ w=p(["mercury",13.5,"108",8,"8.00"],["ethanol",.789,"63.1",80,"80.0"],["glycerol",1.26,"94.5",75,"75.0"]);
+ add({part:3,level:"Medium",topic:"Density",type:"calc",stem:"The density of "+w[0]+" is "+w[1]+" g/mL. What is the volume of a sample with a mass of "+w[2]+" g?",
+  ans:+w[2]/w[1],unit:"mL",units:["mL","g","g/mL"],show:w[4]+" mL",slips:[[+w[2]*w[1],"The mass was multiplied by the density. Rearrange "+M("d = m/V")+" to solve for "+M("V")+"."],[w[1]/+w[2],"The density was divided by the mass. Rearrange "+M("d = m/V")+" to solve for "+M("V")+"."]],
+  hint:"Rearrange "+M("d = m/V")+" to solve for "+M("V")+".",ex:"<br>"+M("V")+" = "+HW.F("m","d")+" = "+HW.F(w[2]+" g",w[1]+" g/mL")+" = "+M(w[4]+" mL")});
+ w=p([["Ice","0.92"],["Oak wood","0.75"],["Aluminum","2.70"]],[["Lead","11.3"],["Cork","0.24"],["Ice","0.92"]],[["Olive oil","0.92"],["Glass","2.50"],["Pine wood","0.50"]]);
+ tb(4,"Easy","Density","Water has a density of 1.00 g/cm³. Does each material float or sink in water? None of them dissolves.",["Material","Density (g/cm³)","Float or sink"],w.map(function(x){return[x[0],x[1],W(+x[1]<1?["float","floats"]:["sink","sinks"],"Compare the density of the material with 1.00 g/cm³.",[],{w:110})];}),"A material floats when its density is less than the density of the liquid. It sinks when its density is greater.",{head:true});
+ w=p([[[5,13.6],[10,26.9],[15,40.6],[20,53.9],[25,67.6]],2.7,0],[[[5,22.4],[10,45.2],[15,67.6],[20,90.1],[25,112.8]],4.51,1],[[[5,8.8],[10,17.3],[15,26.2],[20,34.7],[25,43.6]],1.74,2]);
+ add({part:4,level:"Hard",topic:"Density",type:"graph",stem:"Students measured the mass and volume of five samples of the same metal. Graph the data. Label each axis, mark a scale, plot the points and draw a line of best fit.",
+  q:{x:{name:"Volume",unit:"cm³"},y:{name:"Mass",unit:"g"},labels:"type",fit:"line",data:w[0],text:w[0].map(function(r){return[r[0].toFixed(1),r[1].toFixed(1)];})},
+  ex:"The points form a straight line because mass increases at a steady rate as volume increases. The slope of the line is the density of the metal."});
+ (function(){var MET=[["aluminum",2.70],["titanium",4.51],["magnesium",1.74],["zinc",7.14]],r=w[0][3],o=[w[2]].concat([0,1,2,3].filter(function(i){return i!==w[2];}));
+ add({part:4,level:"Medium",topic:"Density",type:"mc",g2:1,order:p("1302","2013","0231"),stem:"The densities of four metals are magnesium 1.74 g/cm³, aluminum 2.70 g/cm³, titanium 4.51 g/cm³ and zinc 7.14 g/cm³. A 20.0 cm³ sample of one of these metals has a mass of "+r[1].toFixed(1)+" g. Which metal is it?",
+  ch:o.map(function(i,k){return[MET[i][0],k?"A "+r[0].toFixed(1)+" cm³ sample of "+MET[i][0]+" would have a mass of about "+(20*MET[i][1]).toFixed(1)+" g.":""];}),
+  ex:"The density of the sample is "+HW.F(r[1].toFixed(1)+" g",r[0].toFixed(1)+" cm³")+" = "+M(HW.num(r[1]/r[0],3)+" g/cm³")+", which matches "+MET[w[2]][0]+". Every sample of a pure substance has the same density at the same temperature."});})();
+ w=p(["pyrite","5.0","gold","19.3","96.5","19.3"],["quartz","2.65","diamond","3.51","10.6","4.00"],["aluminum","2.70","silver","10.5","32.4","12.0"]);
+ wr(4,"Density","A student finds a piece of a material that could be "+w[0]+", with a density of "+w[1]+" g/cm³, or "+w[2]+", with a density of "+w[3]+" g/cm³. The piece has a mass of "+w[4]+" g and a volume of "+w[5]+" cm³. Which material is it? Support your claim with a calculation and explain your reasoning.",["<b>Claim:</b> The material is "+w[0]+".","<b>Evidence:</b> "+w[4]+" g ÷ "+w[5]+" cm³ = "+w[1]+(w[1]==="5.0"?"0":"")+" g/cm³","<b>Reasoning:</b> Density does not depend on the size of the sample, so a matching density identifies the substance."],"The material is "+w[0]+". Its density is "+HW.F(w[4]+" g",w[5]+" cm³")+" = "+M(w[1]+(w[1]==="5.0"?"0":"")+" g/cm³")+", which matches the density of "+w[0]+" and not the density of "+w[2]+". Every sample of a pure substance has the same density at the same temperature, no matter how large it is, so density can be used to identify it.");
+ return Q;
+}
+HW.start({page:"hw-density",
+ intro:"This homework has 11 questions about calculating density, mass and volume, and using density to identify a substance. The questions start with the basics and get harder. Have your Reference Tables and a calculator ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Calculate Density","Density is the mass of a substance divided by its volume.",EX1],
+  ["Find the Volume First","The volume of a solid equals the volume of water it pushes up.",EX2],
+  ["Solve for Mass or Volume","Rearrange the density formula.",EX3],
+  ["Identify a Substance","Every sample of a pure substance has the same density at the same temperature."]],
+ topics:{"Density": ["m-density.html", "Density & Identifying Substances"], "Volume": ["m-density.html", "Density & Identifying Substances"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

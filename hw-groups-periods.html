@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Groups, Periods and Families</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Groups, Periods and Families</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-groups-periods-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="lewis-builder.js?v=399ecdcff8"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<p>Chlorine is in Group 17 and Period 3.</p><ul><li>Look up the column to the number at the top: 17. This is the group.</li><li>Look across the row to the number at the side: 3. This is the period. A chlorine atom has electrons in 3 energy levels.</li></ul>');
+var EX2=eg('<table class="dt"><tr><th>Group</th><th>Family</th><th>Valence electrons</th></tr><tr><td>1</td><td>alkali metals</td><td>1</td></tr><tr><td>2</td><td>alkaline earth metals</td><td>2</td></tr><tr><td>17</td><td>halogens</td><td>7</td></tr><tr><td>18</td><td>noble gases</td><td>8 (helium has 2)</td></tr></table><p style="margin:0">Hydrogen is in Group 1, but it is a nonmetal, not an alkali metal.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["Mg",2,3],["O",16,2],["Br",17,4]],[["K",1,4],["C",14,2],["Ar",18,3]],[["Li",1,2],["S",16,3],["Kr",18,4]]);
+ tb(1,"Easy","Groups and Periods","Find the group and the period of each element.",["Element","Group","Period"],w.map(function(x){return[cap(NM(x[0]))+", "+M(x[0]),I(x[1],"Groups are the columns. Read the number at the top.",[[x[2],"This is the period. Groups are the columns."]]),I(x[2],"Periods are the rows. Read the number at the side.",[[x[1],"This is the group. Periods are the rows."]])];}),"The group is the column, and the period is the row.",{head:true});
+ w=p([[1,3,"Na"],[17,2,"F"],[2,4,"Ca"]],[[2,2,"Be"],[18,3,"Ar"],[15,2,"N"]],[[13,3,"Al"],[1,5,"Rb"],[16,2,"O"]]);
+ tb(1,"Easy","Groups and Periods","Which element is in each position?",["Group","Period","Element"],w.map(function(x){return[""+x[0],""+x[1],W([x[2],NM(x[2])],"Go down the column of Group "+x[0]+" until you reach the row of Period "+x[1]+".",[],{show:NM(x[2])})];}),"The group and the period give the position of exactly one element, except in the two rows at the bottom of the table.",{ins:"Type the symbol or the name of the element."});
+ w=p([3,"S","2-8-6"],[4,"K","2-8-8-1"],[2,"C","2-4"]);
+ mc(1,"Easy","Groups and Periods","The electron configuration of "+NM(w[1])+" is "+M(w[2])+". What does this show about its position on the Periodic Table?",[["It is in Period "+w[0]+", because its electrons are in "+w[0]+" energy levels."],["It is in Group "+w[0]+", because its electrons are in "+w[0]+" energy levels.","The number of energy levels matches the row, not the column."],["It is in Period "+w[2].split("-").pop()+", because it has "+w[2].split("-").pop()+" valence electron"+(w[1]==="K"?"":"s")+".","The number of valence electrons is related to the group. The period shows the number of energy levels."],["It is in Group 18, because its energy levels are full.","The outermost energy level of this atom is not full."]],"The period number is equal to the number of energy levels that have electrons.");
+ (function(){var K={m:["metal","metals"],n:["nonmetal","non-metal","non metal","nonmetals"],d:["metalloid","metalloids","semimetal"]},r=p([["Fe","m"],["S","n"],["Si","d"],["Ne","n"]],[["Na","m"],["Ge","d"],["Cl","n"],["Cu","m"]],[["B","d"],["O","n"],["Zn","m"],["Ar","n"]]);
+ tb(2,"Easy","Metals and Nonmetals","Classify each element.",["Element","Metal, nonmetal or metalloid"],r.map(function(x){return[cap(NM(x[0]))+", "+M(x[0]),W(K[x[1]],x[1]==="m"?"This element is to the left of the staircase line.":x[1]==="n"?"This element is to the right of the staircase line.":"This element touches the staircase line.",[],{w:140})];}),"Metals are to the left of the staircase line, and nonmetals are to the right. Most elements that touch the line are metalloids.",{head:true});
+ var MM=["metal","metals","m"],NN=["nonmetal","non-metal","non metal","nonmetals","n"],v=p([["Good conductor of electricity",MM],["Brittle as a solid",NN],["Tends to lose electrons",MM],["Can be hammered into sheets",MM]],[["Shiny",MM],["Poor conductor of heat",NN],["Tends to gain electrons",NN],["Can be pulled into a wire",MM]],[["Tends to gain electrons",NN],["Good conductor of heat",MM],["Dull as a solid",NN],["Malleable",MM]]);
+ tb(2,"Easy","Metals and Nonmetals","Is each property typical of a metal or a nonmetal?",["Property","Metal or nonmetal"],v.map(function(x){return[x[0],W(x[1],x[1]===MM?"Think about copper wire or aluminum foil.":"Think about sulfur, a yellow solid that breaks into powder.",[],{w:130})];}),"Metals are shiny, conduct heat and electricity, bend without breaking and lose electrons. Solid nonmetals are dull and brittle, conduct poorly and gain electrons.",{head:true});})();
+ w=p(["A solid element conducts electricity well, can be hammered into thin sheets and loses electrons when it reacts.",0],["A solid element is dull and brittle, does not conduct electricity and gains electrons when it reacts.",1],["A solid element is shiny but brittle, and it conducts electricity better than a nonmetal but not as well as a metal.",2]);
+ (function(){var K=["metal","nonmetal","metalloid","noble gas"],o=[w[1]].concat([0,1,2,3].filter(function(i){return i!==w[1];})),W=["A metal is shiny, conducts electricity well and loses electrons.","A solid nonmetal is brittle, does not conduct electricity well and gains electrons.","A metalloid has some properties of metals and some properties of nonmetals.","A noble gas is a gas at room temperature, and it almost never reacts."];
+ add({part:2,level:"Medium",topic:"Metals and Nonmetals",type:"mc",g2:1,order:p("3021","1203","2310"),stem:w[0]+" What type of element is it?",ch:o.map(function(i,k){return[K[i],k?W[i]:""];}),ex:W[w[1]]});})();
+ w=p(["Li","Cl","He"],["Ca","Ne","K"],["F","Mg","Ar"]);
+ (function(){var FA={1:["alkali metals","alkali metal","alkali"],2:["alkaline earth metals","alkaline earth metal","alkaline earth","alkaline earths"],17:["halogens","halogen"],18:["noble gases","noble gas","noble"]},G={Li:1,K:1,Ca:2,Mg:2,Cl:17,F:17,He:18,Ne:18,Ar:18};
+ tb(3,"Easy","Families of Elements","Name the family of each element.",["Element","Group","Family"],w.map(function(e){return[cap(NM(e)),I(G[e],"Read the number at the top of the column."),W(FA[G[e]],"Match the group number with the family in the example above.",[],{w:210})];}),"Each of these groups has a family name. The elements in a family have similar properties.",{head:true});})();
+ var FAM={
+  alk:["Soft metals that react with water. Each atom has 1 valence electron.",["alkali metals","alkali metal","alkali","the alkali metals"],"Look at Group 1.",[["alkaline earth metals","The names are similar, but atoms of alkaline earth metals have 2 valence electrons."],["alkaline","The names are similar, but atoms of alkaline earth metals have 2 valence electrons."]]],
+  ear:["Reactive metals. Each atom has 2 valence electrons.",["alkaline earth metals","alkaline earth metal","alkaline earth","alkaline earths","alkaline"],"Look at Group 2.",[["alkali metals","The names are similar, but atoms of alkali metals have 1 valence electron."],["alkali","The names are similar, but atoms of alkali metals have 1 valence electron."]]],
+  hal:["Very reactive nonmetals. Each atom has 7 valence electrons.",["halogens","halogen","the halogens"],"Look at Group 17.",[]],
+  nob:["Gases that almost never react. Each atom has a full valence shell.",["noble gases","noble gas","noble","the noble gases"],"Look at Group 18.",[]],
+  tra:["Metals in Groups 3 through 12. Many form colored compounds.",["transition metals","transition metal","transition elements","transition"],"This family is in the middle of the Periodic Table.",[]]};
+ w=p(["alk","hal","tra"],["ear","nob","hal"],["tra","nob","alk"]);
+ add({part:3,level:"Medium",topic:"Families of Elements",type:"table",stem:"Name the family that fits each description.",cols:["Description","Family"],rows:w.map(function(k){var x=FAM[k];return[x[0],bx("text",x[1],{w:200,show:x[1][0],hint:x[2],slips:x[3]})];}),ex:"Elements in the same family have similar properties."});
+ w=p([["sulfur",["selenium",16],["chlorine",17],["phosphorus",15],["argon",18],6]],[["magnesium",["strontium",2],["sodium",1],["aluminum",13],["silicon",14],2]],[["bromine",["iodine",17],["selenium",16],["krypton",18],["arsenic",15],7]])[0];
+ add({part:3,level:"Easy",topic:"Groups and Periods",type:"mc",g2:1,order:p("2103","1320","3012"),stem:"Which element has chemical properties most similar to those of "+w[0]+"?",
+  ch:w.slice(1,5).map(function(x,i){return[x[0],i?"This element is in Group "+x[1]+". It has a different number of valence electrons than "+w[0]+".":""];}),
+  ex:w[0][0].toUpperCase()+w[0].slice(1)+" and "+w[1][0]+" are both in Group "+w[1][1]+", so their atoms have "+w[5]+" valence electrons. Elements with the same number of valence electrons react in similar ways."});
+ w=p(["P","phosphorus",3,15,5],["I","iodine",5,17,7],["Si","silicon",3,14,4]);
+ add({part:4,level:"Medium",topic:"Groups and Periods",type:"dot",stem:"Draw the Lewis dot diagram of an atom of the element in Period "+w[2]+", Group "+w[3]+".",q:{want:[w[0]]},ex:"The element is "+w[1]+". Its atoms have "+w[4]+" valence electrons, so its symbol has "+w[4]+" dots."});
+ var MET={metal:["metal","metals"],nonmetal:["nonmetal","non-metal","non metal","nonmetals"],metalloid:["metalloid","metalloids","semimetal"]};
+ w=p([["nickel",10,4,"metal"],["silicon",14,3,"metalloid"],["selenium",16,4,"nonmetal"]],[["arsenic",15,4,"metalloid"],["calcium",2,4,"metal"],["iodine",17,5,"nonmetal"]],[["xenon",18,5,"nonmetal"],["silver",11,5,"metal"],["germanium",14,4,"metalloid"]]);
+ add({part:4,level:"Medium",topic:"Groups and Periods",type:"table",head:true,pts:3,stem:"Use the Periodic Table to complete the table.",cols:["Element","Group","Period","Metal, nonmetal or metalloid"],
+  rows:w.map(function(x){return[x[0],bx("int",x[1],{w:90,slips:[[x[2],"This is the period. Groups are the columns."]],hint:"Groups are the columns. Read the number above the column."}),bx("int",x[2],{w:90,slips:[[x[1],"This is the group. Periods are the rows."]],hint:"Periods are the rows. Read the number at the side of the row."}),bx("text",MET[x[3]],{hint:"Find the staircase line. Metals are to its left, nonmetals are to its right and most elements along it are metalloids."})];}),
+  ex:"Elements in the same group have similar chemical properties. The period tells you how many energy levels contain electrons."});
+ w=p(["sodium","potassium",1,1,"water"],["chlorine","bromine",17,7,"sodium"],["magnesium","calcium",2,2,"oxygen"]);
+ wr(4,"Valence Electrons",cap(w[0])+" and "+w[1]+" both react with "+w[4]+" in similar ways. Explain why, in terms of their positions on the Periodic Table and their valence electrons.",["Both elements are in Group "+w[2]+".","Their atoms have the same number of valence electrons, "+w[3]+".","Valence electrons determine the chemical properties of an element."],cap(w[0])+" and "+w[1]+" are both in Group "+w[2]+", so their atoms have the same number of valence electrons, "+w[3]+". Valence electrons are the electrons that take part in reactions. Because both atoms have the same number of them, they "+(w[3]===7?"both gain 1 electron":"both lose "+w[3]+" electron"+(w[3]>1?"s":""))+" and react in similar ways.");
+ return Q;
+}
+HW.start({page:"hw-groups-periods",
+ intro:"This homework has 12 questions about groups, periods, metals, nonmetals, metalloids and families of elements. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Find an Element","Groups are the columns, and periods are the rows.",EX1],
+  ["Metals, Nonmetals and Metalloids","The staircase line on the Periodic Table separates metals from nonmetals."],
+  ["Families and Valence Electrons","Elements in the same group have the same number of valence electrons, so they react in similar ways.",EX2],
+  ["Put It Together","Use the position of an element to predict its properties."]],
+ topics:{"Groups and Periods": ["p-organize.html", "Groups & Periods"], "Metals and Nonmetals": ["p-metals.html", "Metals, Nonmetals & Metalloids"], "Families of Elements": ["p-families.html", "Families of the Periodic Table"], "Valence Electrons": ["valence.html", "Valence Electrons & Stability"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

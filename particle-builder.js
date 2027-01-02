@@ -204,7 +204,8 @@ function read(q,S){ if(!S.P.length) return {ok:false,wait:true,bad:[],msg:"The b
     const f=facing(L,dims(q),at); if(f) return {...f,msg:cap(f.msg)};
     const c=tally(L.map(kind)), p0=L[0], what=many?"a mixture":p0.q||new Set(p0.e).size>1?"a compound":"an element"; out.push(`${cap(at+(at?"there is ":"this box shows ")+what)}: ${listOf(Object.keys(c).map(k=>plural(c[k],k)))}.`); }
   if(q.arrow){ const a=elements(S.P.filter(p=>p.b===0)), c=elements(S.P.filter(p=>p.b===1)), k=Object.keys({...a,...c}).find(k=>(a[k]||0)!==(c[k]||0)); if(k) return {ok:false,bad:[],msg:`The Before box has ${a[k]||0} ${NAME[k]} atoms, but the After box has ${c[k]||0}.`}; return {ok:true,bad:[],msg:"Both boxes have the same atoms. "+out[1]}; } return {ok:true,bad:[],msg:out.join(" ")}; }
-AS.PBOX={grade,read,build,figure,startOf,draw,frame,kind,fm,rich,empty};
+AS.PBOX={grade,read,build,figure,startOf,draw,frame,kind,fm,rich,empty,make,nameOf,
+  /* one particle by its name, such as "H2O" or "Na+", for other builders: its picture, and how far it reaches from its middle */ one:(k,x,y,s=1,a=0)=>art({...make(k),a},x,y,s).join(""),reach:(k,s=1)=>reach(make(k),s)};
 
 /* ---------- styles: the same look as the other builders ---------- */
 const CSS=`
@@ -300,7 +301,7 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
   const inSet=p=>{ if(sel.length<2) return false; const b=bounds(sel); return p.x>=b.x0&&p.x<=b.x1&&p.y>=b.y0&&p.y<=b.y1; };
 
   /* ---- pointer: every move starts again from the drawing as it was, so what students see is what they get ---- */
-  function start(e,d){ drag=Object.assign({x:e.clientX,y:e.clientY,S0:clone(S),sel0:sel.slice(),on:false,id:e.pointerId},d); addEventListener("pointermove",move); addEventListener("pointerup",up); addEventListener("pointercancel",cancel); if(touch&&d.k!=="piece"&&d.k!=="turn") drag.hold=setTimeout(()=>{ if(drag&&!drag.on){ const p={clientX:drag.x,clientY:drag.y}; stop(); openRing(p); } },480); }
+  function start(e,d){ drag=Object.assign({x:e.clientX,y:e.clientY,S0:clone(S),sel0:sel.slice(),on:false,id:e.pointerId},d); addEventListener("pointermove",move); addEventListener("pointerup",up); addEventListener("pointercancel",cancel); if(touch&&d.k!=="piece"&&d.k!=="turn") drag.hold=setTimeout(()=>{ if(drag&&!drag.on){ const p={clientX:drag.x,clientY:drag.y}; stop(); openRing(p); /* lifting the finger is not a click on the menu */ svg.addEventListener("touchend",e=>e.preventDefault(),{once:true,passive:false}); } },480); }
   function stop(){ removeEventListener("pointermove",move); removeEventListener("pointerup",up); removeEventListener("pointercancel",cancel); if(drag){ clearTimeout(drag.hold); if(drag.g) drag.g.remove(); } over=null; drag=null; }
   function cancel(e){ if(!drag||e&&e.pointerId!==drag.id) return; S=drag.S0; sel=drag.sel0; stop(); render(); }
   /* several particles move together, and stop at the nearest place where all of them fit */
@@ -322,7 +323,7 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
   svg.addEventListener("touchstart",e=>{ touch=true; const p=raw(e.touches[0]); if(onHandle(p)||armed==="box"||hit(p)||!armed&&inSet(p)) e.preventDefault(); },{passive:false});
   /* with words on the page selected, the browser would start its own drag of them and stop ours */
   ["mousedown","dragstart"].forEach(t=>svg.addEventListener(t,e=>e.preventDefault())); host.addEventListener("dragstart",e=>e.preventDefault());
-  svg.addEventListener("pointerdown",e=>{ if(e.button||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); const p=raw(e), T=onHandle(p); if(T){ clear(); return start(e,{k:"turn",a:T.id,u:T.u,a0:Math.atan2(p.y-T.cy,p.x-T.cx)/RAD,click:()=>{ sel=[T.id]; act("turn",true); }}); } const t=at(p), h=hit(p), P=armed, box={k:"box",px:p.x,py:p.y};
+  svg.addEventListener("pointerdown",e=>{ if(e.button||e.ctrlKey||drag) return; touch=e.pointerType==="touch"; svg.focus({preventScroll:true}); const p=raw(e), T=onHandle(p); if(T){ clear(); return start(e,{k:"turn",a:T.id,u:T.u,a0:Math.atan2(p.y-T.cy,p.x-T.cx)/RAD,click:()=>{ sel=[T.id]; act("turn",true); }}); } const t=at(p), h=hit(p), P=armed, box={k:"box",px:p.x,py:p.y};
     if(P==="box"){ sel=[]; return start(e,{...box,click:()=>{ armed=null; render(); }}); }
     const pick=h&&{k:"one",a:h.id,dx:h.x-t.x,dy:h.y-t.y}; if(h&&t.b!==h.b){ pick.dx=0; pick.dy=0; }
     if(P) return start(e,{...(pick||(touch?{k:"none"}:box)),stamp:1,click:()=>stamp(P,p)});
@@ -333,7 +334,7 @@ AS.PBOX.pad=function(host,o={}){ styles(); host.classList.add("pmb");
 
   /* ---- quick menu: right-click, or press and hold ---- */
   let seat=null; function openRing(e){ const p=raw(e), t=at(p), h=hit(p); if(t.d>=14) return; if(locked(t.b)){ note={c:"ask",t:GIVEN()}; render(); return; } armed=null; ghost=null; seat={t,on:h&&h.id}; sel=h?[h.id]:[]; show=false; clear(); render(); const L=q.all?own().concat("H C N O Cl Na+ Cl- H2O Ca2+ Mg Cu Ne CO2 O^2-".split(" ")).slice(0,14):pieces().concat(own()), n=L.length, r=n>9?92:66;
-    ring.innerHTML=L.map((k,i)=>{ const u=(-90+360*i/n)*RAD; return `<button type="button" data-tok role="menuitem" data-p="${k}" aria-label="${label(k)}" title="${label(k)}" style="left:${F(Math.cos(u)*r)}px;top:${F(Math.sin(u)*r)}px${n>12?";width:40px;height:40px":""}">${icon1(k,30)}</button>`; }).join("")+`<button type="button" data-tok role="menuitem" class="mid" data-p="${h?"bin":"x"}" style="left:0;top:0" aria-label="${h?"Remove":"Close"}" title="${h?"Remove":"Close"}">${icon(h?"bin":"x")}</button>`;
+    ring.innerHTML=L.map((k,i)=>{ const u=(-90+360*i/n)*RAD; return `<button type="button" data-tok role="menuitem" data-p="${k}" aria-label="${label(k)}" title="${label(k)}" style="left:${F(Math.cos(u)*r)}px;top:${F(Math.sin(u)*r)}px${n>12?";width:40px;height:40px":""}">${icon1(k,30)}</button>`; }).join("")+`<button type="button" data-tok role="menuitem" class="mid" data-p="${h?"bin":"x"}" style="left:0;top:0${h?"":";color:#a3b5bc"}" aria-label="${h?"Remove":"Nothing to remove here"}" title="${h?"Remove":"Nothing to remove here"}">${icon("bin")}</button>`;
     ring.style.setProperty("--r",r+32); ring.hidden=false; const b=board.getBoundingClientRect(), m=r+34; ring.style.left=(b.width<2*m?b.width/2:clamp(e.clientX-b.left,m,b.width-m))+"px"; ring.style.top=clamp(e.clientY-b.top,m,Math.max(m,b.height-m))+"px"; }
   const closeRing=()=>{ if(!ring.hidden){ ring.hidden=true; ring.innerHTML=""; } };
   ring.addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const k=b.dataset.p, {t,on}=seat; closeRing(); if(k==="x"){ render(); return; } if(k==="bin"){ edit(()=>{ S.P=S.P.filter(p=>p.id!==on); sel=[]; }); return; } let m=null; edit(()=>{ m=putAt(k,t); sel=m?[m.id]:[]; }); if(!m){ note={c:"ask",t:FULL}; render(); } });

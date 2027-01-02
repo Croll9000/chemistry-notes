@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Intermolecular Forces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Intermolecular Forces</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-imf-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="lewis-builder.js?v=399ecdcff8"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var TITAN="https://science.nasa.gov/saturn/moons/titan/facts/";
+var titan='<h3>Lakes of Methane</h3><p>Titan is the largest moon of Saturn. NASA describes its surface temperature as about \u2212179 °C. At this temperature, water ice plays the role of rock. Titan is the only place besides Earth known to have rain, rivers, lakes and seas on its surface, but they are made of liquid methane and ethane. Its atmosphere is about 95% nitrogen and 5% methane.</p>'+
+ '<table class="dt"><tr><th>Substance</th><th>Melting point (°C)</th><th>Boiling point (°C)</th></tr><tr><td>methane, '+f("CH4")+'</td><td>\u2212182</td><td>\u2212162</td></tr><tr><td>ethane, '+f("C2H6")+'</td><td>\u2212183</td><td>\u221289</td></tr><tr><td>nitrogen, '+f("N2")+'</td><td>\u2212210</td><td>\u2212196</td></tr><tr><td>water, '+f("H2O")+'</td><td>0</td><td>100</td></tr></table>'+
+ '<p class="src">'+link(TITAN,"NASA, Titan: Facts")+'. Melting and boiling points at standard pressure: CRC Handbook of Chemistry and Physics.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<p>Ask these questions in order:</p><ol><li>Is hydrogen bonded to nitrogen, oxygen or fluorine? If yes, the strongest force is <b>hydrogen bonding</b>. Example: '+f("H2O")+'</li><li>If not, is the molecule polar? If yes, the strongest force is <b>dipole\u2013dipole</b>. Example: '+f("H2S")+'</li><li>If the molecule is nonpolar, it has only <b>London dispersion</b> forces. Example: '+f("CH4")+'</li></ol>');
+var EX2=eg('<p>Bromine, '+f("Br2")+', boils at 59 °C, and chlorine, '+f("Cl2")+', boils at \u221234 °C. Both are nonpolar and have only London dispersion forces. A '+f("Br2")+' molecule has more electrons, so its London dispersion forces are stronger and its boiling point is higher.</p>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p(["Water boils in a pot.","hydrogen bonds between water molecules","covalent bonds inside water molecules"],["Liquid ammonia, "+f("NH3")+", evaporates.","hydrogen bonds between ammonia molecules","covalent bonds inside ammonia molecules"],["Solid carbon dioxide, "+f("CO2")+", becomes a gas.","London dispersion forces between carbon dioxide molecules","covalent bonds inside carbon dioxide molecules"]);
+ mc(1,"Easy","Intermolecular Forces",w[0]+" Which attractions are overcome?",[[w[1]],[w[2],"The molecules do not break apart during a phase change. They only move away from each other."],["ionic bonds between ions","This substance is made of molecules, not ions."],["attractions between protons and electrons in each atom","The atoms do not change during a phase change."]],"In a phase change, the molecules separate from each other. The bonds inside each molecule do not break.");
+ (function(){var Y=["yes","y"],O=["no","n"],LD=["London dispersion","London dispersion forces","London dispersion force","London","dispersion","London forces","dispersion forces","LDF"],DD=["dipole-dipole","dipole-dipole force","dipole-dipole forces","dipole dipole","dipole"],HB=["hydrogen bonding","hydrogen bond","hydrogen bonds","H bonding","H-bonding","H bonds"];
+ var r=p([["NH3",1,1],["H2S",0,1],["CO2",0,0]],[["CF4",0,0],["HF",1,1],["HBr",0,1]],[["HCl",0,1],["N2",0,0],["H2O",1,1]]);
+ tb(1,"Easy","Intermolecular Forces","Answer each question to find the strongest intermolecular force.",["Molecule","Is hydrogen bonded to nitrogen, oxygen or fluorine?","Is the molecule polar?","Strongest force"],r.map(function(x){var k=x[1]?HB:x[2]?DD:LD;return[f(x[0]),W(x[1]?Y:O,"Look for hydrogen in the formula. Then look at the atom it is bonded to.",[],{w:80}),W(x[2]?Y:O,x[2]?"This molecule has polar bonds and is not symmetrical.":"This molecule is symmetrical.",[],{w:80}),W(k,"Use your answers to the two questions.",[],{w:210,show:x[1]?"hydrogen bonding":x[2]?"dipole\u2013dipole":"London dispersion"})];}),"Hydrogen bonding is the strongest of the three forces, and London dispersion forces are usually the weakest.",{pts:3,ins:"Type yes or no in the first two columns. Then name the force."});})();
+ var LD=["London dispersion","London dispersion forces","London dispersion force","London","dispersion","London forces","dispersion forces","LDF"],DD=["dipole-dipole","dipole-dipole force","dipole-dipole forces","dipole dipole","dipole"],HB=["hydrogen bonding","hydrogen bond","hydrogen bonds","H bonding","H-bonding","H bonds"];
+ w=p([["Cl2",LD],["PCl3",DD],["HF",HB]],[["NH3",HB],["CO2",LD],["CHCl3",DD]],[["HCl",DD],["CH3OH",HB],["Br2",LD]]);
+ add({part:1,level:"Medium",topic:"Intermolecular Forces",type:"table",pts:3,stem:"Identify the strongest type of intermolecular force between the molecules of each substance.",cols:["Substance","Strongest intermolecular force"],
+  rows:w.map(function(x){return[f(x[0]),text(x[1],{w:230,show:x[1]===LD?"London dispersion":x[1]===DD?"dipole\u2013dipole":"hydrogen bonding",hint:x[1]===HB?"In this molecule, hydrogen is bonded to nitrogen, oxygen or fluorine.":x[1]===DD?"This molecule is polar, but hydrogen is not bonded to nitrogen, oxygen or fluorine.":"This molecule is nonpolar."})];}),
+  ex:"All molecules have London dispersion forces. Polar molecules also have dipole\u2013dipole forces. Molecules with hydrogen bonded to nitrogen, oxygen or fluorine also form hydrogen bonds, which are the strongest of the three."});
+ w=p(["HBr",{H:"+",Br:"-"},["H","Br"],"hydrogen","bromine"],["HI",{H:"+",I:"-"},["H","I"],"hydrogen","iodine"],["SCl2",{S:"+",Cl:"-"},["S","Cl"],"sulfur","chlorine"]);
+ add({part:1,level:"Hard",topic:"Intermolecular Forces",type:"dot",stem:"Draw two molecules of "+f(w[0])+". Label the partial charge on each atom. Then draw a dotted line for the attraction between the two molecules.",q:{want:[w[0],w[0]],delta:w[1],imf:w[2]},at:w[0]==="SCl2"?[[0,0],[70,175]]:null,ex:"The partially positive "+w[3]+" of one molecule attracts the partially negative "+w[4]+" of the other. This attraction is a dipole\u2013dipole force."});
+ w=p([[["CH4","methane","\u2212162"],["SiH4","silane","\u2212112"],["GeH4","germane","\u221288"]]],[[["CH4","methane","\u2212162"],["C2H6","ethane","\u221289"],["C3H8","propane","\u221242"]]],[[["Ne","neon","\u2212246"],["Kr","krypton","\u2212153"],["Xe","xenon","\u2212108"]]])[0];
+ mc(2,"Easy","Properties of Molecules","The boiling points of three nonpolar substances are "+w.map(function(x){return x[1]+" "+x[2]+" °C";}).join(", ").replace(/, ([^,]*)$/," and $1")+". Which substance has the strongest intermolecular forces?",[[w[2][1]],[w[1][1],"Another substance has a higher boiling point."],[w[0][1],"This substance has the lowest boiling point, so its attractions are the weakest."],["They are equally strong.","If the forces were equally strong, the boiling points would be about the same."]],cap(w[2][1])+" has the highest boiling point, so its attractions need the most energy to overcome. It also has the most electrons.",{g2:1});
+ w=p([[["F2","fluorine"],["Cl2","chlorine"],["Br2","bromine"]],"chlorine, bromine and fluorine","molecules"],[[["He","helium"],["Ar","argon"],["Xe","xenon"]],"xenon, helium and argon","atoms"],[[["Cl2","chlorine"],["Br2","bromine"],["I2","iodine"]],"iodine, chlorine and bromine","molecules"]);
+ add({part:2,level:"Medium",topic:"Properties of Molecules",type:"table",ins:"Type one element in each box.",stem:"Rank "+w[1]+" from lowest to highest boiling point.",cols:["Lowest boiling point","Middle","Highest boiling point"],rows:[w[0].map(function(e){return text([e[1],e[0],e[0].replace("2","\u2082")],{show:e[1],hint:"All three have only London dispersion forces. These forces are stronger between particles with more electrons."});})],ex:"All three substances have only London dispersion forces. The largest "+w[2]+" have the most electrons, so they have the strongest attractions and the highest boiling point."});
+ w=p(["HF","HCl","hydrogen fluoride","hydrogen chloride","20","\u221285","fluorine"],["NH3","PH3","ammonia","phosphine","\u221233","\u221288","nitrogen"],["H2O","H2S","water","hydrogen sulfide","100","\u221260","oxygen"]);
+ add({part:2,level:"Hard",topic:"Properties of Molecules",type:"write",stem:"The boiling point of "+w[2]+", "+f(w[0])+", is "+w[4]+" °C. The boiling point of "+w[3]+", "+f(w[1])+", is "+w[5]+" °C. Explain this difference in terms of intermolecular forces.",
+  parts:[cap(w[2])+" has hydrogen bonding, because its hydrogen is bonded to "+w[6]+".",cap(w[3])+" does not have hydrogen bonding, so its intermolecular forces are weaker.","More energy is needed to separate the molecules of "+w[2]+", so its boiling point is higher ("+w[4]+" °C compared with "+w[5]+" °C)."],
+  sample:"In "+w[2]+", hydrogen is bonded to "+w[6]+", so its molecules form hydrogen bonds with each other. The molecules of "+w[3]+" cannot form hydrogen bonds, so the attractions between them are weaker. More energy is needed to separate the molecules of "+w[2]+". This gives "+w[2]+" a boiling point of "+w[4]+" °C, which is much higher than "+w[5]+" °C for "+w[3]+"."});
+ var S=["solid","s"],L=["liquid","l"],GG=["gas","g"];
+ w=p([["methane",L],["water",S],["nitrogen",GG]],[["nitrogen",GG],["ethane",L],["water",S]],[["water",S],["nitrogen",GG],["methane",L]]);
+ add({part:3,level:"Easy",topic:"Properties of Molecules",type:"table",head:true,pts:3,stem:"Use the melting points and boiling points to identify the phase of each substance at \u2212179 °C.",cols:["Substance","Phase at \u2212179 °C"],
+  rows:w.map(function(x){return[x[0],text(x[1],{hint:x[1]===S?"\u2212179 °C is below the melting point of this substance.":x[1]===L?"\u2212179 °C is higher than the melting point and lower than the boiling point of this substance.":"\u2212179 °C is above the boiling point of this substance."})];}),
+  ex:"A substance is a solid below its melting point, a liquid between its melting point and boiling point, and a gas above its boiling point."});
+ add({part:3,level:"Medium",topic:"Intermolecular Forces",type:"mc",order:p("2103","1320","3012"),stem:"What holds the molecules together in a lake of liquid methane on Titan?",ch:[["London dispersion forces between nonpolar molecules"],["hydrogen bonds between hydrogen atoms and carbon atoms","Hydrogen bonds need hydrogen bonded to nitrogen, oxygen or fluorine."],["dipole\u2013dipole forces between polar molecules","A methane molecule is symmetrical, so it is nonpolar."],["covalent bonds between the molecules","Covalent bonds hold the atoms together inside one molecule. They are not between the molecules."]],ex:"Methane is nonpolar, so London dispersion forces are the only attractions between its molecules. These forces are weak, and methane stays a liquid only at very low temperatures."});
+ add({part:3,level:"Hard",topic:"Properties of Molecules",type:"write",stem:p("Explain why water is a solid on Titan but methane is a liquid. Use data from the table and intermolecular forces in your answer.","Water ice acts like rock on Titan, and methane falls as rain. Explain this difference using data from the table and intermolecular forces.","Explain why Titan has lakes of methane instead of lakes of water. Use data from the table and intermolecular forces in your answer."),
+  parts:["<b>Evidence:</b> The melting point of water is 0 °C, so water is a solid at \u2212179 °C.","<b>Evidence:</b> \u2212179 °C is between the melting point (\u2212182 °C) and the boiling point (\u2212162 °C) of methane, so methane is a liquid.","<b>Reasoning:</b> Water is polar and has hydrogen bonds. Methane is nonpolar and has only London dispersion forces.","Stronger intermolecular forces need more energy to overcome, so water melts at a much higher temperature."],
+  sample:"The surface of Titan is about \u2212179 °C. This is far below 0 °C, the melting point of water, so water is a solid. It is between the melting point of methane, \u2212182 °C, and its boiling point, \u2212162 °C, so methane is a liquid. Water molecules are polar and form hydrogen bonds with each other. Methane molecules are nonpolar and have only weak London dispersion forces. Much more energy is needed to pull water molecules out of a solid, so water has a much higher melting point than methane."});
+ return Q;
+}
+HW.start({page:"hw-imf",
+ intro:"This homework has 10 questions about London dispersion forces, dipole–dipole forces, hydrogen bonding and boiling points. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Name the Force","Intermolecular forces are attractions between molecules. They are weaker than the bonds inside a molecule.",EX1],
+  ["Forces and Boiling Points","Stronger attractions between molecules need more energy to overcome.",EX2],
+  ["Lakes of Methane","Base your answers to questions 8 through 10 on the information below and on your knowledge of chemistry.",titan]],
+ topics:{"Intermolecular Forces": ["b-imf.html", "Intermolecular Forces"], "Properties of Molecules": ["b-imfprops.html", "Intermolecular Forces & Properties"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

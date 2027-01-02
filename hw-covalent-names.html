@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Covalent Formulas and Names</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Covalent Formulas and Names</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-covalent-names-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var JPL="https://www.jpl.nasa.gov/news/table-salt-compound-spotted-on-europa/";
+var europa='<h3>Salt on an Ocean Moon</h3><p>Europa is a moon of Jupiter. Under its icy surface is an ocean of liquid water. Parts of the surface are yellow, and scientists wanted to know which substance is there. For years, they thought that the salts on Europa were magnesium sulfates, like Epsom salt.</p>'+
+ '<p>In 2019, scientists used the Hubble Space Telescope to study visible light from Europa. They found that the yellow color in a region named Tara Regio comes from sodium chloride, the compound in table salt. White sodium chloride does not look yellow, so they tested it in a laboratory. They exposed ocean salts to radiation under conditions like those on the surface of Europa. The sodium chloride turned a shade of yellow, and its light matched the light from Tara Regio. The salt may come from the ocean below.</p>'+
+ '<p class="src">'+link(JPL,"NASA Jet Propulsion Laboratory, Table Salt Compound Spotted on Europa, June 12, 2019")+'</p>';
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+var EX1=eg('<div class="scroll"><table class="dt"><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td>mono-</td><td>di-</td><td>tri-</td><td>tetra-</td><td>penta-</td><td>hexa-</td></tr></table></div><p>'+f("N2O4")+' has 2 nitrogen atoms and 4 oxygen atoms. Its name is dinitrogen tetroxide.</p><ul><li>The ending of the second element changes to -ide.</li><li>The prefix mono- is not used for the first element: '+f("CO2")+' is carbon dioxide.</li><li>The last vowel of a prefix is dropped before oxide: tetroxide, not tetraoxide.</li></ul>');
+var EX2=eg('<ul><li>'+f("CaCl2")+' has a metal and a nonmetal, so it is ionic. Its name has no prefixes: calcium chloride.</li><li>'+f("SCl2")+' has only nonmetals, so it is covalent. Its name has prefixes: sulfur dichloride.</li></ul>');
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["di-",2],["tri-",3],["penta-",5]],[["mono-",1],["tetra-",4],["tri-",3]],[["hexa-",6],["di-",2],["tetra-",4]]);
+ tb(1,"Easy","Prefixes","What number does each prefix stand for?",["Prefix","Number"],w.map(function(x){return[x[0],I(x[1],"Look at the table of prefixes in the example above.")];}),"Each prefix stands for a number of atoms.",{head:true});
+ w=p([["CF4",["carbon",1],["fluorine",4],"carbon ","fluoride","tetra"],["N2O3",["nitrogen",2],["oxygen",3],"","","di","nitrogen","tri","oxide"]],[["SO3",["sulfur",1],["oxygen",3],"sulfur ","oxide","tri"],["N2F4",["nitrogen",2],["fluorine",4],"","","di","nitrogen","tetra","fluoride"]],[["PCl5",["phosphorus",1],["chlorine",5],"phosphorus ","chloride","penta"],["S2Cl2",["sulfur",2],["chlorine",2],"","","di","sulfur","di","chloride"]]);
+ (function(){function px(a,n){return W([a,a+"-"],"This molecule has "+n+" atoms of this element. Find the prefix for "+n+".",[],{w:76});}var a=w[0],b=w[1],wrap=function(s){return'<span style="font-family:var(--sans,Inter);font-size:17px">'+s+"</span>";};
+ tb(1,"Easy","Prefixes","Count the atoms in each molecule. Then type the missing prefixes.",["Formula","Atoms of the first element","Atoms of the second element","Name"],[[f(a[0]),I(a[1][1],"A symbol without a subscript counts as 1 atom."),I(a[2][1],"Look at the subscript of the second element."),{t:wrap(a[3]+"{0}"+a[4]),b:[px(a[5],a[2][1])]}],[f(b[0]),I(b[1][1],"Look at the subscript of the first element."),I(b[2][1],"Look at the subscript of the second element."),{t:wrap("{0}"+b[6]+" {1}"+b[8]),b:[px(b[5],b[1][1]),px(b[7],b[2][1])]}]],"The first element has a prefix only when the molecule has more than 1 of its atoms. The second element always has a prefix.",{pts:3});})();
+ w=p([["SO2","sulfur dioxide"],["NI3","nitrogen triiodide"],["CO","carbon monoxide"]],[["CO2","carbon dioxide"],["PF3","phosphorus trifluoride"],["NO","nitrogen monoxide"]],[["NO2","nitrogen dioxide"],["SiF4","silicon tetrafluoride"],["CO","carbon monoxide"]]);
+ tb(1,"Easy","Covalent Formulas and Names","Write the formula of each compound.",["Name","Formula"],w.map(function(x){return[cap(x[1]),form(x[0],{hint:"Each prefix becomes a subscript. An element without a prefix has 1 atom."})];}),"The prefixes give the subscripts, so you do not need to use charges.",{head:true,ins:"Type the formula. The subscripts form as you type."});
+ w=p([["CS2","carbon disulfide",[["carbon sulfide","Both elements are nonmetals, so the name needs a prefix."],["monocarbon disulfide","The prefix mono- is not used for the first element."]]],["NF3","nitrogen trifluoride",[["nitrogen fluoride","Both elements are nonmetals, so the name needs a prefix."],["mononitrogen trifluoride","The prefix mono- is not used for the first element."]]]],[["SF6","sulfur hexafluoride",[["sulfur fluoride","Both elements are nonmetals, so the name needs a prefix."],["monosulfur hexafluoride","The prefix mono- is not used for the first element."]]],["SO2","sulfur dioxide",[["sulfur oxide","Both elements are nonmetals, so the name needs a prefix."]]]],[["CBr4","carbon tetrabromide",[["carbon bromide","Both elements are nonmetals, so the name needs a prefix."],["monocarbon tetrabromide","The prefix mono- is not used for the first element."]]],["PCl3","phosphorus trichloride",[["phosphorus chloride","Both elements are nonmetals, so the name needs a prefix."]]]]);
+ tb(1,"Medium","Covalent Formulas and Names","Write the name of each compound.",["Formula","Name"],w.map(function(x){return[f(x[0]),name([x[1]],{hint:"Write the first element. Then write a prefix and the second element with the ending -ide.",slips:x[2]})];}),"The first element has only 1 atom, so it does not have a prefix.");
+ var PRE="The prefixes tell how many atoms of each element are in the molecule.";
+ w=p([["P2O5",["diphosphorus pentoxide","diphosphorus pentaoxide"],[["phosphorus oxide","Both elements are nonmetals, so the name needs prefixes."],["phosphorus pentoxide","There are 2 phosphorus atoms. Their number needs a prefix, too."]]],["CCl4","carbon tetrachloride"]],[["N2O3",["dinitrogen trioxide"],[["nitrogen oxide","Both elements are nonmetals, so the name needs prefixes."],["nitrogen trioxide","There are 2 nitrogen atoms. Their number needs a prefix, too."]]],["SF4","sulfur tetrafluoride"]],[["Cl2O",["dichlorine monoxide","dichlorine monooxide"],[["chlorine oxide","Both elements are nonmetals, so the name needs prefixes."],["dichlorine oxide","The second element always needs a prefix, even when there is only 1 atom."]]],["PBr5","phosphorus pentabromide"]]);
+ add({part:1,level:"Medium",topic:"Covalent Formulas and Names",type:"table",stem:"Complete the table for two covalent compounds.",cols:["Formula","Name"],rows:[[f(w[0][0]),name(w[0][1],{hint:PRE+" The ending of the second element changes to -ide.",slips:w[0][2]})],[form(w[1][0],{hint:PRE}),w[1][1]]],ex:PRE+" The prefix mono- is not used for the first element."});
+ (function(){var IN=["ionic","i"],CO=["covalent","c","molecular"],Y=["yes","y"],O=["no","n"],r=p([["K2O",1],["SO3",0],["AlF3",1],["N2O",0]],[["P2O5",0],["MgI2",1],["CCl4",0],["Na2S",1]],[["Li3N",1],["SF6",0],["CO2",0],["BaBr2",1]]);
+ tb(2,"Easy","Ionic or Covalent Names","Classify each compound. Then decide whether its name has prefixes.",["Formula","Ionic or covalent","Prefixes: yes or no"],r.map(function(x){return[f(x[0]),W(x[1]?IN:CO,x[1]?"The first element is a metal.":"Both elements are nonmetals.",[],{w:120}),W(x[1]?O:Y,"Only the names of covalent compounds have prefixes.",[],{w:90})];}),"A compound of a metal and a nonmetal is ionic. A compound of only nonmetals is covalent, and its name has prefixes.",{pts:3});})();
+ w=p(["CaF2",["calcium fluoride"],["calcium difluoride"],["calcium fluorine"],["calcium (II) fluoride"]],["Na2O",["sodium oxide"],["disodium monoxide"],["sodium oxygen"],["sodium (I) oxide"]],["AlI3",["aluminum iodide"],["aluminum triiodide"],["aluminum iodine"],["aluminum (III) iodide"]]);
+ add({part:2,level:"Medium",topic:"Ionic or Covalent Names",type:"mc",g2:1,order:p("2301","1032","3120"),stem:"Which name is correct for "+f(w[0])+"?",ch:[[w[1][0]],[w[2][0],"Prefixes are used only for covalent compounds. This compound has a metal and a nonmetal."],[w[3][0],"The ending of the nonmetal changes to -ide."],[w[4][0],"A Roman numeral is used only for a metal that can have more than one charge. "+cap(w[1][0].split(" ")[0])+" has only one common charge."]],ex:f(w[0])+" is an ionic compound. "+cap(w[1][0].split(" ")[0])+" always has the same charge, so its name does not need a Roman numeral."});
+ (function(){var MIX="Decide whether the compound is ionic or covalent first.",r=p([["Na2O","sodium oxide",[["disodium oxide","This compound is ionic, so its name has no prefixes."],["disodium monoxide","This compound is ionic, so its name has no prefixes."]]],["N2O4",["dinitrogen tetroxide","dinitrogen tetraoxide"],[["nitrogen oxide","This compound is covalent, so its name needs prefixes."]]],["MgBr2","magnesium bromide","MgBr"],["SiCl4","silicon tetrachloride","SiCl"]],[["SF4","sulfur tetrafluoride",[["sulfur fluoride","This compound is covalent, so its name needs a prefix."]]],["CaCl2","calcium chloride",[["calcium dichloride","This compound is ionic, so its name has no prefixes."]]],["P2O3","diphosphorus trioxide","PO"],["K2S","potassium sulfide","KS"]],[["AlBr3","aluminum bromide",[["aluminum tribromide","This compound is ionic, so its name has no prefixes."]]],["N2F2","dinitrogen difluoride",[["nitrogen fluoride","This compound is covalent, so its name needs prefixes."]]],["Li2O","lithium oxide","LiO"],["PI3","phosphorus triiodide","PI"]]);
+ tb(2,"Hard","Ionic or Covalent Names","This table has ionic and covalent compounds. Complete it.",["Formula","Name"],r.map(function(x,i){return i<2?[f(x[0]),name(x[1],{hint:MIX,slips:x[2]})]:[form(x[0],{hint:MIX+" Use charges for an ionic compound and prefixes for a covalent compound.",slips:[[x[2],MIX+" Use charges for an ionic compound and prefixes for a covalent compound."]]}),cap(x[1])];}),"Use charges to find the subscripts of an ionic compound. Use prefixes to find the subscripts of a covalent compound.",{pts:4});})();
+ w=p(["CaF2","calcium difluoride","calcium fluoride","Calcium","fluorine"],["K2O","dipotassium monoxide","potassium oxide","Potassium","oxygen"],["MgCl2","magnesium dichloride","magnesium chloride","Magnesium","chlorine"]);
+ wr(2,"Ionic or Covalent Names","A student names "+f(w[0])+" “"+w[1]+"”. Explain the mistake, and write the correct name.",[w[3]+" is a metal and "+w[4]+" is a nonmetal, so the compound is ionic.","Prefixes are used only in the names of covalent compounds.","The correct name is "+w[2]+"."],w[3]+" is a metal and "+w[4]+" is a nonmetal, so "+f(w[0])+" is an ionic compound. Prefixes are used only for covalent compounds, which have only nonmetals. The charges of the ions already tell us how many of each ion are in the formula, so the name does not need prefixes. The correct name is "+w[2]+".");
+ return Q;
+}
+HW.start({page:"hw-covalent-names",
+ intro:"This homework has 9 questions about prefixes, covalent names and choosing the correct rules for a name. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Use Prefixes","A prefix shows the number of atoms of an element in the molecule.",EX1],
+  ["Ionic or Covalent?","Decide which type of compound it is before you write its name.",EX2]],
+ topics:{"Prefixes": ["b-covname.html", "Covalent Formulas & Naming"], "Covalent Formulas and Names": ["b-covname.html", "Covalent Formulas & Naming"], "Ionic or Covalent Names": ["b-naming.html", "Ionic or Covalent? Naming & Formulas"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

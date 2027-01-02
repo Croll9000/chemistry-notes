@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Predicting Products</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Predicting Products</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-predicting-products-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="atom-base.js?v=4384a7960a"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="answer-builders.js?v=5f2fa299cc"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var NTRS="https://ntrs.nasa.gov/citations/20140002966";
+var hyd='<h3>A Rocket Fuel That Does Not Need Oxygen</h3><p>Many satellites and spacecraft use small rocket engines, called thrusters, to turn and to change speed. Some thrusters use hydrazine, '+f("N2H4")+', a liquid that does not need oxygen to react. The liquid flows over a solid catalyst that contains the metal iridium. A NASA report explains that the catalyst starts an “exothermic decomposition of the hydrazine” that produces ammonia, nitrogen and hydrogen gases. The hot gases rush out of the thruster and push the spacecraft.</p>'+
+ '<p>One of the reactions is '+M(HW.fm("N2H4")+" \u2192 "+HW.fm("N2")+" + 2"+HW.fm("H2"))+'. A hydrazine molecule has 1 '+M("N\u2013N")+' bond and 4 '+M("N\u2013H")+' bonds.</p>'+
+ '<table class="dt"><tr><th>Bond</th><th>Average bond energy (kJ/mol)</th></tr><tr><td>'+M("N\u2013N")+'</td><td>160</td></tr><tr><td>'+M("N\u2013H")+'</td><td>391</td></tr><tr><td>'+M("N\u2261N")+'</td><td>945</td></tr><tr><td>'+M("H\u2013H")+'</td><td>436</td></tr></table>'+
+ '<p class="src">'+link(NTRS,"Whitmore and others, NASA Technical Reports Server, 20140002966")+'. Bond energies: Zumdahl, Chemistry.</p>';
+function text(a,o){return bx("text",a,o);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function build(L,R,tray){return{type:"reaction",tray:tray||Object.keys(L).concat(Object.keys(R)),want:{L:L,R:R},good:""};}
+var EX1=eg('<p>Lithium reacts with oxygen gas, '+f("O2")+'.</p><ol><li>The ions are '+ch("Li","+")+' and '+ch("O","2-")+'.</li><li>Two '+ch("Li","+")+' ions balance one '+ch("O","2-")+' ion, so the product is '+f("Li2O")+'.</li><li>Balance the equation.</li></ol>'+eqn({Li:4,O2:1},{Li2O:2}));
+var EX2=eg('<p><b>Single replacement:</b> Zinc reacts with a solution of copper (II) chloride, '+f("CuCl2")+'. Zinc takes the place of copper, so the products are '+M("Cu")+' and '+f("ZnCl2")+'.</p><p style="margin:0"><b>Double replacement:</b> Solutions of '+f("AgNO3")+' and '+f("KCl")+' react. The positive ions trade places, so the products are '+f("AgCl")+' and '+f("KNO3")+'.</p>');
+var EX3=eg('<p>Methane, '+f("CH4")+', reacts with oxygen, '+f("O2")+'.</p><ol><li>Balance carbon: 1 carbon atom forms 1 '+f("CO2")+'.</li><li>Balance hydrogen: 4 hydrogen atoms form 2 '+f("H2O")+'.</li><li>Balance oxygen last: the products have 4 oxygen atoms, so 2 '+f("O2")+' are needed.</li></ol>'+eqn({CH4:1,O2:2},{CO2:1,H2O:2}));
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["Na","Cl","+","-","NaCl"],["Ca","Cl","2+","-","CaCl2"]],[["K","S","+","2-","K2S"],["Mg","O","2+","2-","MgO"]],[["Mg","F","2+","-","MgF2"],["Li","N","+","3-","Li3N"]]);
+ tb(1,"Easy","Synthesis and Decomposition","Each pair of elements forms an ionic compound. Write the ions and the formula of the product.",["Elements","Positive ion","Negative ion","Product"],w.map(function(x){return[cap(NM(x[0]))+" and "+NM(x[1]),IO(x[0]+x[2],"This metal loses its valence electrons. Look at its group."),IO(x[1]+x[3],"This nonmetal gains electrons until it has 8 valence electrons."),FO(x[4],"The total positive charge has to equal the total negative charge.")];}),"The charges in each formula add up to zero.",{pts:3});
+ w=p(["NaCl",[["Na","sodium"],["Cl2","chlorine gas"]]],["H2O",[["H2","hydrogen gas"],["O2","oxygen gas"]]],["MgBr2",[["Mg","magnesium"],["Br2","liquid bromine"]]]);
+ tb(1,"Easy","Synthesis and Decomposition","Electricity can decompose "+(w[0]==="H2O"?"water, "+f("H2O"):"melted "+(w[0]==="NaCl"?"sodium chloride, ":"magnesium bromide, ")+f(w[0]))+", into its two elements. Write the formula of each product.",["Product","Formula"],w[1].map(function(x){return[cap(x[1]),FO(x[0],/2$/.test(x[0])?"This element is diatomic, so its molecules have 2 atoms.":"The formula of a metal is its symbol.",/2$/.test(x[0])?[[x[0].slice(0,-1),"This element is diatomic. Its molecules have 2 atoms."]]:[])];}),"Hydrogen, nitrogen, oxygen, fluorine, chlorine, bromine and iodine are diatomic elements. Their formulas have the subscript 2.",{head:true});
+ function build(L,R,tray){return{type:"reaction",tray:tray||Object.keys(L).concat(Object.keys(R)),want:{L:L,R:R},good:""};}
+ w=p([{Mg:3,N2:1},{Mg3N2:1},"magnesium","nitrogen gas","The ions are "+M("Mg<sup>2+</sup>")+" and "+M("N<sup>3\u2212</sup>")+"."],[{Al:2,F2:3},{AlF3:2},"aluminum","fluorine gas","The ions are "+M("Al<sup>3+</sup>")+" and "+M("F<sup>\u2212</sup>")+"."],[{Ca:2,O2:1},{CaO:2},"calcium","oxygen gas","The ions are "+M("Ca<sup>2+</sup>")+" and "+M("O<sup>2\u2212</sup>")+"."]);
+ add({part:1,level:"Medium",topic:"Synthesis and Decomposition",type:"build",lv:3,stem:"Write a balanced equation for the reaction between "+w[2]+" and "+w[3]+". The reaction forms one ionic compound.",q:build(w[0],w[1]),ex:w[4]+" Use the charges to write the formula of the product first. Then balance the equation."+eqn(w[0],w[1])});
+ w=p([{NaCl:2},{Na:2,Cl2:1},"melted sodium chloride, "+f("NaCl")],[{H2O:2},{H2:2,O2:1},"water, "+f("H2O")],[{Al2O3:2},{Al:4,O2:3},"melted aluminum oxide, "+f("Al2O3")]);
+ add({part:1,level:"Medium",topic:"Synthesis and Decomposition",type:"build",lv:3,stem:"Electricity can decompose "+w[2]+", into its two elements. Write a balanced equation for the reaction.",q:build(w[0],w[1]),ex:"One reactant forms two elements. Remember which elements are diatomic."+eqn(w[0],w[1])});
+ w=p([["Zinc","copper (II) sulfate","CuSO4","ZnSO4","Cu","copper"]],[["Magnesium","zinc chloride","ZnCl2","MgCl2","Zn","zinc"]],[["Iron","silver nitrate","AgNO3","Fe(NO3)2","Ag","silver"]])[0];
+ tb(2,"Easy","Replacement Reactions",w[0]+" metal reacts with a solution of "+w[1]+", "+f(w[2])+(w[0]==="Iron"?". The iron forms "+ch("Fe","2+")+" ions.":".")+" Complete the table.",["Question","Answer"],[["Which metal is pushed out of the compound?",W([w[5],w[4]],"Look at the positive ion in "+f(w[2])+".",[[w[0].toLowerCase(),"This is the metal that takes its place."]],{w:150,show:w[5]})],["What is the formula of the new compound?",FO(w[3],"Put the "+w[0].toLowerCase()+" ion in place of the "+w[5]+" ion. Then make the charges add up to zero.")]],w[0]+" takes the place of "+w[5]+". The products are "+M(w[4])+" and "+f(w[3])+".",{});
+ w=p([{Cu:1,AgNO3:2},{Ag:2,"Cu(NO3)2":1},"Copper metal is placed in a solution of silver nitrate, "+f("AgNO3")+". Copper is more active than silver and forms "+M("Cu<sup>2+</sup>")+" ions.","Copper takes the place of silver."],[{Mg:1,HCl:2},{H2:1,MgCl2:1},"Magnesium metal is placed in hydrochloric acid, "+f("HCl")+". Magnesium is more active than hydrogen and forms "+M("Mg<sup>2+</sup>")+" ions.","Magnesium takes the place of hydrogen, which forms "+f("H2")+" gas."],[{Al:2,"Ni(NO3)2":3},{Ni:3,"Al(NO3)3":2},"Aluminum metal is placed in a solution of nickel (II) nitrate, "+f("Ni(NO3)2")+". Aluminum is more active than nickel and forms "+M("Al<sup>3+</sup>")+" ions.","Aluminum takes the place of nickel."]);
+ add({part:2,level:"Medium",topic:"Replacement Reactions",type:"build",lv:3,stem:w[2]+" Write a balanced equation for the reaction.",q:build(w[0],w[1]),ex:w[3]+eqn(w[0],w[1])});
+ w=p([[["Ag","+"],["NO3","-"],["Na","+"],["Cl","-"],"AgNO3","NaCl","AgCl","NaNO3"]],[[["Cu","2+"],["Cl","-"],["Na","+"],["OH","-"],"CuCl2","NaOH","Cu(OH)2","NaCl"]],[[["Ba","2+"],["NO3","-"],["K","+"],["SO4","2-"],"Ba(NO3)2","K2SO4","BaSO4","KNO3"]])[0];
+ (function(){function i(k){return ch(w[k][0],w[k][1]);}var h="The positive ion is first. The charges have to add up to zero.";
+ tb(2,"Easy","Replacement Reactions","Solutions of "+f(w[4])+" and "+f(w[5])+" are mixed, and a double replacement reaction occurs. The ions trade places. Write the formula of each new compound.",["Positive ion","New negative ion","Product"],[[i(0),i(3),FO(w[6],h)],[i(2),i(1),FO(w[7],h)]],"The products are "+f(w[6])+" and "+f(w[7])+".",{});})();
+ w=p([{BaCl2:1,Na2SO4:1},{BaSO4:1,NaCl:2},"barium chloride, "+f("BaCl2")+",","sodium sulfate, "+f("Na2SO4")],[{CaCl2:1,K2CO3:1},{CaCO3:1,KCl:2},"calcium chloride, "+f("CaCl2")+",","potassium carbonate, "+f("K2CO3")],[{"Pb(NO3)2":1,KI:2},{PbI2:1,KNO3:2},"lead (II) nitrate, "+f("Pb(NO3)2")+",","potassium iodide, "+f("KI")]);
+ add({part:2,level:"Hard",topic:"Replacement Reactions",type:"build",lv:3,stem:"Solutions of "+w[2]+" and "+w[3]+", are mixed, and a solid forms. Write a balanced equation for this double replacement reaction.",q:build(w[0],w[1]),ex:"The positive ions trade places. The charges in each new formula add up to zero."+eqn(w[0],w[1])});
+ w=p(["propane","C3H8",3,8,5],["ethene","C2H4",2,4,3],["butene","C4H8",4,8,6]);
+ (function(){var O=2*w[2]+w[3]/2;
+ tb(3,"Easy","Combustion","Balance the complete combustion of 1 molecule of "+w[0]+", "+f(w[1])+", one element at a time.",["Step","Answer"],[["How many "+f("CO2")+" molecules form from "+w[2]+" carbon atoms?",I(w[2],"Each "+f("CO2")+" molecule has 1 carbon atom.")],["How many "+f("H2O")+" molecules form from "+w[3]+" hydrogen atoms?",I(w[3]/2,"Each "+f("H2O")+" molecule has 2 hydrogen atoms.",[[w[3],"This is the number of hydrogen atoms. Each water molecule has 2."]])],["How many oxygen atoms are in the products in all?",I(O,"Each "+f("CO2")+" has 2 oxygen atoms, and each "+f("H2O")+" has 1.")],["How many "+f("O2")+" molecules are needed?",I(w[4],"Each "+f("O2")+" molecule has 2 oxygen atoms.",[[O,"This is the number of oxygen atoms. Each "+f("O2")+" molecule has 2."]])]],"Balance oxygen last, because it is in both products.",{pts:4});})();
+ w=p(["ethene","C2H4",3,2,2],["pentane","C5H12",8,5,6],["ethanol","C2H6O",3,2,3]);
+ (function(){var L={},R={CO2:w[3],H2O:w[4]};L[w[1]]=1;L.O2=w[2];
+ add({part:3,level:"Medium",topic:"Combustion",type:"build",lv:3,stem:"Write a balanced equation for the complete combustion of "+w[0]+", "+f(w[1])+".",q:build(L,R),ex:"Complete combustion uses oxygen and produces carbon dioxide and water."+eqn(L,R)});})();
+ return Q;
+}
+HW.start({page:"hw-predicting-products",
+ intro:"This homework has 10 questions about writing the products of synthesis, decomposition, replacement and combustion reactions. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Synthesis and Decomposition","Use the charges of the ions to write the formula of each product. Then balance the equation.",EX1],
+  ["Replacement Reactions","In each new compound, the positive ion is first and the charges add up to zero.",EX2],
+  ["Combustion","Complete combustion of a hydrocarbon always forms carbon dioxide and water.",EX3]],
+ topics:{"Synthesis and Decomposition": ["r-predict-sd.html", "Predicting Synthesis & Decomposition"], "Replacement Reactions": ["r-predict-rep.html", "Predicting Replacement Reactions"], "Combustion": ["r-predict-comb.html", "Predicting Combustion Reactions"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>

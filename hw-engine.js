@@ -2,7 +2,7 @@
    Everything stays in this browser. No names are asked for and nothing is sent.
 
    Load hw.css, save-link.js (with window.SAVE_LINK, see that file) and then this file. For a drawing question, first load
-   particle-base.js, particle-kit.js and particle-builder.js. Then call HW.start({...}):
+   particle-base.js, particle-kit.js and the file of the builder it uses. Then call HW.start({...}):
      page       the file name without .html. Progress is saved as "hw:" + page for homework.html
      intro      the words on the start card
      parts      [[title, words under it, html of a reading for a cluster (optional)], ...]
@@ -15,9 +15,16 @@
      setup    given: [number, unit], want: unit, n: how many conversion factors, eq: {formula: coefficient}, units: the choices.
               pre: true fills in the units, so that students type only the numbers
               A unit is "g Ti", "mol Ti", "molecules CO2", or "L CO2" for a gas at STP. The page works out molar masses, the correct setup (or sol: [[top, bottom], ...] of units), the answer and the feedback.
-     balance  left, right: [formulas], ans: [coefficients], ex
+     balance  left, right: [formulas], ans: [coefficients], ex. An Easy question shows an atom counter, which adds up the atoms on each side as students type. count: true or false changes that.
      model    q: a question for AS.PBOX (see particle-builder.js), ex
      formula  ans: the formula, or [several], slips: [[formula, hint], ...], hint, ex. Students type C2H6 and the page makes the subscripts. The order of the elements does not matter.
+     table    cols: [headings], rows: [[words or box, ...], ...], head: true when the first column holds headings, ex. A box is {k: "int", "num", "chg", "text", "formula" or "ion", ans, slips, hint, w: width, caps: true when a formula must have its capital letters}; see judge().
+              A cell can also hold words with several boxes in them, such as a setup or a symbol: {t: "{0} \u2212 {1} = {2}", b: [box, box, box]}. See nuc() for an isotope symbol.
+              Correct boxes lock. The others get a second try for half credit. A spelling mistake gets a prompt.
+     dot      q: a question for AS.DOT.check (see lewis-builder.js), such as {want:["H2O"]}, at: where each molecule goes in the correct drawing, ex
+     build    q: a question for AS.BUILD (see answer-builders.js, which needs atom-base.js here), lv: 1, 2 or 3, ex
+     task     q: a question for AS.SHELL (see builder-shell.js), such as {type: "ions", f: "CaCl2"}, {type: "sort", ...} or {type: "rank", ...}, lv: 1, 2 or 3, ex
+     graph    q: a question for AS.GRAPH (see graph-builder.js), ex. Each part of the graph is worth 1 point.
      write    parts: [key points], sample. The student writes, then compares. It is not graded. */
 var HW=(function(){
 "use strict";
@@ -25,6 +32,8 @@ var SECOND_TRY=0.5; /* credit for a correct second try */
 var NA=6.02e23,MV=22.4; /* molar volume of a gas at STP, L/mol */
 /* average atomic masses from the 2025 Reference Tables */
 var AM={H:1.01,C:12.01,N:14.01,O:16.00,F:19.00,Mg:24.31,Al:26.98,Si:28.09,P:30.97,S:32.06,Cl:35.45,Ti:47.87,Fe:55.85,Cu:63.55,Zn:65.38,W:183.84,Li:6.94,Na:22.99,K:39.10,Ca:40.08,Br:79.90,Ag:107.87};
+
+var ELN={C:"carbon",O:"oxygen",H:"hydrogen",N:"nitrogen",Al:"aluminum",Fe:"iron",Mg:"magnesium",Na:"sodium",K:"potassium",Ca:"calcium",Cl:"chlorine",Br:"bromine",S:"sulfur",P:"phosphorus",Zn:"zinc",Cu:"copper",Ag:"silver",Li:"lithium",F:"fluorine",Si:"silicon",Ti:"titanium",W:"tungsten"};
 
 /* ---- formulas and numbers ---- */
 function atoms(f){
@@ -172,7 +181,7 @@ function fresh(){return{stu:null,set:0,try:1,part:0,q:{},t:0,last:0,qs:{},res:{}
 function st(id){return S.q[id]||(S.q[id]={});}
 /* each question can come from a different set, so missed questions can be redone with new numbers */
 function build(){var all=[0,1,2].map(C.questions);Q=all[S.set].map(function(q,i){var t=S.qs[q.id];return all[t==null?S.set:t][i];});}
-function maxPts(q){return{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,write:0}[q.type];}
+function maxPts(q){return q.pts||(q.type==="graph"?4-(q.q.given||[]).length:{mc:1,calc:1,balance:1,formula:1,setup:2,model:2,table:2,dot:2,build:2,task:2,write:0}[q.type]);}
 function qDone(q){return !!st(q.id).d;}
 function qPts(q){return st(q.id).pts||0;}
 function total(){return Q.reduce(function(a,q){return a+qPts(q);},0);}
@@ -181,7 +190,7 @@ function credit(n){return n===1?1:n===2?SECOND_TRY:0;}
 function missed(){return Q.filter(function(q){return qDone(q)&&qPts(q)<maxPts(q);});}
 function allDone(){return Q.every(qDone);}
 function n(q){return Number(q.id.slice(1));}
-function brief(q){return String(q.stem).replace(/<span class="pts">.*?<\/span>/g,"").replace(/<span class="scroll".*?<\/span><\/span>/g," $& ").replace(/<(?!\/?su[pb]>)[^>]+>/g,"");}
+function brief(q){return String(q.stem).replace(/<span class="pts">.*?<\/span>/g,"").replace(/<table[\s\S]*?<\/table>/g," ").replace(/<span class="scroll".*?<\/span><\/span>/g," $& ").replace(/<(?!\/?su[pb]>)[^>]+>/g,"");}
 function save(){
  if(!S.stu)return;
  var d=0;Q.forEach(function(q){if(qDone(q)){d++;S.res[q.id]={pts:qPts(q),stem:brief(q)};}});
@@ -202,7 +211,7 @@ function paint(){
  paintNav();app.innerHTML="";
  if(!S.stu)return start0();
  if(S.part===LAST)return finish();
- var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",p[1]));if(p[2])app.append(el("div","read",p[2]));
+ var p=C.parts[S.part-1];app.append(el("div","band","Part "+S.part+": "+p[0]),el("div","bandp",p[1]));if(p[2]){var rd=el("div","read",p[2]);tidy(rd);app.append(rd);}
  Q.filter(function(q){return q.part===S.part;}).forEach(function(q){app.append(card(q));});
  var f=el("div","foot");f.append(S.part>1?btn("plain","\u2190 Back",function(){go(S.part-1);}):el("span"),btn("big",S.part<LAST-1?"Next part \u2192":"Finish \u2192",function(){go(S.part+1);}));app.append(f);
 }
@@ -211,9 +220,25 @@ function start0(){
  c.append(btn("big","Start",function(){S=fresh();S.stu={};S.set=Math.floor(Math.random()*3);build();go(1);}));app.append(c);
 }
 function repaint(q){save();var o=document.getElementById("c-"+q.id);if(o)o.replaceWith(card(q));paintNav();}
+/* tables follow the rules for tables in the notes: a column of sentences starts at the left, and numbers in a column line up at the decimal point */
+var NUMBER=/^([\u2212-]?\d[\d,]*)(\.\d+)?$/;
+function words(x){return x.textContent.trim();}
+function longest(a){return a.reduce(function(m,t){return t.length>m.length?t:m;},"");}
+function room(t){return "calc("+t.replace(/\D/g,"").length+"ch + "+(.34*t.replace(/\d/g,"").length).toFixed(2)+"em)";}
+function tidy(root){root.querySelectorAll("table.dt,table.ft").forEach(function(t){
+ var rows=[].slice.call(t.rows).filter(function(r){return r.querySelector("td");});
+ /* every number in a table is in the math font, at one size */
+ rows.forEach(function(r){[].forEach.call(r.cells,function(x){if(!x.children.length&&/^[\u2212-]?\d[\d.,]*%?$/.test(words(x)))x.classList.add("n");});});
+ for(var i=0;rows.length&&i<rows[0].cells.length;i++){
+  var L=rows.map(function(r){return r.cells[i];}).filter(function(x){return x&&!x.querySelector("input,svg")&&words(x);});if(!L.length)continue;
+  if(L.filter(function(x){var w=words(x);return w.length>=38||w.length>24&&/[.?!]$/.test(w);}).length*2>=L.length)L.forEach(function(x){x.classList.add("l");});
+  var N=L.map(function(x){return x.children.length?null:NUMBER.exec(words(x));});
+  if(L.length>1&&N.every(Boolean)){var a=room(longest(N.map(function(n){return n[1];}))),b=room(longest(N.map(function(n){return n[2]||"";})));
+   L.forEach(function(x,k){x.innerHTML='<span class="dp"><span style="min-width:'+a+'">'+N[k][1].replace("-","\u2212")+'</span><span style="min-width:'+b+'">'+(N[k][2]||"")+"</span></span>";});}
+ }});}
 function card(q){
  var s=st(q.id),c=el("div","card");c.id="c-"+q.id;
- TYPES[q.type](q,s,c);return c;
+ TYPES[q.type](q,s,c);tidy(c);return c;
 }
 function head(q,c,chk){
  var h=el("div","qh"),m=maxPts(q),t=el("div","qp",q.stem+(q.fig?'<div class="scroll" style="padding:10px 0">'+q.fig+"</div>"+q.stem2:"")),nt=C.topics[q.topic];h.append(el("div","chip",n(q)));
@@ -249,11 +274,12 @@ var TYPES={
   else if(s.out!=null)c.append(fb("no","<b>Incorrect.</b> "+q.ch[s.out][1]+AGAIN));
  },
  calc:function(q,s,c){
+  if(q.units.length===1)s.u=q.units[0];
   var chk=s.d?null:btn("chk","Check",function(){var v=parse(s.val);s.tip="";if(isNaN(v)){s.ask=1;repaint(q);return;}s.ask=0;
-   var g=grade(v,s.val,[q.ans].concat(q.also||[]),3,q.wide);if(g.ask){s.ask=1;s.tip=g.ask;repaint(q);return;}s.n=(s.n||0)+1;s.nOk=g.ok;s.uOk=s.u===q.unit;s.slip="";if(!s.nOk)(q.slips||[]).forEach(function(x){if(!s.slip&&Math.abs(v-x[0])<=Math.abs(x[0])*0.012)s.slip=x[1];});
+   var g=grade(v,s.val,[q.ans].concat(q.also||[]),q.sf||3,q.wide);if(g.ask){s.ask=1;s.tip=g.ask;repaint(q);return;}s.n=(s.n||0)+1;s.nOk=g.ok;s.uOk=s.u===q.unit;s.slip="";if(!s.nOk)(q.slips||[]).forEach(function(x){if(!s.slip&&Math.abs(v-x[0])<=Math.abs(x[0])*0.012)s.slip=x[1];});
    if(s.nOk&&s.uOk){s.d=1;s.pts=credit(s.n);s.m2="ok";}else if(s.n>=2){s.d=1;s.m2="shown";}else s.m2="no";repaint(q);});
   if(chk)chk.disabled=!(s.val&&s.val.trim()&&s.u);head(q,c,chk);
-  c.append(el("div","ins","Type the number and choose the unit."));var r=numberRow(q,s,chk,q.units);r.style.marginTop="8px";c.append(r);
+  c.append(el("div","ins",q.units.length>1?"Type the number and choose the unit.":"Type the number."));var r=numberRow(q,s,chk,q.units);r.style.marginTop="8px";c.append(r);
   numberFeedback(q,s,c,q.hint,q.show,ex(q));
  },
  setup:function(q,s,c){
@@ -303,11 +329,16 @@ var TYPES={
    if(bal&&Math.abs(r[0]-1)>1e-6){s.ask="The atoms are balanced. Now write the coefficients as the smallest whole numbers.";repaint(q);return;}
    s.ask="";s.n=(s.n||0)+1;s.msg="";
    if(!bal){var L={},R={};q.left.forEach(function(f,i){var a=atoms(f);for(var e in a)L[e]=(L[e]||0)+a[e]*v[i];});q.right.forEach(function(f,i){var a=atoms(f);for(var e in a)R[e]=(R[e]||0)+a[e]*v[i+q.left.length];});
-    for(var e in L)if(!s.msg&&Math.abs(L[e]-R[e])>1e-6)s.msg="Count the "+{C:"carbon",O:"oxygen",H:"hydrogen",N:"nitrogen"}[e]+" atoms. There "+(L[e]===1?"is ":"are ")+L[e]+" on the left and "+R[e]+" on the right.";}
+    for(var e in L)if(!s.msg&&Math.abs(L[e]-R[e])>1e-6)s.msg="Count the "+ELN[e]+" atoms. There "+(L[e]===1?"is ":"are ")+L[e]+" on the left and "+R[e]+" on the right.";}
    if(bal){s.d=1;s.pts=credit(s.n);s.m="ok";}else if(s.n>=2){s.d=1;s.m="shown";}else s.m="no";s.ed=0;repaint(q);});
   if(chk)chk.disabled=!full()||s.m==="no"&&!s.ed;head(q,c,chk);
   var w=el("div","eqn");all.forEach(function(f,i){if(i===q.left.length)w.append(el("span","m","\u2192"));else if(i)w.append(el("span","m","+"));
-   var b=box(s.c[i],"Coefficient of "+f,function(x){s.c[i]=x;s.ed=1;s.ask="";chk.disabled=!full();save();});b.disabled=!!s.d;if(s.m==="ok"||(s.m==="no"||s.m==="shown")&&!s.ed)b.className=s.m==="ok"?"ok":"no";enter(b,chk);var g=el("span");g.append(b,el("span","m",fm(f)));w.append(g);});c.append(w);
+   var b=box(s.c[i],"Coefficient of "+f,function(x){s.c[i]=x;s.ed=1;s.ask="";chk.disabled=!full();save();count();});b.disabled=!!s.d;if(s.m==="ok"||(s.m==="no"||s.m==="shown")&&!s.ed)b.className=s.m==="ok"?"ok":"no";enter(b,chk);var g=el("span");g.append(b,el("span","m",fm(f)));w.append(g);});c.append(w);
+  /* the atom counter. A formula without a coefficient counts once, as it does in an equation */
+  var ct=q.count==null?q.level==="Easy":q.count,els=[],box2=ct?el("div","scroll acount"):null;if(ct){all.forEach(function(f){for(var e in atoms(f))if(els.indexOf(e)<0)els.push(e);});c.append(box2);}
+  function side(e,a,z){var t=0;all.slice(a,z).forEach(function(f,i){var x=(s.c[a+i]||"").trim(),n=x?parse(x):1;t+=(atoms(f)[e]||0)*n;});return isNaN(t)?"\u2014":Number(t.toFixed(3));}
+  function count(){if(!ct)return;var L=q.left.length;box2.innerHTML='<table class="dt"><tr><th>Atoms</th>'+els.map(function(e){return"<th>"+M(e)+"</th>";}).join("")+"</tr>"+[["Left side",0,L],["Right side",L,all.length]].map(function(r){return"<tr><td><b>"+r[0]+"</b></td>"+els.map(function(e){return"<td>"+side(e,r[1],r[2])+"</td>";}).join("")+"</tr>";}).join("")+"</table>";}
+  count();
   if(s.ask)c.append(fb("ask",s.ask));
   else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
   else if(s.m==="shown")c.append(fb("no","<b>Incorrect.</b> "+s.msg+" The balanced equation is "+M(all.map(function(f,i){return(i===q.left.length?"\u2192 ":i?"+ ":"")+(q.ans[i]>1?q.ans[i]:"")+fm(f);}).join(" "))+". "+ex(q)));
@@ -348,8 +379,133 @@ var TYPES={
   t.oninput=function(){s.txt=t.value;if(b)b.disabled=!ready();save();};w.append(t);if(b){b.disabled=!ready();b.style.marginTop="8px";w.append(b);}c.append(w);
   if(!s.d)c.append(el("div","ins","Write your answer first. Then the sample answer opens."));
   else c.append(el("div","key","<p><b>A complete answer has each of these parts:</b></p><ul>"+q.parts.map(function(p){return"<li>"+p+"</li>";}).join("")+"</ul><p style='margin-top:12px'><b>Sample answer:</b> "+q.sample+"</p><p style='margin:0'>Compare your answer with each part. You can change your answer above.</p>"));
+ },
+ table:function(q,s,c){
+  if(!s.v)s.v={};if(!s.k)s.k={};
+  var B=boxes(q);
+  function full(){return B.every(function(b){return s.k[b.id]||(s.v[b.id]||"").trim();});}
+  var chk=s.d?null:btn("chk","Check",function(){
+   var J={},ask="";B.forEach(function(b){if(s.k[b.id])return;J[b.id]=judge(b.c,s.v[b.id]);if(J[b.id].ask&&!ask){ask=J[b.id].ask;s.at=b.id;}});
+   if(ask){s.ask=ask;repaint(q);return;}
+   s.ask="";s.at="";s.n=(s.n||0)+1;s.msg=[];s.ed=0;
+   B.forEach(function(b){var j=J[b.id];if(!j)return;if(j.ok){s.k[b.id]=credit(s.n)||SECOND_TRY;if(j.as)s.v[b.id]=j.as;}else if(j.msg&&s.msg.indexOf(j.msg)<0&&s.msg.length<2)s.msg.push(j.msg);});
+   var left=B.filter(function(b){return !s.k[b.id];}).length;
+   if(!left||s.n>=2){s.d=1;s.pts=tablePts(q,s.k);s.m=left?"shown":s.n===1?"ok":"ok2";}else s.m="no";
+   repaint(q);});
+  if(chk)chk.disabled=!full()||s.m==="no"&&!s.ed;head(q,c,chk);
+  if(q.ins!=="")c.append(el("div","ins",q.ins||"Type your answers in the table."));
+  function place1(id,x,say){
+   var o=el("span","bx"),k=s.k[id],bad=!k&&s.m&&s.m!=="ok"&&!s.ed,v=box(s.v[id],say,function(y){s.v[id]=y;if(s.m==="no"&&!s.ed){s.ed=1;c.querySelectorAll("input.no").forEach(function(z){z.classList.remove("no");});}if(s.ask){s.ask="";s.at="";var f=c.querySelector(".fb.ask");if(f)f.remove();v.classList.remove("ask");}if(chk)chk.disabled=!full();save();});
+   if(x.k==="formula"||x.k==="ion"){v.setAttribute("autocapitalize","off");var on=v.oninput;v.oninput=function(){var end=v.selectionStart===v.value.length,p=x.k==="ion"?ionType(v.value):subType(v.value);if(p!==v.value){v.value=p;if(end)v.setSelectionRange(p.length,p.length);}on();};}
+   v.disabled=!!(s.d||k);if(k)v.className="ok";else if(bad)v.className="no";else if(s.at===id)v.className="ask";
+   if(x.w)v.style.width=x.w+"px";enter(v,chk);o.append(v);if(s.d&&!k)o.append(el("span","was",shown(x)));return o;}
+  var w=el("div","scroll ftw"),t=el("table","ft"+(q.head?" side":"")+(q.cols.length?"":" plain")),r0=el("tr");
+  if(q.cols.length){q.cols.forEach(function(h){r0.append(el("th","",h));});t.append(r0);}
+  q.rows.forEach(function(row,i){var tr=el("tr");row.forEach(function(x,j){
+   if(typeof x!=="object"){tr.append(el(j||!q.head?"td":"th","",x));return;}
+   var id=i+"-"+j,td=el("td"),say=strip(q.cols[j]||"Answer")+(typeof row[0]==="string"?", "+strip(row[0]):"");
+   if(x.t){td.innerHTML=x.t.replace(/\{(\d)\}/g,'<i data-b="$1"></i>');td.className="mix";x.b.forEach(function(y,n){td.querySelector('[data-b="'+n+'"]').replaceWith(place1(id+"-"+n,y,say+", box "+(n+1)));});}
+   else td.append(place1(id,x,say));
+   tr.append(td);});t.append(tr);});
+  w.append(t);c.append(w);
+  var m=(s.msg||[]).join(" ");
+  if(s.ask)c.append(fb("ask",s.ask));
+  else if(s.d)c.append(fb(s.m==="shown"?"no":"ok",(s.m==="shown"?"<b>Not all of the answers are correct.</b> "+m+" The correct answers are shown in red. ":"<b>Correct.</b> ")+ex(q)));
+  else if(s.m==="no")c.append(fb("no","<b>The boxes in red are incorrect.</b> "+m+AGAIN));
+ },
+ dot:function(q,s,c){drawing(q,s,c,{on:window.AS&&AS.DOT,
+  grade:function(){var x=s.dr;if(!x||!x.atoms||!x.atoms.length)return{wait:1,msg:"Draw your answer on the board first."};return AS.DOT.check(x,q.q);},
+  show:function(h,mine){dotPicture(h,mine?s.dr:dotAnswer(q));},
+  pad:function(h,on){h.classList.add("ldb");var p=AS.DOT.pad(h,{state:s.dr,onChange:on});if(s.m==="no"&&!s.ed&&(s.bad||[]).length)p.say("bad","The part to look at is marked in red.",s.bad);}});},
+ build:function(q,s,c){drawing(q,s,c,{on:window.AS&&AS.BUILD,word:q.q.type==="bohr"?"model":"equation",
+  grade:function(){return s.dr?AS.BUILD.grade(q.q,s.dr,q.lv):{wait:1,msg:q.q.type==="bohr"?"Add particles to the model first.":"Write the equation first."};},
+  show:function(h,mine){h.innerHTML=AS.BUILD.figure(mine?s.dr:AS.BUILD.build(q.q,q.lv),q.q,q.lv);h.classList.add("bld");},
+  pad:function(h,on){AS.BUILD.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});}});},
+ task:function(q,s,c){var X=window.AS&&AS.SHELL,W={ions:"model",sort:"answer",rank:"answer",light:"diagram",flow:"flowchart"};drawing(q,s,c,{on:X,word:W[q.q.type]||"answer",
+  grade:function(){var r=X.grade(q.q,s.dr||undefined,q.lv);if(!r.ok&&s.n&&r.look)r.msg+=" "+r.look;r.msg=X.rich(r.msg);return r;},
+  show:function(h,mine){h.innerHTML=X.figure(mine?s.dr:X.build(q.q,q.lv),q.q,q.lv);h.classList.add("ldb");},
+  pad:function(h,on){h.classList.add("ldb");var p=X.pad(h,{q:q.q,state:s.dr,onChange:on,level:q.lv});if(s.m==="no"&&!s.ed&&(s.bad||[]).length)p.say("bad","The part to look at is marked in red.",s.bad);}});},
+ graph:function(q,s,c){
+  var P=window.AS&&AS.GRAPH,api=null,of=maxPts(q),chk=s.d||!P?null:btn("chk","Check",function(){
+   if(api)s.dr=api.value();if(!s.dr||!(s.dr.pts||[]).length&&!(s.dr.sc&&(s.dr.sc.x||s.dr.sc.y))){s.ask=1;repaint(q);return;}
+   var r=AS.GRAPH.grade(q.q,s.dr);s.ask=0;s.n=(s.n||0)+1;s.ed=0;s.rows=r.rows.map(function(x){return[x.name,x.ok?1:0,x.say];});
+   if(s.n===1)s.p1=r.score;if(r.score>=of||s.n>=2){s.d=1;s.pts=s.n===1?r.score:s.p1+Math.max(0,r.score-s.p1)*SECOND_TRY;s.m=r.score>=of?"ok":"shown";}else s.m="no";repaint(q);});
+  if(chk)chk.disabled=s.m==="no"&&!s.ed;head(q,c,chk);
+  if(!P){c.append(fb("ask","The graph did not load. Refresh the page to try again."));return;}
+  var h=el("div","pad"),o={},k;c.append(h);for(k in q.q)o[k]=q.q[k];o.check=false;o.onChange=function(v){if(s.d)return;s.dr=v;s.ed=1;s.ask=0;chk.disabled=false;save();};
+  requestAnimationFrame(function(){api=AS.GRAPH.build(h,o);if(s.dr)api.set(s.dr);if(s.d){h.inert=true;h.classList.add("still");if(s.m==="shown")api.grade(true);}});
+  function list(){return "<ul>"+s.rows.map(function(x){return "<li>"+(x[1]?"\u2713 ":"<b>\u2717</b> ")+"<b>"+x[0]+":</b> "+x[2]+"</li>";}).join("")+"</ul>";}
+  if(s.ask)c.append(fb("ask","Plot your points on the graph first."));
+  else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
+  else if(s.m==="shown")c.append(fb("no","<b>"+s.rows.filter(function(x){return x[1];}).length+" of "+of+" parts are correct.</b>"+list()+ex(q)));
+  else if(s.m==="no")c.append(fb("no","<b>"+s.rows.filter(function(x){return x[1];}).length+" of "+of+" parts are correct.</b>"+list()+AGAIN));
  }
 };
+/* a question answered on a drawing board. A drawing that is not finished gets a prompt, which does not use up a try */
+function drawing(q,s,c,D){
+ var chk=s.d||!D.on?null:btn("chk","Check",function(){
+  var r=D.grade();if(r.wait||r.almost){s.m="ask";s.msg=r.msg;repaint(q);return;}
+  s.n=(s.n||0)+1;s.msg=r.msg||"";s.bad=r.bad||[];s.ed=0;if(r.ok){s.d=1;s.pts=maxPts(q)*credit(s.n);s.m="ok";}else if(s.n>=2){s.d=1;s.m="shown";}else s.m="no";repaint(q);});
+ if(chk)chk.disabled=s.m==="no"&&!s.ed;head(q,c,chk);
+ if(!D.on){c.append(fb("ask","The drawing board did not load. Refresh the page to try again."));return;}
+ var h=el("div",s.d?"pad still":"pad");
+ if(s.d){c.append(el("div","ins","<b>"+(s.m==="ok"?"Your ":"A correct ")+(D.word||"drawing")+"</b>"));h.inert=true;}c.append(h);
+ requestAnimationFrame(function(){if(s.d)D.show(h,s.m==="ok");else D.pad(h,function(x){s.dr=x;s.ed=1;chk.disabled=false;save();var f=c.querySelector(".fb.ask");if(f)f.remove();});});
+ if(s.m==="ask")c.append(fb("ask",s.msg));
+ else if(s.m==="ok")c.append(fb("ok","<b>Correct.</b> "+ex(q)));
+ else if(s.m==="shown")c.append(fb("no","<b>Incorrect.</b> "+s.msg+" A correct "+(D.word||"drawing")+" is shown above. "+ex(q)));
+ else if(s.m==="no")c.append(fb("no","<b>Incorrect.</b> "+s.msg+AGAIN));
+}
+/* one correct Lewis structure. The attraction in q.imf joins the closest pair of atoms that fits */
+function dotAnswer(q){
+ var d=AS.DOT.build(q.q.want,q.at,q.q.delta),w=q.q.imf,best=null,k=d.atoms.length/2;
+ if(w)d.atoms.forEach(function(a,i){d.atoms.forEach(function(b,j){if(i<k&&j>=k&&(a.s===w[0]&&b.s===w[1]||a.s===w[1]&&b.s===w[0])){var x=Math.hypot(a.x-b.x,a.y-b.y);if(!best||x<best[0])best=[x,a.id,b.id];}});});
+ if(best)d.cons.push({id:d.n++,k:"imf",p:[{a:best[1]},{a:best[2]}],c:0});return d;}
+/* the drawing alone, cut out of the board and centered. The board stays hidden, because it listens for changes in its size */
+function dotPicture(h,d){
+ h.classList.add("ldb");var o=el("div"),v;h.append(o);AS.DOT.pad(o,{state:d});v=o.querySelector(".ldb-svg");var b=v.getBBox(),g=v.cloneNode(true),P=14;
+ g.removeAttribute("tabindex");g.setAttribute("role","img");g.setAttribute("aria-label","Lewis drawing");g.setAttribute("viewBox",[b.x-P,b.y-P,b.width+2*P,b.height+2*P].join(" "));
+ g.setAttribute("style","display:block;margin:0 auto;height:auto;width:"+Math.round(b.width+2*P)+"px;max-width:100%");o.hidden=true;h.append(g);}
+/* ---- tables that students fill in ---- */
+function strip(h){return String(h).replace(/<[^>]+>/g,"");}
+function boxes(q){var o=[];q.rows.forEach(function(r,i){r.forEach(function(x,j){if(x.t)x.b.forEach(function(y,k){o.push({id:i+"-"+j+"-"+k,c:y});});else if(typeof x==="object")o.push({id:i+"-"+j,c:x});});});return o;}
+/* an isotope symbol with a box, or a value, for the mass number, the atomic number and the charge. Leave out z or c to leave out that place */
+function nuc(sym,a,z,c){var b=[],h=function(x){if(typeof x!=="object")return x;x.w=0;b.push(x);return "{"+(b.length-1)+"}";},t='<span class="nuc"><span class="az"><span>'+h(a)+"</span>"+(z==null?"":"<span>"+h(z)+"</span>")+'</span><span class="el">'+h(sym)+"</span>"+(c==null?"":'<span class="q">'+h(c)+"</span>")+"</span>";return b.length?{t:t,b:b}:t;}
+function chg(n){return n===0?"0":(Math.abs(n)>1?Math.abs(n):"")+(n>0?"+":"\u2212");}
+/* full points for every box on the first try. A box corrected on the second try earns half. Rounded to the nearest half point */
+function tablePts(q,k){var B=boxes(q);return Math.round(maxPts(q)*B.reduce(function(a,b){return a+(k[b.id]||0);},0)/B.length*2)/2;}
+function shown(c){var a=c.show||[].concat(c.ans)[0];return c.k==="formula"?M(fm(a)):c.k==="ion"?M(ionType(a)):c.k==="chg"?M(chg(Number(a))):c.k==="num"||c.k==="int"?M(String(a).replace("-","\u2212")):a;}
+function subType(v){return v.replace(/([A-Za-z)\u2080-\u2089])(\d+)/g,function(_,x,n){return x+uni(n);});}
+/* Ca2+, Ca^2+ and Ca+2 all turn into Ca²⁺ */
+function ionType(v){return v.replace(/^\s*([A-Za-z]{1,2})\s*\^?\s*(\d?)\s*([+\-\u2212])$/,function(_,e,n,q){return e+(n?SUP[n]:"")+(q==="+"?"\u207a":"\u207b");}).replace(/^([A-Za-z]{1,2})([\u207a\u207b])(\d)$/,function(_,e,q,n){return e+(n==="1"?"":SUP[n])+q;}).replace("\u00b9\u207a","\u207a").replace("\u00b9\u207b","\u207b");}
+function plain(v){return String(v).toLowerCase().replace(/[\u2212\u2013\u2010\u2011]/g,"-").replace(/\s*\(\s*/g," (").replace(/\s*\)\s*/g,") ").replace(/[.,;]/g,"").replace(/\s+/g," ").trim();}
+function dist(a,b){var p=[],i,j,l;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){l=i-1;p[0]=i;for(j=1;j<=b.length;j++){var x=Math.min(p[j]+1,p[j-1]+1,l+(a[i-1]===b[j-1]?0:1));l=p[j];p[j]=x;}}return p[b.length];}
+/* a misspelled word gets a prompt. A different ending or prefix is a different substance, so it is a mistake */
+function ending(w){var m=/(ide|ine|ite|ate|ium|ygen|gen)$/.exec(w);return m?m[0]:"";}
+function prefix(w){var m=/^(mon|di|tri|tetr|pent|hex|hept|oct|non|dec|cat|an|pro|neu|ele|endo|exo|phys|chem)/.exec(w);return m?m[0]:"";}
+function nearly(v,a){v=v.split(" ");a=a.split(" ");if(v.length!==a.length)return false;var off=0;return a.every(function(w,i){var x=v[i];if(x===w)return true;if(w[0]==="("||w.length<5||/\d/.test(w+x))return false;off++;return ending(x)===ending(w)&&(prefix(x)===prefix(w)||!prefix(x)&&x.length===w.length)&&dist(x,w)<=(w.length>8?2:1);})&&off>0;}
+/* c: {k: kind, ans: the answer or [several], slips: [[wrong value, hint], ...], hint}. Kinds: int, num (sf: figures, also: other right values), chg (a charge: 2+, +2, or + for 1+), text, formula, ion (one atom) */
+function judge(c,v){
+ var L=[].concat(c.ans),n,g,a,t,i,msg="";v=String(v||"").trim();
+ function slip(f){(c.slips||[]).forEach(function(x){if(!msg&&f(x[0]))msg=x[1];});return{ok:false,msg:msg||c.hint||""};}
+ if(c.k==="chg"){t=v.replace(/\s/g,"").replace(/[\u2212\u2013]/g,"-").replace(/^([+-])$/,"1$1").replace(/^0[+-]?$|^neutral$/i,"0");
+  if(/^[1-9]$/.test(t)&&Math.abs(L[0])==t)return{ask:"Write the sign of the charge, too, such as 2+ or 2\u2212."};
+  t=t.replace(/^(\d)([+-])$/,"$2$1");n=Number(t);if(!t||isNaN(n))return{ask:"Type a charge in the box marked in orange, such as 2+ or 2\u2212. If there is no charge, type 0."};
+  return n===Number(L[0])?{ok:true,as:chg(n)}:slip(function(x){return x===n;});}
+ if(c.k==="int"||c.k==="num"){
+  n=parse(v.replace(/^\+/,"").replace(/^(\d+)([+\-\u2212])$/,"$2$1").replace(/^\+/,"").replace(/%$/,""));if(isNaN(n))return{ask:"Type only a number in the box marked in orange."};
+  if(c.k==="int")return L.some(function(x){return n===Number(x);})?{ok:true}:slip(function(x){return x===n;});
+  g=grade(n,v.replace(/%$/,""),L.concat(c.also||[]).map(Number),c.sf||3);if(g.ok)return g;if(g.ask)return g;return slip(function(x){return Math.abs(n-x)<=Math.abs(x)*0.012;});}
+ if(c.k==="formula"){if(c.caps&&v&&!/[A-Z]/.test(v))return{ask:"Capital and lowercase letters matter here. Begin each element symbol with a capital letter."};a=readFormula(v,L[0]);if(!a)return{ask:"Type a formula with element symbols and subscripts in the box marked in orange, such as H\u2082O."};
+  if(L.some(function(f){return sameFormula(a,atoms(f));})){t=String(v).replace(/[\u2080-\u2089]/g,function(d){return d.charCodeAt(0)-0x2080;}).replace(/\s/g,"");return{ok:true,as:uni(/[A-Z]/.test(t)?t:L[0])};}
+  g=slip(function(x){return sameFormula(a,atoms(x));});if(!msg)g.msg=formulaHint(a,atoms(L[0]))||c.hint||"";return g;}
+ if(c.k==="ion"){t=ionType(v);if(!/[\u207a\u207b]$/.test(t)&&L.some(function(x){return ionType(x).replace(/[^A-Za-z]/g,"").toLowerCase()===t.toLowerCase();}))return{ok:false,msg:"An ion has a charge. Write it after the symbol."};
+  return L.some(function(x){return ionType(x).toLowerCase()===t.toLowerCase();})?{ok:true,as:ionType(L[0])}:slip(function(x){return ionType(x).toLowerCase()===t.toLowerCase();});}
+ t=plain(v);if(L.some(function(x){return plain(x)===t;}))return{ok:true};
+ var s1=slip(function(x){return plain(x)===t;});if(msg)return s1;
+ if(L.some(function(x){return nearly(t,plain(x));}))return{ask:"Check the spelling in the box marked in orange."};
+ return s1;
+}
 /* what a student typed as a formula: {element: atoms}, or null. Lowercase letters are read as the elements in the answer */
 function readFormula(v,want){
  v=String(v||"").replace(/[\u2080-\u2089]/g,function(d){return d.charCodeAt(0)-0x2080;}).replace(/\s/g,"");if(!v)return null;
@@ -396,19 +552,28 @@ function copyText(t,done){
 
 /* ---- Reference Tables and calculator: windows that open over any question ---- */
 var WIN={};
-function toggle(k){var w=WIN[k]||(WIN[k]=k==="rt"?tables():calculator());w.hidden=!w.hidden;if(!w.hidden)place(w,w.offsetLeft,w.offsetTop);}
+function toggle(k){var w=WIN[k]||(WIN[k]=k==="rt"?tables():calculator());w.hidden=!w.hidden;if(!w.hidden)whole(w);}
+function whole(w){place(w,w.offsetLeft,Math.min(w.offsetTop,innerHeight-w.offsetHeight-8));}
 function place(w,x,y){w.style.left=Math.max(8,Math.min(innerWidth-w.offsetWidth-8,x))+"px";w.style.top=Math.max(8,Math.min(innerHeight-60,y))+"px";}
 function windowBox(id,title,x,y){
  var w=el("div","win"),h=el("div","wh","<span>"+title+"</span>");w.id=id;w.hidden=true;w.setAttribute("role","dialog");w.setAttribute("aria-label",title);h.append(btn("","Close",function(){w.hidden=true;}));w.append(h,el("div","wb"));document.body.append(w);w.style.left=x+"px";w.style.top=y+"px";
  h.onpointerdown=function(e){if(e.target.closest("button"))return;var dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;h.setPointerCapture(e.pointerId);h.onpointermove=function(m){place(w,m.clientX-dx,m.clientY-dy);};h.onpointerup=h.onpointercancel=function(){h.onpointermove=null;};};
  return w;
 }
+/* the tab in the bottom right corner of a window: drag it with a mouse, a finger or a pen, or use the arrow keys, to change the size */
+function sizer(w){
+ var g=btn("wz",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5L5 21M21 12L12 21M21 19L19 21"/></svg>',function(){});g.title="Drag to change the size";g.setAttribute("aria-label","Change the size of the window with the arrow keys");
+ function size(a,b){w.style.width=Math.max(280,Math.min(innerWidth-w.offsetLeft-8,a))+"px";w.style.height=Math.max(240,Math.min(innerHeight-w.offsetTop-8,b))+"px";w.classList.add("sized");}
+ g.onpointerdown=function(e){if(e.button)return;e.preventDefault();g.focus({preventScroll:true});var a=w.offsetWidth-e.clientX,b=w.offsetHeight-e.clientY;g.setPointerCapture(e.pointerId);g.onpointermove=function(m){size(a+m.clientX,b+m.clientY);};g.onpointerup=g.onpointercancel=function(){g.onpointermove=null;};};
+ g.onkeydown=function(e){var d={ArrowLeft:[-30,0],ArrowRight:[30,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];if(d){e.preventDefault();size(w.offsetWidth+d[0],w.offsetHeight+d[1]);}};
+ w.append(g);
+}
 function tables(){
  var w=windowBox("rt","Reference Tables",16,60),b=w.lastChild,bar=el("div","wbar"),sc=el("div","rts"),im=el("img"),page=1,zoom=innerWidth<700?200:100;
  sc.tabIndex=0;sc.append(im);
  function draw(){bar.innerHTML="";bar.append("Page");[1,2,3,4].forEach(function(p){var x=btn("",p,function(){page=p;sc.scrollTop=0;draw();});x.setAttribute("aria-pressed",p===page);x.setAttribute("aria-label","Page "+p);bar.append(x);});bar.append(" Zoom");[100,150,200].forEach(function(z){var x=btn("",z+"%",function(){zoom=z;draw();});x.setAttribute("aria-pressed",z===zoom);bar.append(x);});
   im.src="ref-tables-"+page+".png";im.alt="Reference Tables for Physical Science: Chemistry, 2025 Edition, page "+page;im.style.width=zoom+"%";}
- draw();b.append(bar,sc);return w;
+ im.onload=function(){if(!w.hidden&&!w.classList.contains("sized"))whole(w);};draw();b.append(bar,sc);sizer(w);return w;
 }
 /* a small expression reader, so nothing the student types is run as code */
 function evaluate(t){
@@ -431,7 +596,7 @@ function calculator(){
 }
 
 return {
- M:M,F:F,X:X,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,percents:percents,atoms:atoms,
+ M:M,F:F,X:X,nuc:nuc,chg:chg,line:line,TIMES:TIMES,EQ:EQ,num:num,sci:sci,fm:fm,mm:mm,masses:masses,percents:percents,atoms:atoms,
  start:function(o){
   C=o;KEY=o.page+"-v1";PROG="hw:"+o.page;LAST=o.parts.length+1;app=document.getElementById("main");nav=document.getElementById("nav");
   try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
@@ -440,6 +605,6 @@ return {
   var h=location.hash.slice(1);if(S.stu&&/^(redo|redo-missed|q\d+)$/.test(h)){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
    if(h==="redo"&&allDone())newNumbers();else if(h==="redo-missed"&&allDone())redoMissed();else if(/^q/.test(h))openQ(h.toUpperCase());}
  },
- test:{state:function(){return S;},Q:function(){return Q;},answer:answer,solution:solution,pairOf:pairOf,answers:answers,grade:grade,keep:keep,wideAnswers:wideAnswers,checkSetup:checkSetup,parse:parse,pretty:pretty,evaluate:evaluate,openQ:openQ,rebuild:build,maxPts:maxPts}
+ test:{judge:judge,dotAnswer:dotAnswer,state:function(){return S;},Q:function(){return Q;},answer:answer,solution:solution,pairOf:pairOf,answers:answers,grade:grade,keep:keep,wideAnswers:wideAnswers,checkSetup:checkSetup,parse:parse,pretty:pretty,evaluate:evaluate,openQ:openQ,rebuild:build,maxPts:maxPts}
 };
 })();

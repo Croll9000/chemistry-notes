@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Homework: Ions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hw.css?v=596f28636d">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="homework.html">← All Homework</a><div class="eyebrow">Chemistry Homework</div><h1>Ions</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+/* keeps progress if the Chromebook is reset; see save-link.js */
+window.SAVE_LINK={key:"hw-ions-v1",after:"header.top",
+  count:function(s){return [Object.keys(s.q||{}).filter(function(k){return s.q[k].d;}).length,HW.test.Q().length];},
+  pack:function(s){s.last=0;s.t=0;if(s.stu)s.stu={};return s;}};
+</script>
+<script src="save-link.js?v=f545228dd7"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="particle-base.js?v=263dcadf6d"></script>
+<script src="atom-base.js?v=4384a7960a"></script>
+<script src="particle-kit.js?v=5c6f16656c"></script>
+<script src="answer-builders.js?v=5f2fa299cc"></script>
+<script src="hw-engine.js?v=d2f36faba3"></script>
+<script>
+(function(){
+var M=HW.M,f=function(x){return M(HW.fm(x));},nuc=HW.nuc;
+function link(u,t){return 'Source: <a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>";}
+/* a balanced equation: eqn({C2H2:2,O2:5},{CO2:4,H2O:2}) */
+function side(o){return Object.keys(o).map(function(k){return(o[k]>1?o[k]:"")+HW.fm(k);}).join(" + ");}
+function eqn(a,b){return '<span class="scroll" style="display:block;padding:8px 0">'+M(side(a)+" \u2192 "+side(b))+"</span>";}
+function ch(s,q){return M(HW.fm(s)+(q?"<sup>"+q.replace("-","\u2212")+"</sup>":""));}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function an(s){return(/^[aeiou]/i.test(s)?"an ":"a ")+s;}
+/* boxes that students fill in: a whole number, a charge, a measurement, words, a formula and an ion */
+function bx(k,ans,o){var x={k:k,ans:ans},i;for(i in o||{})x[i]=o[i];return x;}
+function I(a,hint,slips,w){slips=(slips||[]).filter(function(x){return x[0]!==a;});return bx("int",a,{hint:hint,slips:slips,w:w||90});}
+function C(a,hint,slips){return bx("chg",a,{hint:hint,slips:slips,w:80});}
+function N(a,hint,slips,o){return bx("num",a,Object.assign({hint:hint,slips:slips,w:110},o));}
+function W(a,hint,slips,o){return bx("text",a,Object.assign({hint:hint,slips:slips,w:170},o));}
+function FO(a,hint,slips){return bx("formula",a,{hint:hint,slips:slips,w:140});}
+function IO(a,hint,slips){return bx("ion",a,{hint:hint,slips:slips,w:110});}
+/* the elements by atomic number */
+var EL="H hydrogen He helium Li lithium Be beryllium B boron C carbon N nitrogen O oxygen F fluorine Ne neon Na sodium Mg magnesium Al aluminum Si silicon P phosphorus S sulfur Cl chlorine Ar argon K potassium Ca calcium Sc scandium Ti titanium V vanadium Cr chromium Mn manganese Fe iron Co cobalt Ni nickel Cu copper Zn zinc Ga gallium Ge germanium As arsenic Se selenium Br bromine Kr krypton Rb rubidium Sr strontium Y yttrium Zr zirconium Nb niobium Mo molybdenum Tc technetium Ru ruthenium Rh rhodium Pd palladium Ag silver Cd cadmium In indium Sn tin Sb antimony Te tellurium I iodine Xe xenon Cs cesium Ba barium".split(" ");
+function Z(s){return EL.indexOf(s)/2+1;}
+function NM(s){return EL[EL.indexOf(s)+1];}
+var Q,T3,ORD=["2013","1302","3120","0231","1230","3201","2130","0312","1023","2301","3012","1320"];
+function add(o){o.id="Q"+(Q.length+1);Q.push(o);}
+function tb(part,level,topic,stem,cols,rows,ex,o){add(Object.assign({part:part,level:level,topic:topic,type:"table",stem:stem,cols:cols,rows:rows,ex:ex},o));}
+function mc(part,level,topic,stem,ch,ex,o){var k=ORD[(Q.length*5+T3*7)%12].split("").filter(function(d){return d<ch.length;}).join("");add(Object.assign({part:part,level:level,topic:topic,type:"mc",order:k,stem:stem,ch:ch.map(function(c){return[].concat(c);}),ex:ex},o));}
+function wr(part,topic,stem,parts,sample){add({part:part,level:"Hard",topic:topic,type:"write",stem:stem,parts:parts,sample:sample});}
+function text(a,o){return bx("text",a,o);}
+function name(a,o){return bx("text",a,Object.assign({w:230},o));}
+function form(a,o){return bx("formula",a,Object.assign({w:140},o));}
+function iso(A,s){return M("<sup>"+A+"</sup>"+s);}
+/* a worked example above the questions */
+function eg(h){return '<h3>Example</h3>'+h;}
+var EX1=eg('<p>A sodium atom has 11 protons and 11 electrons. It loses 1 electron.</p><ul><li>The ion still has 11 protons, so it is still sodium.</li><li>The ion has 10 electrons.</li><li>Charge = protons \u2212 electrons = '+M("11 \u2212 10 = 1+")+'</li></ul><p style="margin:0">An atom that loses electrons becomes positive. An atom that gains electrons becomes negative.</p>');
+var EX2=eg('<p>'+nuc("Al","27","13","3+")+' is an aluminum ion.</p><ul><li>It has 13 protons and '+M("27 \u2212 13 = 14")+' neutrons.</li><li>The charge is '+M("3+")+', so the atom lost 3 electrons. The ion has '+M("13 \u2212 3 = 10")+' electrons.</li></ul>');
+var EX3=eg('<p>Magnesium is in Group 2, so its atoms have 2 valence electrons. A magnesium atom loses both of them to have a full valence shell. It forms '+ch("Mg","2+")+'.</p><p style="margin:0">Sulfur is in Group 16, so its atoms have 6 valence electrons. A sulfur atom gains 2 more to have 8. It forms '+ch("S","2-")+'.</p>');
+function q0(c){return HW.chg(c);}
+function eI(z,c){return I(z-c,c>0?"A positive ion has lost electrons. Subtract them from the number of protons.":"A negative ion has gained electrons. Add them to the number of protons.",[[z,"This is the number of electrons in the neutral atom. Look at the charge of the ion."],[z+c,c>0?"A positive ion has lost electrons. It did not gain them.":"A negative ion has gained electrons. It did not lose them."]]);}
+
+function questions(t){
+ var p=function(a,b,c){return[a,b,c][t];},w;
+ Q=[];T3=t;
+ w=p([["K",18],["Ca",18],["Cl",18]],[["Li",2],["Mg",10],["O",10]],[["Na",10],["Al",10],["F",10]]);
+ tb(1,"Easy","Ions","Find the charge of each ion.",["Ion of","Protons \u2212 electrons = charge"],w.map(function(x,i){var z=Z(x[0]),c=z-x[1];return[NM(x[0]),i?{t:z+" \u2212 "+x[1]+" = {0}",b:[C(c,"Protons are positive and electrons are negative. Compare the two numbers.",[[-c,"The number is correct, but the sign is not. "+(c>0?"This ion has more protons than electrons.":"This ion has more electrons than protons.")]])]}:M(z+" \u2212 "+x[1]+" = "+q0(c))];}),"An ion with more protons than electrons is positive. An ion with more electrons than protons is negative.",{head:true,ins:"The first row is done for you. Type a charge such as 2+ or 2\u2212."});
+ w=p(["A calcium atom loses 2 electrons.","2+","2\u2212","1+",1],["A nitrogen atom gains 3 electrons.","3\u2212","3+","1\u2212",0],["A sulfur atom gains 2 electrons.","2\u2212","2+","1\u2212",0]);
+ mc(1,"Easy","Ions",w[0]+" What is the charge of the ion?",[[M(w[1])],[M(w[2]),w[4]?"Electrons are negative. When an atom loses them, it has more protons than electrons.":"Electrons are negative. When an atom gains them, it has more electrons than protons."],[M(w[3]),"Look at the number of electrons again."],["0","A neutral atom has a charge of 0. This atom "+(w[4]?"lost":"gained")+" electrons."]],w[4]?"Each electron that leaves takes away a charge of 1\u2212. The protons that stay behind make the ion positive.":"Each added electron brings a charge of 1\u2212.",{g2:1});
+ w=p([["Mg",2],["Br",-1],["Al",3]],[["K",1],["S",-2],["Ba",2]],[["Zn",2],["F",-1],["N",-3]]);
+ tb(1,"Easy","Ions","Complete the table for the ion that forms.",["Neutral atom","Change","Protons","Electrons","Charge"],w.map(function(x){var z=Z(x[0]),c=x[1],a=Math.abs(c);return[cap(NM(x[0])),(c>0?"loses ":"gains ")+a+(a>1?" electrons":" electron"),I(z,"The number of protons is the atomic number. It does not change when an ion forms.",[[z-c,"Only the number of electrons changes. The protons stay in the nucleus."]]),I(z-c,"Start with "+z+" electrons. Then "+(c>0?"subtract":"add")+" "+a+".",[[z+c,c>0?"The atom loses electrons, so the ion has fewer of them.":"The atom gains electrons, so the ion has more of them."],[z,"This is the number of electrons in the neutral atom."]]),C(c,"Subtract the electrons from the protons.",[[-c,"The number is correct, but the sign is not. Electrons are negative."]])];}),"The number of protons stays the same. The charge is the number of protons minus the number of electrons.",{head:true,pts:3});
+ w=p([["Na",1],["Ca",2],["O",-2]],[["Li",1],["Al",3],["Cl",-1]],[["K",1],["Mg",2],["P",-3]]);
+ tb(2,"Easy","Ion Symbols","Complete the table.",["Ion","Protons","Electrons lost or gained","Electrons in the ion"],w.map(function(x){var z=Z(x[0]),c=x[1],a=Math.abs(c);return[ch(x[0],q0(c)),I(z,"The number of protons is the atomic number of the element."),W([a+(c>0?" lost":" gained"),(c>0?"lost ":"gained ")+a,(c>0?"loses ":"gains ")+a,(c>0?"lose ":"gain ")+a],"Use the charge. A positive ion has lost electrons, and a negative ion has gained electrons.",[[a+(c>0?" gained":" lost"),"The number is correct. Look at the sign of the charge again."],[(c>0?"gained ":"lost ")+a,"The number is correct. Look at the sign of the charge again."],[""+a,"The number is correct. Write whether the electrons were lost or gained."]],{w:130}),eI(z,c)];}),"The number in the charge tells how many electrons moved. The sign tells whether they were lost or gained.",{pts:3,ins:"For the electrons lost or gained, type a number and a word, such as 4 lost."});
+ w=p([["Na",23,1],["Mg",24,2],["S",32,-2]],[["K",39,1],["Al",27,3],["Cl",35,-1]],[["Li",7,1],["Ca",40,2],["O",16,-2]]);
+ tb(2,"Medium","Ion Symbols","Complete the table. The first row is done for you.",["Symbol","Protons","Neutrons","Electrons"],w.map(function(x,i){var z=Z(x[0]),n=x[1]-z,c=x[2];return i?[nuc(x[0],x[1],z,q0(c)),I(z,"The atomic number is on the bottom left."),I(n,"Subtract the atomic number from the mass number. The charge does not change the neutrons."),eI(z,c)]:[nuc(x[0],x[1],z,q0(c)),""+z,""+n,""+(z-c)];}),"Find the protons and the neutrons as you do for an atom. Then use the charge to find the electrons.",{pts:3});
+ w=p([["Zn",65,2],["Br",79,-1]],[["Fe",56,3],["Se",80,-2]],[["Cu",63,2],["I",127,-1]]);
+ tb(2,"Medium","Ion Symbols","These symbols do not show the atomic number. Use the Periodic Table to complete the table.",["Symbol","Protons","Neutrons","Electrons"],w.map(function(x){var z=Z(x[0]),n=x[1]-z,c=x[2];return[nuc(x[0],x[1],null,q0(c)),I(z,"Find the atomic number of the element on the Periodic Table."),I(n,"Subtract the atomic number from the mass number."),eI(z,c)];}),"The element symbol tells you the atomic number, even when the atomic number is not written.",{pts:3});
+ w=p([[12,12,10],[17,18,18]],[[20,20,18],[16,16,18]],[[13,14,10],[9,10,10]]);
+ tb(2,"Medium","Ion Symbols","Write the complete symbol of each ion.",["Protons","Neutrons","Electrons","Symbol"],w.map(function(x){var z=x[0],s=EL[2*z-2],c=z-x[2];return[""+z,""+x[1],""+x[2],nuc(bx("text",s,{w:60,hint:"The number of protons identifies the element."}),I(z+x[1],"The mass number goes on top. Add the protons and the neutrons.",[[z+x[1]+x[2],"The electrons are not included in the mass number."],[z,"This is the atomic number. It goes on the bottom."]]),I(z,"The atomic number goes on the bottom. It is the number of protons."),C(c,"Compare the protons with the electrons to find the charge.",[[-c,"The number is correct, but the sign is not. Electrons are negative."]]))];}),"The charge goes at the top right. It is the number of protons minus the number of electrons.",{pts:4,ins:"Type the mass number, the atomic number, the symbol of the element and the charge."});
+ w=p([["Li",1,1],["Ca",2,2],["F",7,-1]],[["Na",1,1],["Al",3,3],["O",6,-2]],[["K",1,1],["Mg",2,2],["Cl",7,-1]]);
+ tb(3,"Medium","Predicting Charges","Predict the ion that each atom forms.",["Atom","Valence electrons","Loses or gains","Ion"],w.map(function(x){var c=x[2],s=x[0]+q0(c).replace("\u2212","-");return[cap(NM(x[0])),I(x[1],"Look at the group. Groups 1 and 2 have 1 and 2 valence electrons. For Groups 13 to 17, subtract 10 from the group number."),W(c>0?["loses","lose","lost","losing"]:["gains","gain","gained","gaining"],c>0?"This atom has only "+x[1]+" valence electron"+(x[1]>1?"s":"")+". It is easier to lose "+(x[1]>1?"them":"it")+" than to gain enough to have 8.":"This atom has "+x[1]+" valence electrons. It is easier to gain "+(8-x[1])+" than to lose "+x[1]+".",[],{w:110}),IO(s,"Write the symbol and then the charge. The charge shows how many electrons were lost or gained.",[[x[0]+q0(-c).replace("\u2212","-"),"The number is correct, but the sign is not. Decide whether the ion has more protons or more electrons."]])];}),"Metal atoms lose their valence electrons and form positive ions. Nonmetal atoms gain electrons and form negative ions.",{head:true,pts:3,ins:"Type an ion with its charge, such as Be2+."});
+ w=p(["Ca","2+",["Sr","Group 2"],["K","Na","Al"]],["Cl","1\u2212",["Br","Group 17"],["S","Ar","N"]],["O","2\u2212",["S","Group 16"],["F","N","Ne"]]);
+ mc(3,"Easy","Predicting Charges","A "+NM(w[0]).replace(/^o/,"o")+" ion has a charge of "+M(w[1])+". Which element forms an ion with the same charge?",[[NM(w[2][0])]].concat(w[3].map(function(e){return[NM(e),"This element is in a different group than "+NM(w[0])+", so it has a different number of valence electrons."];})),cap(NM(w[2][0]))+" and "+NM(w[0])+" are both in "+w[2][1]+". Their atoms have the same number of valence electrons, so they form ions with the same charge.",{g2:1});
+ w=p([19,39,1,"potassium-39","K+","lost","2-8-8"],[9,19,-1,"fluorine-19","F-","gained","2-8"],[20,40,2,"calcium-40","Ca2+","lost","2-8-8"]);
+ (function(){var ion=M(w[4].replace(/(\d?)([+-])$/,function(_,n,s){return "<sup>"+n+(s==="-"?"\u2212":s)+"</sup>";}));
+ add({part:4,level:"Medium",topic:"Ions",type:"build",lv:2,stem:"The nucleus of a "+w[3]+" ion, "+ion+", is shown. Complete the Bohr Model of the ion.",q:{type:"bohr",Z:w[0],A:w[1],charge:w[2],good:""},ex:"The atom "+w[5]+" "+(Math.abs(w[2])===1?"1 electron":"2 electrons")+" to form "+ion+". The electron configuration of the ion is "+M(w[6])+", so its valence shell is full."});})();
+ w=p([["Aluminum-27",13,27,3],["Chlorine-37",17,37,-1],["Barium-138",56,138,2]],[["Calcium-40",20,40,2],["Sulfur-34",16,34,-2],["Silver-107",47,107,1]],[["Potassium-39",19,39,1],["Bromine-81",35,81,-1],["Strontium-88",38,88,2]]);
+ tb(4,"Hard","Ions","Complete the table for each ion.",["Ion","Protons","Neutrons","Electrons"],w.map(function(x){var z=x[1],c=x[3];return[x[0]+" ion, "+ch(EL[2*z-2],q0(c)),I(z,"The number of protons is the atomic number. Find the element on the Periodic Table."),I(x[2]-z,"The number after the hyphen is the mass number. Subtract the protons.",[[x[2],"This is the mass number, which counts protons and neutrons together."]]),eI(z,c)];}),"Use the Periodic Table for the protons, the mass number for the neutrons and the charge for the electrons.",{head:true,pts:4});
+ w=p(["magnesium",12,"2+","2-8-2","2-8",1],["potassium",19,"1+","2-8-8-1","2-8-8",1],["sulfur",16,"2\u2212","2-8-6","2-8-8",0]);
+ (function(){var n=w[2][0]==="1"?"1 electron":"2 electrons",e=w[5]?w[1]-+w[2][0]:w[1]+ +w[2][0],one=w[2][0]==="1";
+ add({part:4,level:"Hard",topic:"Ions",type:"write",stem:"Explain, in terms of protons and electrons, why "+w[0]+" forms an ion with a charge of "+M(w[2])+". Include the number of protons and the number of electrons in the ion.",
+  parts:["The atom "+(w[5]?"loses ":"gains ")+n+".","The ion has a full valence shell, or the same number of valence electrons as a noble gas.","The ion has "+w[1]+" protons and "+e+" electrons, so its charge is "+w[2]+"."],
+  sample:"A "+w[0]+" atom has "+w[1]+" protons and "+w[1]+" electrons with the configuration "+M(w[3])+". It "+(w[5]?"loses its "+(one?"1 valence electron":"2 valence electrons"):"gains 2 electrons")+" to have a full valence shell, so the ion has the configuration "+M(w[4])+". The ion has "+w[1]+" protons and "+e+" electrons. It has "+(one?"1":"2")+" more "+(w[5]?(one?"proton than electrons":"protons than electrons"):"electrons than protons")+", so its charge is "+M(w[2])+"."});})();
+ return Q;
+}
+HW.start({page:"hw-ions",
+ intro:"This homework has 12 questions about how ions form, their charges, their symbols and their numbers of particles. The questions start with the basics and get harder. Have your Reference Tables ready, or open them at the top of the page. A correct first try earns full credit, and a correct second try earns half credit. Your work saves in this browser.",
+ parts:[["Gaining and Losing Electrons","Only the number of electrons changes when an atom becomes an ion.",EX1],
+  ["Ion Symbols","The charge is written at the top right of the symbol.",EX2],
+  ["Predict the Charge","The group of an element shows how many valence electrons its atoms have.",EX3],
+  ["Put It Together","These questions use everything you know about ions."]],
+ topics:{"Ions": ["ions.html", "Ions"], "Ion Symbols": ["ions.html", "Ions"], "Predicting Charges": ["ions.html", "Ions"]},
+ questions:questions});
+})();
+</script>
+</body>
+</html>
