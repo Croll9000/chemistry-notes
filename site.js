@@ -46724,6 +46724,29 @@ NEW("dnaHelix",460,120,()=>{ const T=136, A=34, cy=60, off=2.440, X0=8, X1=452, 
   const P=[["#e8403a","#37b24d"],["#ffc21a","#2f9fd6"],["#37b24d","#e8403a"],["#2f9fd6","#ffc21a"],["#ffc21a","#2f9fd6"],["#e8403a","#37b24d"],["#2f9fd6","#ffc21a"]]; let st=""; for(let i=0;X0+6.500+i*T/10.500<X1;i++){ const x=X0+6.500+i*T/10.500, a=fy(x,0), c=fy(x,off), m=(a+c)/2, [u,v]=P[i%7]; if(Math.abs(a-c)<9) continue; st+=l(`M${F(x)} ${F(a)}V${F(c)}`,INK,8.500)+l(`M${F(x)} ${F(a)}V${F(m)}`,u,4.800)+l(`M${F(x)} ${F(c)}V${F(m)}`,v,4.800); }
   const back=seg(false), front=seg(true); return {g:back+st+front,...PT({back,steps:st,front},{x0:X0,x1:X1,y0:cy-A-6,y1:cy+A+6,turn:T})}; });
 }
+/* a framed landscape painting: painting({dark: 0 to 1}). The sun and the clouds are painted with lead white: dark 0 = white, dark 1 = gray-brown. */
+EQ.painting=EQ.painting||function(o={}){ const k=Math.max(0,Math.min(1,o.dark||0)), id="ptg"+(EQ.zptg=(EQ.zptg||0)+1), INK="#3b332e";
+  const mix=(a,b)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,"0")).join("");
+  const lit=mix("#ffffff","#8f7c66"), mid=mix("#f6f4ec","#7b6954"), low=mix("#dfe3e2","#655545");
+  const defs=[], gr=(n,a,b,c,d,...s)=>{ defs.push(`<linearGradient id="${id+n}" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${s.map((q,i)=>`<stop offset="${i/(s.length-1)}" stop-color="${q}"/>`).join("")}</linearGradient>`); return `url(#${id+n})`; };
+  const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`, L=(d,c,w,a=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${a}"/>`;
+  const gold=["#f0cf7c","#c8963c","#8f6420"], W=300, H=224, X=30, Y=30, w=240, h=164;
+  let g=P(`M2 2H${W-2}L${W-X} ${Y}H${X}Z`,gr("t",0,0,0,1,...gold))+P(`M2 2L${X} ${Y}V${H-Y}L2 ${H-2}Z`,gr("l",0,0,1,0,...gold))+P(`M${W-2} 2V${H-2}L${W-X} ${H-Y}V${Y}Z`,gr("r",1,0,0,0,"#d9ac52","#b07e2c","#7a5318"))+P(`M2 ${H-2}H${W-2}L${W-X} ${H-Y}H${X}Z`,gr("b",0,1,0,0,"#d9ac52","#b07e2c","#7a5318"));
+  g+=L(`M2 2L${X} ${Y}M${W-2} 2L${W-X} ${Y}M2 ${H-2}L${X} ${H-Y}M${W-2} ${H-2}L${W-X} ${H-Y}`,"#6d4a14",1.2,.75)+`<rect x="11" y="11" width="${W-22}" height="${H-22}" fill="none" stroke="#7d5719" stroke-width="1.6" opacity=".6"/><rect x="13" y="13" width="${W-26}" height="${H-26}" fill="none" stroke="#ffeab0" stroke-width="1.3" opacity=".75"/>`;
+  defs.push(`<clipPath id="${id}c"><rect x="${X}" y="${Y}" width="${w}" height="${h}"/></clipPath>`);
+  g+=`<g clip-path="url(#${id}c)"><rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="${gr("s",0,0,0,1,"#6fa3c7","#a9c8d6","#ead9b4","#ead9b4")}"/>`;
+  g+=L("M34 44Q90 38 150 46M170 60Q220 54 268 62M36 92Q80 86 120 92","#ffffff",3,.16)+L("M150 38Q210 34 266 42M40 76Q70 72 96 76","#4f86ad",3,.2);
+  g+=`<circle cx="206" cy="68" r="17" fill="${lit}"/>`+L("M193 77A17 17 0 0 0 219 78",low,2.6,.75)+L("M196 60A13 13 0 0 1 210 55",mix("#ffffff","#a8957d"),2.6,.8);
+  const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P("M4 24Q-4 22 0 15Q4 9 13 12Q15 1 28 2Q38 3 41 11Q51 6 58 13Q69 13 68 20Q67 25 58 25Z",lit)+P("M4 24Q0 22 1 18Q14 23 30 19Q46 23 66 18Q67 25 58 25Z",mid)+L("M8 24.5H60",low,2.2,.9)+L("M17 11Q20 5 27 5.500M44 13Q50 10 55 14",mix("#ffffff","#a8957d"),2,.8)+`</g>`;
+  g+=cloud(48,47,1.02)+cloud(132,40,.62)+cloud(228,86,.5);
+  g+=P("M30 128L62 98L80 112L112 82L146 116L166 102L196 124L226 104L270 130V150H30Z",gr("m",0,0,0,1,"#7d93a8","#a3b3ba"))+P("M112 82L146 116L128 112L118 122L108 104ZM62 98L80 112L70 116L64 110ZM226 104L256 122L238 120L230 114Z","#62798f",`opacity=".55"`);
+  g+=P("M30 132Q66 112 104 128T180 126T270 122V160H30Z","#7fa070")+L("M44 130Q70 120 98 131M190 128Q224 120 262 127","#a9bf86",2.6,.8);
+  g+=P("M30 146Q90 138 150 144T270 142V172H30Z",gr("w",0,0,0,1,"#9fc3cf","#5f93ad"))+L("M60 150H104M120 156H176M196 149H240M78 162H116M170 164H226","#e4f0f0",1.8,.65)+L("M44 156H70M206 157H254M132 149H160","#47799a",1.6,.5);
+  g+=P("M30 160Q70 150 108 168T200 178T270 166V196H30Z",gr("f",0,0,0,1,"#6f8f4a","#3f6233"))+L("M40 168Q62 162 84 170M120 182Q150 188 184 185M214 180Q240 176 262 177","#a7bd6c",2.4,.75)+L("M48 184l3-7M56 186l2-7M140 192l3-7M232 190l3-7M240 191l2-7","#2f4d27",1.6,.7);
+  const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P("M-2.500 0L-1.500 -18H1.500L2.500 0Z","#5b4128")+P("M0 -62L9 -44H5L13 -30H7L17 -12H-17L-7 -30H-13L-5 -44H-9Z","#35593a")+P("M0 -62L-9 -44H-5L-13 -30H-7L-17 -12H-4Q-2 -36 0 -62Z","#54794a")+`</g>`;
+  g+=tree(54,176,.92)+tree(78,181,.7)+tree(246,182,1)+`</g>`;
+  g+=`<rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="none" stroke="#5b3d10" stroke-width="2.400"/>`+L(`M${X+1.500} ${H-Y-1}V${Y+1.500}H${W-X-1}`,"#2b1c06",2.200,.28)+`<rect x="2" y="2" width="${W-4}" height="${H-4}" rx="2" fill="none" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"/>`;
+  const z=(o.w||W)/W, q=`<defs>${defs.join("")}</defs>${g}`; return {g:z===1?q:`<g transform="scale(${+z.toFixed(4)})">${q}</g>`,w:W*z,h:H*z}; };
 /* the front of a classroom with a thermometer on the wall, and a close-up of the thermometer, seen from the back of the room in one-point perspective (the back wall is 7 m away and 72 units are 1 m there; q(x, y, z) is a point in meters, and every line that runs away from us meets at VX, VY): the blackboard, the front panel of the teacher's desk, and a row of student desks with the backs of their chairs.
    t = the temperature in °C, 15 to 27 (21). more: lens = [x, y, r] of the close-up, level = the top of the red liquid */
 EQ.classroom=EQ.classroom||(()=>({g:"",w:540,h:340}));
