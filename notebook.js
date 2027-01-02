@@ -23,7 +23,7 @@ const svg=(p,c)=>`<svg class="nbk-i${c?" "+c:""}" viewBox="0 0 24 24" aria-hidde
 
 /* ================= the builders ================= */
 const GROUPS=["Math","Graphs","Drawings","Equations"];
-const KIT="particle-kit.js?v=5c6f16656c", LEWIS=["lewis-builder.css?v=0600887b54","lewis-builder.js?v=399ecdcff8"], ML=["math-line.css?v=c3c2145db8","math-line.js?v=203d3beba5"], GRAPH="graph-builder.js?v=97bf9190cc", BUILD="answer-builders.js?v=a1cf1a117b", BOX="boxes.css?v=1b0f2cd04e";
+const KIT="particle-kit.js?v=5c6f16656c", LEWIS=["lewis-builder.css?v=0600887b54","lewis-builder.js?v=399ecdcff8"], ML=["math-line.css?v=c3c2145db8","math-line.js?v=203d3beba5"], GRAPH="graph-builder.js?v=97bf9190cc", BUILD="answer-builders.js?v=5f2fa299cc", BOX="boxes.css?v=1b0f2cd04e";
 const UNITS=["g","kg","mg","μg","mol","mmol","L","mL","cm³","m³","J","kJ","cal","kcal","K","°C","°F","atm","kPa","mmHg","torr","M","mol/L","g/mol","g/mL","g/L","g/cm³","J/g·K","J/g·°C","J/g","kJ/mol","m","cm","mm","nm","km","s","min","h","ppm","%","Hz","V","C","atoms","molecules","particles","ions"];
 const FREE={reaction:{type:"reaction",level:3,phase:{},tray:[],want:{L:{},R:{}}},half:{type:"half",level:3,tray:[],want:{L:{"e-":1},R:{}}},nuclear:{type:"nuclear",level:3,open:"LR"},bohr:{type:"bohr",level:3}};
 const BOXES={one:{ask:"Draw any particle model.",boxes:[{}],all:1},two:{ask:"Draw any particle model.",boxes:[{name:"Before"},{name:"After"}],arrow:true,all:1}};

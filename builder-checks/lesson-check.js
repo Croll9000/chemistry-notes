@@ -10,6 +10,7 @@ let bad = 0, n = 0; const t = (ok, m) => { n++; if (!ok) { bad++; console.log("P
     p.on("pageerror", e => t(0, at + " error: " + e.message)); await p.goto(SITE + "/" + f + ".html", { waitUntil: "domcontentloaded" }); const H = "#build-" + type;
     /* the activity is closed at first */ await p.waitForSelector(H + ".fold .bld-main", { state: "attached" }); await p.evaluate(H => { const b = document.querySelector(H + ".folded .fold-b"); if (b) { b.click(); if (document.querySelector(H + ".carding")) b.click(); } }, H); await p.waitForSelector(H + " .bld-main"); await p.locator(H).scrollIntoViewIfNeeded();
     if (DIR) await p.locator(H).screenshot({ path: DIR + "/" + f + "-" + w + ".png" });
+    /* the sizes are right only once every font is there */ await p.evaluate(() => Promise.allSettled([...document.fonts].map(f => f.load())));
     const r = await p.evaluate(([type, f, H]) => {
       const out = [], Q = AS.BUILD.Q[type].filter(q => q.page === f), host = document.querySelector(H + "-host"); if (!Q.length) out.push("no questions");
       Q.forEach((q, i) => [1, 2, 3].forEach(l => {
