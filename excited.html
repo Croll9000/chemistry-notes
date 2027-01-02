@@ -69,7 +69,7 @@
 <p>Electrons can absorb energy from their surroundings in the form of light or heat. After absorbing this energy, they move into a <span class="kr">higher energy level</span>. This is referred to as an <span class="kr">excited state</span>.</p>
       <ul><li><span class="def">Excited State</span> – A configuration in which electrons occupy <span class="fixed" data-orig="high energy levels than the ground state" data-why="Comparative: higher.">higher energy levels</span> than the ground state.</li></ul>
       <div class="center" id="x-art"></div>
-      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the second energy level “jumped” into the third energy level (light teal glow). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
+      <div class="center"><div class="callout">Notice how after absorbing light (energy) an electron in the second energy level “jumped” into the third energy level (yellow highlight). The dotted circle shows the spot it left. This means that the atom/electron are in an excited state. They possess more energy than they did in the ground state.</div></div>
       <p class="added muted" style="padding:4px 6px">An excited state has the same total number of electrons as the ground state. Only their arrangement changes. At least 1 electron is in a higher level than it needs to be.</p>
     </div>
   </section>
@@ -151,7 +151,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=ab7f13afc6"></script>
+<script src="site.js?v=f91d8f02b5"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script src="particle-kit.js?v=5c6f16656c"></script>
@@ -165,7 +165,7 @@ A.PTExplorer(A.$("#gs-host"),{modes:["shell"],mode:"shell",start:12,spdf:false})
 const arrowLbl=(t,c="#0070C0")=>`<div class="col" style="font-weight:700;color:var(--ink);font-size:14px;gap:2px"><svg width="74" height="38" viewBox="0 0 74 38"><path d="M2 13h46V2l24 17-24 17V25H2z" fill="${c}" stroke="#000" stroke-width="1.2"/></svg>${t}</div>`;
 A.$("#hero").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,7,3],size:250,ghost:{shell:1},jumpTo:{shell:2,idx:2},watch:(i,j)=>i===2&&j===2})+`<div style="font-size:24px;font-weight:700;color:var(--ink)">2-7-3<br><span class="muted" style="font-size:14px;font-weight:600">excited magnesium</span></div>`;
 A.$("#g-art").innerHTML=A.bohrSVG({p:12,n:12,shells:[2,8,2],size:280})+A.iso({A:24,Z:12,sym:"Mg",cls:"mid"})+`<i class="math">Ground state configuration: 2-8-2</i>`;
-/* excited state: a photon hits one 2nd-level electron (light teal glow), which jumps to the third level */
+/* excited state: a photon hits one 2nd-level electron (yellow highlight), which jumps to the third level */
 (function(){
   const S=240, W=330, H=260, oy=H-S-4;
   const g=A.bohrGeom({p:12,n:12,shells:[2,8,2],size:S});
@@ -270,11 +270,11 @@ function wavy(x1,y1,x2,y2,col,amp=6,wl=26){ const dx=x2-x1, dy=y2-y1, L=Math.hyp
     const ladX=(lx1+lx2)/2;
     function draw(){
       let s=""; const rc=ringOf(st.level);
-      if(!st.ion&&st.ex===null) s+=`<circle cx="${geo.cx}" cy="${geo.cy}" r="${rc}" fill="none" stroke="#40BAD2" stroke-width="2.4" opacity=".7"/>`;
+      if(!st.ion&&st.ex===null) s+=`<circle cx="${geo.cx}" cy="${geo.cy}" r="${rc}" fill="none" stroke="#F2B705" stroke-width="3"/>`;
       const [gx,gy]=posFor(ringOf(0)); const moved=st.ion||st.ex!==null||st.level>0;
       if(moved) s+=`<circle cx="${gx}" cy="${gy}" r="${geo.er}" fill="#fff" stroke="#1b2328" stroke-width="1.6" stroke-dasharray="3 2"/>`;
       if(!st.ion||st.ex!==null){ const [x,y]=st.ex!==null?[st.ex,st.ey]:posFor(rc);
-        if(st.flash>0) s+=`<circle cx="${x}" cy="${y}" r="${geo.er+6+18*(1-st.flash)}" fill="none" stroke="#40BAD2" stroke-width="3" opacity="${st.flash.toFixed(2)}"/>`;
+        if(st.flash>0) s+=`<circle cx="${x}" cy="${y}" r="${geo.er+6+18*(1-st.flash)}" fill="none" stroke="#C99700" stroke-width="3" opacity="${st.flash.toFixed(2)}"/>`;
         s+=A.watchE(x,y,geo.er); }
       ov.innerHTML=s+st.ph;
       let l=st.lad; if(!st.ion||st.eE<=at.ie+.6) l+=`<circle cx="${ladX}" cy="${yE(Math.min(st.eE,at.ie+.55))}" r="7.5" fill="#f2b705" stroke="#1b2328" stroke-width="1.4" opacity="${st.ion&&st.ex===null?0:1}"/>`;
