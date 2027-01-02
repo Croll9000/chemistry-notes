@@ -227,6 +227,8 @@ function longest(a){return a.reduce(function(m,t){return t.length>m.length?t:m;}
 function room(t){return "calc("+t.replace(/\D/g,"").length+"ch + "+(.34*t.replace(/\d/g,"").length).toFixed(2)+"em)";}
 function tidy(root){root.querySelectorAll("table.dt,table.ft").forEach(function(t){
  var rows=[].slice.call(t.rows).filter(function(r){return r.querySelector("td");});
+ /* every number in a table is in the math font, at one size */
+ rows.forEach(function(r){[].forEach.call(r.cells,function(x){if(!x.children.length&&/^[\u2212-]?\d[\d.,]*%?$/.test(words(x)))x.classList.add("n");});});
  for(var i=0;rows.length&&i<rows[0].cells.length;i++){
   var L=rows.map(function(r){return r.cells[i];}).filter(function(x){return x&&!x.querySelector("input,svg")&&words(x);});if(!L.length)continue;
   if(L.filter(function(x){var w=words(x);return w.length>=38||w.length>24&&/[.?!]$/.test(w);}).length*2>=L.length)L.forEach(function(x){x.classList.add("l");});

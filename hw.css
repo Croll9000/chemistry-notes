@@ -135,9 +135,10 @@ table:is(.dt,.ft) tr:nth-child(odd)>td,table.ft tr+tr:nth-child(odd)>th{backgrou
 /* tables that students fill in */
 .ftw{margin:12px 0 0 46px}
 .bx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
-table.ft td.mix{white-space:nowrap;font-family:var(--math);font-size:20px}table.ft td.mix input{width:76px}
+table.ft td.mix{white-space:nowrap;font-family:var(--math);font-size:1.1em}table.ft td.mix input{width:76px}
 table.ft.plain tr:first-child td{border-top:0}
 table:is(.dt,.ft) :is(td,th).l{text-align:left}table.ft tr+tr th.l{font-weight:400}
+table:is(.dt,.ft) td.n{font-family:var(--math);font-size:1.1em;font-weight:400}
 .dp{display:inline-flex;font-variant-numeric:tabular-nums}.dp>span:first-child{text-align:right}.dp>span:last-child{text-align:left}
 /* an isotope symbol: the mass number above the atomic number, then the element, then the charge */
 .nuc{display:inline-flex;align-items:stretch;font-family:var(--math);font-size:30px;line-height:1.1;gap:5px;vertical-align:middle}
