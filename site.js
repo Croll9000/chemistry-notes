@@ -1701,7 +1701,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=8f2854c240","notebook.js?v=24af1f35b9","notebook.css?v=b0c0c41346"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=6ea6aedfc9","notebook.js?v=0b0363fec0","notebook.css?v=425191f23e"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
@@ -29940,7 +29940,7 @@ const ECOL=e=>(B&&B.ATC&&B.ATC[e])||(R&&R.col?R.col(e):"#9aa7ad");
     /* ab-calcph used the same pH-scale picture as ab-ph: show the calculation itself */
     if(/^\s*Calculating pH\s*$/.test(title)){
       const row=(a,b)=>`<div style="display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0"><span class="mth" style="font-size:18px">${a}</span><span style="font-size:22px;color:var(--ink);font-weight:800">→</span><span class="mth" style="font-size:18px">${b}</span></div>`;
-      html=card(`<div style="text-align:center;font-weight:800;font-size:22px;color:#1F8FA8;margin-bottom:6px" class="mth">pH = −log[H<sup>+</sup>]</div>`
+      html=card(`<div style="text-align:center;font-weight:800;font-size:22px;color:#0b4c5b;margin-bottom:6px" class="mth">pH = −log[H<sup>+</sup>]</div>`
         +row("[H<sup>+</sup>] = 3.2 × 10<sup>−4</sup> M","pH = −log(3.2 × 10<sup>−4</sup>) = <b>3.49</b>")
         +row("pH = 9.00","[H<sup>+</sup>] = 10<sup>−9.00</sup> = <b>1.0 × 10<sup>−9</sup> M</b>"),"14px 18px");
     }
@@ -31141,7 +31141,7 @@ C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(
    ".cf-mb{position:relative;display:inline-block;vertical-align:middle;max-width:100%}"+
    ".cf-mb>.cf-mb-in{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;color:transparent;background:transparent;caret-color:transparent;font-size:16px;resize:none;z-index:1;cursor:text}"+
    ".cf-mb-show{box-sizing:border-box;min-height:2.4em;padding:.35em .55em;border:1.5px solid #9fb3ba;border-radius:8px;background:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;font:inherit;color:inherit;display:flex;flex-wrap:wrap;align-items:center;align-content:center}"+
-   ".cf-mb.cf-focus .cf-mb-show{border-color:#1F8FA8;box-shadow:0 0 0 3px rgba(64,186,210,.25)}"+
+   ".cf-mb.cf-focus .cf-mb-show{border-color:#0b4c5b;box-shadow:0 0 0 3px rgba(64,186,210,.25)}"+
    ".cf-mb.ok .cf-mb-show{border-color:#2e8b57;background:#eef8f1}.cf-mb.no .cf-mb-show{border-color:#c40000;background:#fbeeee}"+
    ".cf-mb-show .cf-car{display:inline-block;width:0;height:1.15em;border-left:1.5px solid currentColor;margin-right:-1.5px;vertical-align:middle;animation:cfBlink 1s steps(1) infinite}"+
    ".cf-mb-show .cf-sel{background:rgba(64,186,210,.35)}"+
@@ -60921,7 +60921,7 @@ A.BTN={dress};
 A.onScreen=e=>{ let on=true; if(window.IntersectionObserver) new IntersectionObserver(v=>{ on=v[v.length-1].isIntersecting; }).observe(e); return ()=>on; };
 /* the strip under an animation: AS.MOVE.player from motion.js, which is loaded the first time it is needed.
    o = its options, and rest = how long the picture rests at each stage. Play and Step skip the rest that is left. show(t) draws the picture at that second. begin:true = it plays by itself once, when it is first on the screen. ready(player), frame() runs on every frame */
-let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=01f2e6d189"; c.onload=ok; c.onerror=no; document.head.append(c); }));
+let mv=null; const motion=()=>mv||(mv=new Promise((ok,no)=>{ if(A.MOVE&&A.MOVE.player) return ok(); const c=document.createElement("script"); c.src="motion.js?v=cf741ce0fd"; c.onload=ok; c.onerror=no; document.head.append(c); }));
 A.BTN.player=(o,ready,frame)=>motion().then(()=>{ if(!o.host.isConnected) return; const p=A.MOVE.player(Object.assign({auto:false},o)), G=o.stages.map(x=>x[0]);
   p.el.addEventListener("click",e=>{ if(p.playing||!e.target.closest(".mv-play,.mv-step")) return; const g=G.filter(x=>x<=p.t+.02).pop(); if(g<o.length-.02&&p.t<g+o.rest-.05) p.seek(g+o.rest-.05); },true);
   let last=performance.now(), at=-1; const seen=A.onScreen(p.el.closest(".lab")||p.el), loop=now=>{ if(!p.el.isConnected) return; const dt=Math.min(.05,(now-last)/1000); last=now; if(!seen()) return requestAnimationFrame(loop); if(p.playing) p.tick(dt); if(o.show&&p.t!==at) o.show(at=p.t); if(frame) frame(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); if(ready) ready(p);

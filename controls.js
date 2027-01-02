@@ -16,7 +16,7 @@
 (function(){
 "use strict";
 const A=window.AS=window.AS||{}, F=A.UI={};
-const CSS=`.ui{--uc:var(--teal,#40BAD2);--ud:var(--teal-ink,#0e5f72);font:16px/1.3 InterSupSub,Inter,Arial,sans-serif;color:#1b2328;box-sizing:border-box;min-width:0;width:100%}.ui *{box-sizing:border-box}
+const CSS=`.ui{--uc:var(--teal,#0E5F72);--ud:var(--teal-ink,#0e5f72);font:16px/1.3 InterSupSub,Inter,Arial,sans-serif;color:#1b2328;box-sizing:border-box;min-width:0;width:100%}.ui *{box-sizing:border-box}
 .ui i:not([style]){font-family:var(--f-math,Cambria,serif);font-size:1.08em}.ui sub,.ui sup{font-size:.74em;line-height:0}.ui-sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:14px;max-width:760px;margin:0 auto}.ui-sl .n{display:block;margin:0;padding:0;font:inherit;font-weight:700;color:inherit}.ui-sl .v{display:block;margin:0;padding:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ui-sl .t{display:flex;align-items:center;gap:8px;min-width:0}.ui-sl .r{position:relative;flex:1;min-width:0}
 .ui-sl:not(.s)>.n,.ui-sl:not(.s)>.v{align-self:start;line-height:38px}.ui-sl.s{grid-template-columns:minmax(0,1fr) auto}.ui-sl.s .n{grid-row:1;grid-column:1}.ui-sl.s .v{grid-row:1;grid-column:2}.ui-sl.s .t{grid-row:2;grid-column:1/-1}
