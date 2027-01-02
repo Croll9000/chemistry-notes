@@ -33,7 +33,7 @@
 .part.lc.lc-fold h2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:6px}
 
 /* title card */
-.tcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:28px;width:100%;min-height:300px;padding:24px 28px 58px;border-radius:0 0 7px 7px;background:var(--teal-deep);color:#fff;cursor:pointer;overflow:hidden;animation:tc-open .45s cubic-bezier(.2,.7,.3,1) both}
+.tcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:28px;width:100%;min-height:300px;padding:24px 28px 58px;border-radius:0 0 7px 7px;background:var(--teal-btn,var(--teal-deep));color:#fff;cursor:pointer;overflow:hidden;animation:tc-open .45s cubic-bezier(.2,.7,.3,1) both}
 .tcard.no-art{grid-template-columns:minmax(0,1fr)}
 .tc-art{background:#fff;border-radius:10px;overflow:hidden;animation:tc-up .5s .15s both}
 .tc-art svg,.tc-art canvas{display:block;width:100%;height:auto;max-height:300px}

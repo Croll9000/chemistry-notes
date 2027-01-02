@@ -1,7 +1,7 @@
 /* Lewis Dot Diagram Builder (lewis-builder.js). Colors and sizes follow the website style guide. */
 .ldb{--ink:#1b2328;--body:#4a5257;--line:#cfdde1;
   color:var(--body);font:400 16px/1.45 "InterSupSub","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;gap:14px}
-.ldb:not(.enr-page *):not(.enr *){--teal:#40BAD2;--teal-deep:#1f8fa8;--teal-ink:#0e5f72}
+.ldb:not(.enr-page *):not(.enr *){--teal:#0E5F72;--teal-deep:#0b4c5b;--teal-ink:#0e5f72}
 .ldb *{box-sizing:border-box}
 .ldb button{font:inherit;color:inherit;cursor:pointer}
 .ldb :focus-visible{outline:3px solid #e07b00;outline-offset:2px}
