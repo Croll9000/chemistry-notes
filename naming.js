@@ -6,6 +6,7 @@
         across: atoms (numbers in the SMILES) drawn from left to right, to show a parent chain that turns a corner.  note: {step number: extra words}
    AS.NAMING.draw(element, [{smi, ask}, ...])              worked examples, from a name to a drawing
    AS.NAMING.Game(element, {list:[SMILES or [SMILES, across], ...], classes:["alcohol", ...]})   students do each step on the molecule
+        onDone: (name, helped) => what happens after the last step. Then the game stays on its one molecule
    AS.NAMING.look(SMILES)                                  what the steps are made from: parent chain, numbers, branches, name */
 (function(){ "use strict"; const A=window.AS, O=A&&A.ORG, T=A&&A.U7; if(!O||!T) return; const N=A.NAMING={};
 const HALO={F:"fluoro",Cl:"chloro",Br:"bromo",I:"iodo"}, CO=["acid","ald","amide"], BLUE="#cfe5f7", YELLOW="#FFE98A", GREEN="#c9efd6";
@@ -134,11 +135,14 @@ const GRP=/(\d+(?:,\d+)*)?-?(di|tri|tetra)?(methyl|ethyl|propyl|butyl|fluoro|chl
 /* "2,3-dimethyl" → ["2 methyl","3 methyl"]. bad: a number is missing or doesn't go with di- or tri- */
 const groups=s=>{ const L=[]; let bad=""; const rest=tidy(s).replace(GRP,(q,n,k,g)=>{ const num=n?n.split(","):[], c=k?O.MULT.indexOf(k):1; if(num.length&&num.length!==c) bad=bad||(num.length>c?`<b>${n}</b> gives ${WORD[num.length]||num.length} places, so the name needs <b>${O.MULT[num.length]}-</b>.`:`<b>${k}</b>- means ${WORD[c]} groups, and each one needs its own number.`); for(let i=0;i<Math.max(c,num.length);i++) L.push((num[i]||"")+" "+g); return ""; }).replace(/[\s,;-]|and/g,""); return {L:L.sort(),bad,rest}; };
 const FREE=["2-methylpropane","2-methylbutane","2,2-dimethylpropane","2-methylpropene","2-methylpropanoic acid","2-methylpropanal"];
-N.same=(v,name,cls)=>{ const a=tidy(v), b=tidy(name); if(a===b||a===tidy(O.altName(name))||a.replace(/\b[12]-/,"")===b) return true; if(FREE.includes(b)&&a===b.replace(/^[\d,]+-/,"")) return true;
+/* but-2-ene, butan-2-one and 3-methylbutan-2-one are the same names as 2-butene, 2-butanone and 3-methyl-2-butanone */
+const front=x=>x.replace(/(^|-|yl|o)(meth|eth|prop|but|pent|hex|hept|oct|non|dec)(an)?-(\d+)-(ol|one|amine|ene|yne)$/,(m,a,st,an,n,e)=>`${a}${a&&a!=="-"?"-":""}${n}-${st}${an||""}${e}`);
+N.same=(v,name,cls)=>{ const a=front(tidy(v)), b=tidy(name); if(a===b||a===tidy(O.altName(name))||a.replace(/\b[12]-/,"")===b) return true; if(FREE.includes(b)&&a===b.replace(/^[\d,]+-/,"")) return true;
   if(cls==="ether"){ const f=z=>z.split(" ").sort().join(" "); return / ether$/.test(a)&&f(a)===f(b); } return false; };
 
+/* for the Naming and Formula Builder */ N.parts={tidy,front,groups,by,WHO,KIND,GRP};
 N.Game=(host,o)=>{ if(!host) return; const g=A.Game(host,{how:o.how||"Name the molecule one step at a time. Do each step on the drawing or type in the box, then press Check."});
-  let how="struct", cur=null, last=-1; g.seg("Show as",[["struct","Structural"],["skel","Skeletal"]],how,v=>{ how=v; if(cur) paint(); }); g.button("Check",()=>check()); g.button("Next molecule",()=>next(),"ghost");
+  let how="struct", cur=null, last=-1; g.seg("Show as",[["struct","Structural"],["skel","Skeletal"]],how,v=>{ how=v; if(cur) paint(); }); g.button("Check",()=>check()); if(!o.onDone) g.button("Next molecule",()=>next(),"ghost");
   const pic=A.h("div",{class:"nm-pic"}), ol=A.h("ol",{class:"nm-st"}); g.stage.append(pic,ol);
   const plan=Q=>{ const S=[]; if((o.classes||[]).length>1) S.push("cls"); if(Q.cls==="ether") return S.concat("sides","name"); S.push("chain"); if(Q.cls==="ester") return S.concat("parent","alk","name"); const ring=Q.path.length>1&&(Q.useNum||Q.subs.length); if(ring) S.push("start"); S.push("parent"); if(Q.subs.length) S.push("subs"); if(Q.useNum||Q.subs.length) S.push("name"); return S; };
   function next(){ g.fresh(); let i; do{ i=Math.floor(Math.random()*o.list.length); }while(o.list.length>1&&i===last); last=i; const it=[].concat(o.list[i]), Q=N.look(it[0]); cur={Q,across:Array.isArray(o.list[i])?o.list[i][1]:null,S:plan(Q),k:0,tries:0,sel:[],done:[],seen:new Set(),help:false}; ol.innerHTML=""; step(); }
@@ -163,7 +167,7 @@ N.Game=(host,o)=>{ if(!host) return; const g=A.Game(host,{how:o.how||"Name the m
   function advance(shown){ const Q=cur.Q, s=now(); if(s==="chain"&&!shown) { const p=between(Q.m,cur.sel[0],cur.sel[cur.sel.length-1]); Q.set(Q.goodStart(p)?p:p.slice().reverse()); } if(s==="start"&&!shown&&cur.sel[0]!==Q.path[0]) Q.set(Q.path.slice().reverse());
     cur.li.classList.remove("now"); if(!shown) cur.li.classList.add("nm-ok"); cur.li.lastElementChild.innerHTML=`<div class="nm-q">${Qtxt()[0]}</div><div class="nm-a">${shown?"Shown: ":""}${result()}</div>`; if(shown) cur.help=true; cur.k++; cur.sel=[];
     if(cur.k<cur.S.length){ step(); g.msg(shown?`${shown} Now do the next step.`:"Right. Go on to the next step.",shown?"tip":"good"); return; }
-    paint(); cur.help?g.helped():g.win(); g.msg(`${shown?shown+" ":""}The name is <b>${Q.name}</b>.`,shown?"tip":"good"); g.later(next,1800); }
+    paint(); cur.help?g.helped():g.win(); g.msg(`${shown?shown+" ":""}The name is <b>${Q.name}</b>.`,shown?"tip":"good"); if(o.onDone) o.onDone(Q.name,cur.help); else g.later(next,1800); }
   const wait=h=>g.msg(h,"ask");
   /* first try: the mistake. Second: what to look at. Third: the step is shown, and the next one starts */
   function wrong(v,first,second,shown){ if(cur.inp&&typed()) cur.inp.classList.add("no"); if(!cur.seen.has(v)){ cur.seen.add(v); cur.tries++; } g.lose(); if(cur.tries>=3){ advance(shown); return; } g.msg(first+(cur.tries>1?" "+second:""),"bad"); }

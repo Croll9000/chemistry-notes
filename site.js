@@ -1,4 +1,7 @@
 /*p25 dedupe*//* Shared library for the Atomic Structure notes site */
+/* On a busy computer the browser can hand an animation a frame time from just before the animation started. Then the elapsed time is negative and a drawing can fail.
+   So every animation gets the time at which its frame is drawn, which is never before its start */
+(function(){ const R=window.requestAnimationFrame; if(!R||R.now) return; const F=f=>R.call(window,()=>f(performance.now())); F.now=true; window.requestAnimationFrame=F; })();
 /* Element colors: the one list for the whole site. Change a color here and every drawing follows.
    ELTX(symbol or color) is the same color darkened until words written in it are readable on white. */
 window.ELC={"H":"#0070C0","He":"#7300C3","Li":"#1E9BFF","Be":"#00BCDC","B":"#00C9A7","C":"#00B050","N":"#FFC400","O":"#E00000","F":"#F0308F","Ne":"#9333EA","Na":"#82C5FF","Mg":"#86D9EE","Al":"#88E1C9","Si":"#81D393","P":"#FFDC85","S":"#FD8171","Cl":"#FF8BBB","Ar":"#BE8CFF","K":"#004D9A","Ca":"#00647D","Sc":"#4D5FB2","Ti":"#6A59B3","V":"#8451AB","Cr":"#A7549C","Mn":"#BE5B65","Fe":"#B86148","Co":"#CD8052","Ni":"#D2995F","Cu":"#CEB067","Zn":"#8CB25F","Ga":"#006D54","Ge":"#005F0E","As":"#906200","Se":"#860000","Br":"#8E0049","Kr":"#520092","Rb":"#D0E8FF","Sr":"#D3F0F7","Y":"#8794CE","Zr":"#A08DCD","Nb":"#B886C4","Mo":"#D683B1","Tc":"#E98679","Ru":"#E48B5F","Rh":"#EF9F60","Pd":"#EDB166","Ag":"#E5C169","Cd":"#B2C867","In":"#D5F3E9","Sn":"#D1EDD5","Sb":"#FFF2D4","Te":"#FFD0C8","I":"#FFD4E3","Xe":"#E3D3FE","Cs":"#00295B","Ba":"#003848","La":"#9DC6EE","Ce":"#A1D1E2","Pr":"#A3D6D1","Nd":"#9CCDB5","Pm":"#B7D8B4","Sm":"#DBD5B7","Eu":"#E0CAB4","Gd":"#E2BFAE","Tb":"#DAB1A9","Dy":"#DAA5A2","Ho":"#DFACC7","Er":"#D1AAD7","Tm":"#BBAAE3","Yb":"#ABAEE8","Lu":"#9AB1E8","Hf":"#62468B","Ta":"#763D82","W":"#903970","Re":"#A23A39","Os":"#9E4017","Ir":"#A8540E","Pt":"#A76515","Au":"#A07615","Hg":"#717E17","Tl":"#003E2E","Pb":"#003602","Bi":"#543600","Po":"#4F0000","At":"#530027","Rn":"#2E0056","Fr":"#4C6F93","Ra":"#517B89","Ac":"#A6C4E9","Th":"#ADD3D7","Pa":"#B0D9BE","U":"#A7CC96","Np":"#CBDA91","Pu":"#F9D494","Am":"#FFC690","Cm":"#FFB689","Bk":"#F6A385","Cf":"#F4927C","Es":"#FB9BB1","Fm":"#E99BCA","Md":"#CD9CDA","No":"#B8A2E2","Lr":"#A2A8E2","Rf":"#381985","Db":"#4A0D7C","Sg":"#600C6A","Bh":"#6F1A3B","Hs":"#6B2325","Mt":"#723422","Ds":"#6F4426","Rg":"#665227","Cn":"#315A28","Nh":"#538078","Fl":"#4A7559","Mc":"#94845F","Lv":"#834944","Ts":"#8B526B","Og":"#624D87"};
@@ -700,41 +703,17 @@ A.parseNotation = function(raw){
    bottom-left (atomic number) subscript, and anything typed after the symbol becomes the charge superscript.
    "Mg-24" or "Magnesium-24" stays as hyphen notation. Works like the auto-superscript box on the orbital pages. */
 const ZW="​";
-A.fmtSymLive = function(v){
-  let out="", stage="pre", mode="sup", sawPre=false, letters="";
-  const post=[];
-  for(const ch of v){
-    if(stage==="pre"){
-      const a=SUPD.indexOf(ch), b=SUBD.indexOf(ch);
-      if(a>=0){ out+=ch; sawPre=true; mode="sup"; continue; }
-      if(b>=0){ out+=ch; sawPre=true; mode="sub"; continue; }
-      if(ch===ZW){ out+=ZW; mode="sub"; continue; }
-      if(/[0-9]/.test(ch)){ out+= mode==="sup"? SUPD[+ch] : SUBD[+ch]; sawPre=true; continue; }
-      if(ch==="^"){ mode="sup"; continue; }
-      if(ch==="_"||ch===" "||ch===","||ch==="/"){ if(sawPre){ out+=ZW; mode="sub"; } continue; }
-      if(/[A-Za-z]/.test(ch)){ stage="sym"; letters+=ch; out+=ch; continue; }
-      continue;
-    }
-    if(stage==="sym" && /[A-Za-z]/.test(ch)){ letters+=ch; out+=ch; continue; }
-    stage="post";
-    if(ch===" ") continue;
-    post.push(ch);
-  }
-  if(!post.length) return out;
-  const raw=post.map(c=>{ const a=SUPD.indexOf(c); if(a>=0) return String(a); if(c==="⁺") return "+"; if(c==="⁻"||c==="−"||c==="–"||c==="‑") return "-"; return c; }).join("");
-  if(letters.length>2 || (!sawPre && /^-\d/.test(raw))) return out+raw.replace(/[^0-9-]/g,"");   // hyphen notation stays plain
-  return out+raw.replace(/[^0-9+-]/g,"").split("").map(c=>c==="+"?"⁺":c==="-"?"⁻":SUPD[+c]).join("");
-};
+/* the live formatting of the line is ChemFmt.symbol in autoformat.js */
 A.SymInput = function(host, opts={}){
   const wrap=A.h("div",{class:"symline"});
-  const inp=A.h("input",{type:"text",autocomplete:"off",spellcheck:"false",autocapitalize:"off","aria-label":opts.label||"Type the symbol",placeholder:opts.placeholder||"e.g. 19 9 F"});
+  const inp=A.h("input",{type:"text","data-nofmt":"",autocomplete:"off",spellcheck:"false",autocapitalize:"off","aria-label":opts.label||"Type the symbol",placeholder:opts.placeholder||"e.g. 19 9 F"});
   const img=A.h("div",{class:"symimg","aria-live":"polite"});
   wrap.append(inp,img); host.appendChild(wrap);
   const hint=A.h("div",{class:"muted"},opts.hint||"Type the mass number, a space, the atomic number, then the symbol and any charge (number first, then + or −). Example: <b>27 13 Al 3+</b> → "+A.iso({A:27,Z:13,sym:"Al",charge:3}));
   if(opts.showHint!==false) host.appendChild(hint);
   function upd(){
-    const v=inp.value, pos=inp.selectionStart??v.length, f=A.fmtSymLive(v);
-    if(f!==v){ const np=A.fmtSymLive(v.slice(0,pos)).length; inp.value=f; try{ inp.setSelectionRange(np,np); }catch(e){} }
+    const v=inp.value, pos=inp.selectionStart??v.length, f=ChemFmt.symbol(v);
+    if(f!==v){ const np=ChemFmt.symbol(v.slice(0,pos)).length; inp.value=f; try{ inp.setSelectionRange(np,np); }catch(e){} }
     const r=A.parseNotation(inp.value);
     if(!r||r.error){ img.innerHTML=`<span class="muted">${r&&r.error?r.error:"Your symbol appears here"}</span>`; }
     else if(r.hyphen){ const w=(inp.value.match(/[A-Za-z]+/)||[""])[0]; const nm=w.length>2? r.el.name : r.el.sym; img.innerHTML=A.hy(nm, r.A, "big"); }
@@ -1095,18 +1074,9 @@ document.addEventListener("DOMContentLoaded",()=>{ const m=document.querySelecto
   const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹", toSup=s=>s.replace(/[-−–]/g,"⁻").replace(/\d/g,d=>SUP[d]);
   /* "6.02 × 10⁻⁵" → "6.02×10^-5" (so every parser can read it) */
   A.unsup = s => String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m=>"^"+m.replace(/⁻/g,"-").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUP.indexOf(c)));
-  /* While typing: after "x10", "×10" or "*10", a space or ^ starts the exponent; the digits become superscripts.
-     In a factor box (data-sup="factor") a leading "10" works the same way. */
-  A.supify = (s, factor) => { let t=s;
-    t=t.replace(/(\d|^)\s*[x×*X]\s*10(?:\s+|\^)\(?([-−–]?\d+)\)?/g,(m,a,e)=>`${a}${a?" ":""}× 10${toSup(e)}`);
-    /* "1.05e24" and "1.05E-3" become 1.05 × 10²⁴; "10^5" or "2^3" put the exponent up */
-    t=t.replace(/(\d)\s*[eE]\s*\(?([-−–]?\d+)\)?/g,(m,a,e)=>`${a} × 10${toSup(e)}`);
-    t=t.replace(/(\d)\s*\^\s*\(?([-−–]?\d+)\)?/g,(m,a,e)=>`${a}${toSup(e)}`);
-    if(factor) t=t.replace(/^\s*10(?:\s+|\^)\(?([-−–]?\d+)\)?/,(m,e)=>`10${toSup(e)}`);
-    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻])([-−–]?\d+)/g,(m,a,d)=>a+toSup(d));
-    return t; };
-  /* unit boxes: "deg" or "^o" types a degree sign, so "degC" becomes "°C" (and "J/gdegC" becomes "J/g°C") */
-  A.degify = s => String(s).replace(/deg\s*/gi,"°").replace(/\^\s*o/g,"°").replace(/°\s*c\b/g,"°C").replace(/°\s*c$/,"°C");
+  /* the rules for powers of ten and degree signs are ChemFmt.power and ChemFmt.degree in autoformat.js */
+  A.supify = (s, factor) => ChemFmt.power(s, factor);
+  A.degify = s => ChemFmt.degree(s);
   const isUnit=el=>el.dataset.unit||el.classList.contains("ty-u")||el.classList.contains("st-unit")||/\bunit\b/i.test(el.getAttribute("aria-label")||"");
   document.addEventListener("input",e=>{ const el=e.target; if(!(el instanceof HTMLInputElement)) return;
     if(isUnit(el)&&el.selectionStart===el.value.length){ const t=A.degify(el.value); if(t!==el.value){ el.value=t; el.setSelectionRange(t.length,t.length); } }
@@ -1701,7 +1671,7 @@ const OXS={1:"+1, −1",3:"+1",4:"+2",5:"+3",6:"−4, +2, +4",7:"−3, −2, −
 /* ---------------- files that load when they are first used ----------------
    A.need("calculator.js") resolves when the file is on the page. A file that the page already has is not loaded twice.
    The tags after ?v= are refreshed by builder-checks/versions.py */
-const FILES=["calculator.js?v=6ea6aedfc9","notebook.js?v=0b0363fec0","notebook.css?v=425191f23e"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
+const FILES=["calculator.js?v=6ea6aedfc9","notebook.js?v=041c9a0cd1","notebook.css?v=425191f23e"], HOME=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,""), got={};
 A.need=function(...names){ return names.reduce((p,n)=>p.then(()=>{ const f=n.replace(/\?.*/,""), url=FILES.find(x=>x.startsWith(f+"?"))||n, css=/\.css$/.test(f); if(got[f]) return got[f];
   const has=[...document.querySelectorAll(css?'link[rel="stylesheet"]':"script[src]")].some(e=>(e.href||e.src).replace(/[?#].*/,"").endsWith("/"+f)); if(has) return got[f]=Promise.resolve();
   return got[f]=new Promise((ok,no)=>{ const e=document.createElement(css?"link":"script"); if(css){ e.rel="stylesheet"; e.href=HOME+url; } else { e.src=HOME+url; e.async=false; } e.onload=()=>ok(); e.onerror=()=>{ delete got[f]; e.remove(); no(new Error(f)); }; document.head.append(e); }); }),Promise.resolve()); };
@@ -4780,9 +4750,7 @@ B.imfKey=(types,o={})=>`<div class="imf-key">${types.map(t=>`<span><svg width="4
 B.inkOn=sym=>["S","F","P","Si","B","Xe","Be","Na"].includes(sym)?"#1b2328":"#fff";
 
 /* ---------- formula inputs: a number typed right after an element symbol or ")" becomes a subscript ---------- */
-B.autoSub=inp=>{ const v=inp.value, pos=inp.selectionStart; let out="";
-  for(let i=0;i<v.length;i++){ const c=v[i]; if(/\d/.test(c)&&i>0&&/[A-Za-z)\]₀-₉]/.test(out[out.length-1])) out+=SUBS[+c]; else out+=c; }
-  if(out!==v){ inp.value=out; try{ inp.setSelectionRange(pos,pos); }catch(e){} } };
+B.autoSub=inp=>ChemFmt.live(inp,ChemFmt.formula);
 document.addEventListener("input",ev=>{ const t=ev.target; if(!(t instanceof HTMLInputElement)) return;
   if(t.matches('[data-k="f"],.f-auto')){ B.autoSub(t); const fp=t.closest(".id-eq")&&t.closest(".id-eq").querySelector(".id-fp"); if(fp) fp.innerHTML=t.value? "→ "+sub(B.normF(t.value)) : ""; } });
 
@@ -8363,7 +8331,7 @@ A.chrome=function(slug){
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const SUBD="₀₁₂₃₄₅₆₇₈₉";
 /* typing in a unit box: digits inside a formula become subscripts (mol H2O → mol H₂O) */
-A.subUnit=s=>String(s).split(/(\s+)/).map(t=>/^[A-Z(][A-Za-z0-9()]*$/.test(t)&&/[A-Z]/.test(t)?t.replace(/(\d+)/g,d=>d.replace(/\d/g,c=>SUBD[c])):t).join("");
+A.subUnit=s=>ChemFmt.unit(s);
 A.unSub=s=>String(s).replace(/[₀-₉]/g,c=>SUBD.indexOf(c));
 document.addEventListener("input",e=>{ const el=e.target; if(!(el instanceof HTMLInputElement)||!el.classList.contains("ty-u")) return; if(el.selectionStart!==el.value.length) return; const t=A.subUnit(el.value); if(t!==el.value){ el.value=t; el.setSelectionRange(t.length,t.length); } },true);
 
@@ -15699,7 +15667,7 @@ K.RateLawLab=function(host){ const rnd=Math.random; let M=null, cA=.10, cB=.10, 
   $q(host,"go").onclick=run; $q(host,"new").onclick=()=>{ if(!busy) mystery(); };
   $q(host,"chk").onclick=()=>{ const fb=$q(host,"fb"); if(trials.length<3){ fb.className="status g-msg warn"; fb.textContent="Run at least three experiments first: one to start, one with only [A] changed, and one with only [B] changed."; return; }
     if(pick.m==null||pick.n==null){ fb.className="status g-msg warn"; fb.textContent="Choose both orders."; return; }
-    const kk=parseFloat(($q(host,"k").value||"").replace(/[^0-9.eE+-]/g,"")), okO=pick.m===M.m&&pick.n===M.n, okK=isFinite(kk)&&Math.abs(kk-M.k)/M.k<.05;
+    const kt=$q(host,"k").value||"", kp=A.parseTyped(kt), kk=kp&&isFinite(kp.v)?kp.v:parseFloat(kt.replace(/[^0-9.eE+-]/g,"")), okO=pick.m===M.m&&pick.n===M.n, okK=isFinite(kk)&&Math.abs(kk-M.k)/M.k<.05;
     fb.className="status g-msg "+(okO&&okK?"good":"bad");
     fb.innerHTML= okO&&okK? `Correct: rate = ${M.k} [A]${M.m===1?"":`<sup>${M.m}</sup>`}[B]${M.n===1?"":`<sup>${M.n}</sup>`}. Try a new mystery reaction.` : !okO? "At least one order is not right. Find two trials where only [A] changed: when [A] doubles, does the rate stay the same (0), double (1), or quadruple (2)?" : "The orders are right. Now substitute one trial into rate = k[A]<sup>m</sup>[B]<sup>n</sup> and solve for k."; };
   mystery(); host._rl2={get M(){return M;},run,set:(a,b)=>{cA=a;cB=b;},get trials(){return trials;}};
@@ -30616,7 +30584,6 @@ const CTX=X.CTX={
  NiOH2:"Nickel (II) hydroxide is a green solid used in some rechargeable batteries",CaOH2:"Calcium hydroxide is a white solid used to make mortar for brick walls",Ag2CrO4:"Silver chromate is a brick-red solid used as a color signal when chemists test water for chloride",Ag2SO4:"Silver sulfate is a white solid used in some silver-plating solutions",
  Ag2CO3:"Silver carbonate is a pale yellow solid used to make silver powder for electronics",FeOH3:"Iron (III) hydroxide is a rust-colored solid that forms when iron (III) ions in water meet a base",Ca3PO42:"The hard part of bone is built from compounds of calcium and phosphate ions, such as calcium phosphate"};
 /* one answer box: 3.4e-7, 3.4x10^-7 and 3.4 x 10-7 all turn into 3.4 × 10⁻⁷ while the student types */
-if(A.supify&&!A.supify._ksp){ const S0=A.supify; A.supify=(s,f)=>S0(String(s).replace(/(\d)\s*[x×*X]\s*10\s*[-−–](\d*)$/,(m,a,e)=>`${a} × 10⁻${[...e].map(c=>SUPS[c]).join("")}`),f); A.supify._ksp=1; }
 const ansBox=(k,w)=>`<span class="kq-box"><input class="kq-ans${w?" kq-short":""}" data-b="${k}"${w?"":' data-sup="1" data-grow="1"'} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer">${w?"":`<button type="button" class="kq-x10" tabindex="-1" aria-label="insert times 10 to a power">×10<sup>n</sup></button>`}</span>`;
 const wire=(root,go)=>{ root.querySelectorAll(".kq-ans").forEach(i=>{ i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }; }); root.querySelectorAll(".kq-x10").forEach(b=>b.onclick=()=>{ const i=b.closest(".kq-box").querySelector("input"); let v=i.value.trim(); if(/10|\^/.test(v)){ i.focus(); return; } i.value=(v?v+" × ":"")+"10^"; i.focus(); i.setSelectionRange(i.value.length,i.value.length); }); };
 const rd=[v=>v,v=>+v.toPrecision(3),v=>+v.toPrecision(2)], s2=rd[2], uniq=L=>[...new Set(L)];
@@ -30979,236 +30946,10 @@ const DA={"km|m":"A running trail is {s} long. Convert the length to {e}.","g|mg
 C.conv=(from,to,v,s,e)=>{ let t=DA[from+"|"+to]; if(!t&&/^(atm|kPa|mmHg)$/.test(from)){ const a=v/({atm:1,kPa:101.3,mmHg:760}[from]); t=(a<.33?"The air pressure outside a flying airplane is {s}.":a<.95?"The air pressure on a high mountain is {s}.":a<1.05?"The air pressure at the beach is {s}.":"The air pressure inside a tire being filled is {s}.")+" Convert the pressure to {e}."; } return t?t.replace("{s}",()=>s).replace("{e}",()=>e):""; };
 })();
 
-/* chemfmt.js — one formatter for everything students type and everything shown back (Dec 25).
-   Standalone: no other files needed. Defines window.ChemFmt (and window.AS.FMT when the site's AS exists).
-
-   ChemFmt.format(text)  -> Unicode text for an input's value:  H2O -> H₂O, Ca2+ -> Ca²⁺, SO42- -> SO₄²⁻,
-                            6.02 x 10^23 -> 6.02 × 10²³, 10^-5 -> 10⁻⁵, 222/86Rn -> ²²²₈₆Rn, e- -> e⁻, -> -> →, cm3 -> cm³
-   ChemFmt.plain(text)   -> the same text in plain typing:  H2O, Ca2+, 6.02 x 10^23, 222/86Rn, ->   (format(plain(x)) == format(x))
-   ChemFmt.html(text)    -> safe, escaped HTML with <sub>/<sup>; with {fractions:true} also stacked fractions for
-                            calculation setups:  (25.0 g)/(18.02 g/mol)  ->  25.0 g over 18.02 g/mol.  Units like g/mol stay inline.
-   ChemFmt.attach(el, o) -> formats an <input>/<textarea> as the student types. Safe to call again on the same box.
-                            Keeps the cursor in place and fires a normal "input" event after a change.
-                            o.preview: an element (or true for one made under the box) that shows ChemFmt.html(value, {fractions:true}).
-   ChemFmt.attachAll(root, selector)  ->  attach to every matching box under root.
-   Boxes with data-nofmt (or class "nofmt") are never touched.
-   Only formula-shaped words change: every capital-letter group must be a real element symbol, and the word must
-   carry a digit or a charge. So "2 H2O" keeps its coefficient, "Oil A", "in 2024", "PM2.5", "Q2", "Fe(III)" stay as typed. */
-(function(){
-  const EL=("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "+
-    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr "+
-    "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
-  const Z={}; EL.forEach((s,i)=>Z[s]=i+1); Object.assign(Z,{e:-1,n:0,p:1,"β":-1,"α":2});
-  const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
-  const sub=d=>String(d).replace(/[0-9]/g,c=>SUB[c]).replace(/-/g,"₋").replace(/\+/g,"₊");
-  const sup=d=>String(d).replace(/[0-9]/g,c=>SUP[c]).replace(/[-−]/g,"⁻").replace(/\+/g,"⁺");
-  const SUPC="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻", SUBC="₀₁₂₃₄₅₆₇₈₉₊₋";
-  const unS=c=>{ const i=SUPC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
-  const unB=c=>{ const i=SUBC.indexOf(c); return i<10?String(i):i===10?"+":"-"; };
-  const SKIP=/^(CC[0-9]?|SN[12]|E[12]|PS[1-4]|ESS[1-3]|ETS[1-2]|LS[1-4]|CO2e)$/;
-  const symsOK=f=>{ const m=f.match(/[A-Z][a-z]?/g); return !!m&&m.every(s=>Z[s]>0) && !/[a-z]{2}/.test(f.replace(/[A-Z][a-z]?/g,"")); };
-  /* boundary: start, or a character that is not a letter, digit or "." */
-  const B0="(^|[^A-Za-z0-9.])", B1="(?=$|[^A-Za-z0-9.]|\\.(?![0-9]))";
-  const FORM="((?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*|\\[(?:[A-Z][a-z]?[0-9]*|\\((?:[A-Z][a-z]?[0-9]*)+\\)[0-9]*)+\\][0-9]*)+)";
-  const reNuc=new RegExp(B0+"([0-9]{1,3})\\s?\\/\\s?(-?[0-9]{1,3})\\s?([A-Z][a-z]?|e|n|p|β|α)"+B1,"g");
-  const reFormula=new RegExp(B0+"([0-9]*)"+FORM+"(\\^?[0-9]*[+\\-−])?"+B1,"g");
-  const reElectron=new RegExp(B0+"([0-9]*)e[-−]"+B1,"g");
-
-  /* ---- plain typing -> Unicode ---- */
-  function format(text){
-    let t=plain(text);
-    t=t.replace(/<=>|<->/g,"⇌").replace(/-->|->/g,"→");
-    /* powers of ten: "6.02 x 10^23", "6.02x10-5", "x10^-5" */
-    t=t.replace(/([0-9.])\s*[xX*×]\s*10\s*\^\s*\(?([-−+]?[0-9]+)\)?/g,(m,a,e)=>`${a} × 10${sup(e)}`);
-    t=t.replace(/([0-9.])\s*[xX*×]\s*10([-−][0-9]+)(?![0-9.])/g,(m,a,e)=>`${a} × 10${sup(e)}`);
-    /* nuclear symbols: 222/86Rn, 4/2He, 0/-1e (the atomic number must match the symbol) */
-    t=t.replace(reNuc,(m,b,A,z,s)=>{ if(Z[s]===undefined||+z!==Z[s]||+A<Math.max(0,+z)) return m; return b+sup(A)+sub(z)+s; });
-    /* formulas and ions */
-    t=t.replace(reFormula,(m,b,coef,f,ch,off,all)=>{
-      if(!symsOK(f)) return m;
-      if(SKIP.test(f.replace(/[()]/g,""))) return m;
-      if(/[0-9]{4}|[A-Za-z)\]]0/.test(f)) return m;  /* no 4-digit subscripts, no subscript starting with 0 (CC0, doi numbers) */
-      const after=all.slice(off+m.length); if(/^[-–][0-9A-Za-z]/.test(after)&&!ch) return m;
-      if(b==="-"||b==="–"){ const bef=all.slice(0,off); if(/[A-Za-z0-9]$/.test(bef)) return m; }
-      if(!ch&&!/[0-9]/.test(f)) return m;
-      let body=f, charge="";
-      if(ch){ const cm=ch.replace("−","-").match(/^(\^?)([0-9]*)([+-])$/), caret=cm[1], d=cm[2], s=cm[3];
-        if(caret) charge=d+s;
-        else { /* digits typed straight before the sign: Ca2+ (charge), NH4+ (subscript 4, charge +), SO42- (sub 4, charge 2-) */
-          const lead=body.match(/[0-9]+$/); const single=/^[A-Z][a-z]?[0-9]*$/.test(body);
-          if(d) charge=d+s;
-          else if(lead&&(lead[0].length>=2||single)){ const ld=lead[0]; charge=ld.slice(-1)+s; body=body.slice(0,-1); }
-          else charge=s;
-          if(charge.length>1&&charge[0]==="1") charge=charge.slice(1); } }
-      body=body.replace(/([A-Za-z)\]])([0-9]+)/g,(x,a,dd)=>a+sub(dd));
-      return b+coef+body+(charge?sup(charge):""); });
-    t=t.replace(reElectron,(m,b,c)=>b+c+"e⁻");
-    /* gas-law variables: P1 V1 T1 P2 V2 T2 (and n1, n2) */
-    t=t.replace(new RegExp(B0+"([PVTn])([12])"+B1,"g"),(m,b,v,d)=>b+v+sub(d));
-    /* any other ^: x^2, 10^3, (aq)^2 ; a lone "^" being typed stays */
-    t=t.replace(/\^\s*\(([-−+]?[0-9.]+)\)/g,(m,e)=>sup(e)).replace(/\^([-−+]?[0-9]+[+-]?)/g,(m,e)=>sup(e));
-    /* units */
-    t=t.replace(/\b(c|d|k)?m3\b/g,(m,p)=>(p||"")+"m³").replace(/\b(c|d|k)?m2\b/g,(m,p)=>(p||"")+"m²");
-    return t; }
-
-  /* ---- Unicode -> plain typing ---- */
-  function plain(text){
-    let t=String(text==null?"":text);
-    t=t.replace(/⇌/g,"<=>").replace(/→/g,"->");
-    t=t.replace(/×\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,e)=>"x 10^"+[...e].map(unS).join(""));
-    /* nuclear ²²²₈₆Rn */
-    t=t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([₀₁₂₃₄₅₆₇₈₉₋]+)([A-Za-zβα])/g,(m,a,z,s)=>[...a].map(unS).join("")+"/"+[...z].map(unB).join("")+s);
-    /* charges after a formula: Ca²⁺ -> Ca2+ ; other superscripts -> ^n */
-    t=t.replace(/([A-Za-z0-9)\]₀-₉]?)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,(m,pre,s)=>{ const p=[...s].map(unS).join("");
-      if(/[+-]$/.test(p)&&/[A-Za-z)\]₀-₉]/.test(pre)) return pre+p.replace(/^1(?=[+-])/,"");
-      return pre+"^"+p; });
-    t=t.replace(/m\^([23])(?![0-9])/g,"m$1");
-    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,unB);
-    return t; }
-
-  /* ---- display ---- */
-  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  function html(text,o={}){
-    let t=esc(o.keep?text:format(text));
-    if(o.fractions) t=fractions(t,!!o.keep);
-    t=t.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g,m=>`<sub>${[...m].map(unB).join("").replace(/-/g,"−")}</sub>`)
-       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,m=>`<sup>${[...m].map(unS).join("").replace(/-/g,"−")}</sup>`);
-    return t.replace(/\n/g,o.keep?'<span style="display:none">\n</span><br>':"<br>"); }
-  /* stacked fractions in calculation setups: (a)/(b), or number-with-unit / number-with-unit.
-     A slash between two units with no number (g/mol, J/g·K, mol/L) stays inline. */
-  const BP=x=>`<span class="cf-bp" style="font-size:1.9em;line-height:1;vertical-align:middle;font-weight:300;margin:0 .03em">${x}</span>`;
-  const HID=x=>`<span class="cf-h" style="display:none">${x}</span>`;
-  const FR=(n,d,keep)=>`<span class="cf-fr" style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em"><span style="padding:0 .2em">${n}</span>${keep?HID("/"):""}<span style="border-top:1.5px solid currentColor;padding:0 .2em;width:100%;text-align:center">${d}</span></span>`;
-  const UNITS=/^(mol|mols|moles?|atm|kpa|mmhg|torr|cal|kcal|kj|g|grams?|kg|kilograms?|mg|milligrams?|ml|milliliters?|millilitres?|l|liters?|litres?|j|joules?|kilojoules?|calories?|k|kelvin|s|sec|seconds?|min|minutes?|h|hr|hrs|hours?|days?|years?|cm|mm|m|km|meters?|metres?|centimeters?|ppm|amu|u|°c|m³|cm³|dm³|atoms?|molecules?|particles?|ions?|units?|electrons?)$/i;
-  const wordy=tok=>/^[A-Za-z]{2,}[.,:;]?$/.test(tok)&&!UNITS.test(tok.replace(/[.,:;]$/,""))&&!/^[A-Z][a-z]?$/.test(tok);
-  const unwrap=x=>{ x=x.trim(); if(/^\(.*\)$/.test(x)){ let d=0, ok=true; for(let i=0;i<x.length;i++){ if(x[i]==="(") d++; else if(x[i]===")"){ d--; if(d===0&&i<x.length-1){ ok=false; break; } } } if(ok) return x.slice(1,-1).trim(); } return x; };
-  /* Fractions (Dec 25 v2). A "/" is a unit slash (g/mol, J/g·K, and/or) when letters touch it on both sides.
-     Any other "/" splits its own term: terms end at operators (x × * · ÷ + −) and at words, so
-     "5.0 g/30.0 g x 100" keeps the 100 outside, and "10 g x (1 mol/44 g)" stacks the factor inside the parentheses.
-     Dates (12/25/2026) and terms with two slashes are left as typed. */
-  const isUnit=(L,R)=>/[A-Za-zΩ°µμ·]$/.test(L)&&/^[A-Za-zΩ°µμ]/.test(R)&&!/[₀-₉⁰¹²³⁴-⁹]$/.test(L);
-  /* split a side into [term, op, term, ...] without regex lookbehind (old Safari can't parse it) */
-  function splitOps(t){ const out=[]; let cur="", i=0;
-    while(i<t.length){ const sp=t.slice(i).match(/^\s+[x×*·÷+−–-]\s+/);
-      if(sp&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+sp[0].length))){ out.push(cur,sp[0]); cur=""; i+=sp[0].length; continue; }
-      const c=t[i], pv=t[i-1]||"", nx=t[i+1]||"";
-      if(c===";"||(c===","&&/\s/.test(nx))){ out.push(cur,c); cur=""; i++; continue; }
-      if("x×*÷+".includes(c)&&/[0-9)\u0002]/.test(pv)&&/[0-9(\u0001]/.test(nx)&&!/^10[⁰¹²³⁴-⁹⁻]/.test(t.slice(i+1))){ out.push(cur,c); cur=""; i++; continue; }
-      cur+=c; i++; }
-    out.push(cur); return out; }
-  function side(t,keep){
-    if(/\d\s*\/\s*\d+\s*\/\s*\d/.test(t)) return t;
-    const store=[]; const ph=x=>{ store.push(x); return "\u0001"+(store.length-1)+"\u0002"; };
-        const unwrapR=x=>{ const y=x.trim(), m=y.match(/^\u0001(\d+)\u0002$/); if(m&&typeof store[+m[1]]==="string"&&/^\(.*\)$/.test(store[+m[1]])) return store[+m[1]].slice(1,-1).trim(); return y; };
-    function term(x,inParen){ const sl=[]; for(let i=0;i<x.length;i++) if(x[i]==="/"&&!isUnit(x.slice(0,i),x.slice(i+1))) sl.push(i);
-      if(sl.length!==1) return null; const i=sl[0]; let L=x.slice(0,i), R=x.slice(i+1);
-      const lt=L.split(/(\s+)/), rt=R.split(/(\s+)/); let a=lt.length; while(a>0&&!wordy(lt[a-1])) a--; let z=0; while(z<rt.length&&!wordy(rt[z])) z++;
-      const pre=lt.slice(0,a).join(""), num=lt.slice(a).join(""), den=rt.slice(0,z).join(""), post=rt.slice(z).join("");
-      if(!num.trim()||!den.trim()) return null; if(inParen&&(pre.trim()||post.trim())) return null;
-      if(keep) return pre+ph({fr:[unwrapK(num),unwrapK(den)]})+post;
-      const ws=num.match(/^\s*/)[0]; return pre+ws+ph({fr:[unwrapR(num),unwrapR(den)]})+(post?" "+post.trim():""); }
-    /* keep mode (math box): every typed character stays in the output, removed ones are hidden, so the caret can be mapped */
-    const unwrapK=x=>{ const m=x.match(/^(\s*)\u0001(\d+)\u0002(\s*)$/); if(m&&typeof store[+m[2]]==="string"&&/^\(.*\)$/.test(store[+m[2]])){ const g=store[+m[2]]; return m[1]+HID("(")+g.slice(1,-1)+HID(")")+m[3]; } return x; };
-    /* parentheses, innermost first */
-    for(let k=0;k<12;k++){ const nt=t.replace(/\(([^()\u0001]*(?:\u0001\d+\u0002[^()\u0001]*)*)\)/g,(m,c)=>{ const f=term(c,true); return f===null? ph(m) : ph({wrap:f}); }); if(nt===t) break; t=nt; }
-    /* top level: split into terms */
-    t=splitOps(t).map((x,j)=>j%2?x:(term(x,false)??x)).join("");
-    const out=x=>x.replace(/\u0001(\d+)\u0002/g,(m,n)=>{ const v=store[+n]; return typeof v==="string"? out(v) : v.wrap!=null? BP("(")+out(v.wrap)+BP(")") : FR(out(v.fr[0]),out(v.fr[1]),keep); });
-    return out(t); }
-  function fractions(t,keep){ return t.split(/(\s*=\s*|\s*→\s*)/).map((x,i)=>i%2?x:side(x,keep)).join(""); }
-
-  /* ---- live boxes ---- */
-  let busy=false;
-  function fix(el){ if(busy||!el||el.dataset.nofmt!=null||el.classList.contains("nofmt")) return;
-    const v=el.value, pos=el.selectionStart==null?v.length:el.selectionStart, f=format(v);
-    if(f===v) return;
-    const np=format(v.slice(0,pos)).length;
-    el.value=f; try{ if(document.activeElement===el) el.setSelectionRange(np,np); }catch(e){}
-    busy=true; try{ el.dispatchEvent(new Event("input",{bubbles:true})); } finally{ busy=false; } }
-  function attach(el,o={}){ if(o.live){ const {live,...rest}=o; attach(el,rest); return mathBox(el); }
-    if(!el||el._cfOn) { if(el&&o.preview&&!el._cfPrev) addPrev(el,o.preview); return el; }
-    el._cfOn=true; el.addEventListener("input",()=>{ if(!busy) fix(el); upd(el); });
-    if(o.preview) addPrev(el,o.preview); fix(el); upd(el); return el; }
-  function addPrev(el,p){ const box=p===true? Object.assign(document.createElement("div"),{className:"cf-preview"}) : p; if(p===true) el.insertAdjacentElement("afterend",box); el._cfPrev=box; }
-  function upd(el){ if(el._cfPrev) el._cfPrev.innerHTML=el.value?html(el.value,{fractions:true}):""; }
-  function attachAll(root,sel){ (root||document).querySelectorAll(sel||'input[type="text"],input:not([type]),textarea').forEach(x=>attach(x)); }
-
-
-  /* ---- math box (Dec 25): fractions stack where the student types ----
-     The real input/textarea stays in place, focused and transparent, on top of a display drawn from its value.
-     Everything else (el.value, input events, Enter, undo, phone keyboards, saving, grading) is unchanged. */
-  let mbCss=false;
-  function mbStyle(){ if(mbCss) return; mbCss=true; const st=document.createElement("style"); st.textContent=
-   ".cf-mb{position:relative;display:inline-block;vertical-align:middle;max-width:100%}"+
-   ".cf-mb>.cf-mb-in{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;color:transparent;background:transparent;caret-color:transparent;font-size:16px;resize:none;z-index:1;cursor:text}"+
-   ".cf-mb-show{box-sizing:border-box;min-height:2.4em;padding:.35em .55em;border:1.5px solid #9fb3ba;border-radius:8px;background:#fff;line-height:1.5;white-space:pre-wrap;word-break:break-word;font:inherit;color:inherit;display:flex;flex-wrap:wrap;align-items:center;align-content:center}"+
-   ".cf-mb.cf-focus .cf-mb-show{border-color:#0b4c5b;box-shadow:0 0 0 3px rgba(64,186,210,.25)}"+
-   ".cf-mb.ok .cf-mb-show{border-color:#2e8b57;background:#eef8f1}.cf-mb.no .cf-mb-show{border-color:#c40000;background:#fbeeee}"+
-   ".cf-mb-show .cf-car{display:inline-block;width:0;height:1.15em;border-left:1.5px solid currentColor;margin-right:-1.5px;vertical-align:middle;animation:cfBlink 1s steps(1) infinite}"+
-   ".cf-mb-show .cf-sel{background:rgba(64,186,210,.35)}"+
-   ".cf-mb-show .cf-ph{color:#8a9aa0}"+".cf-mb-line{display:block;flex:1 1 100%;width:100%;min-width:0}"+
-   "@keyframes cfBlink{50%{opacity:0}}"; document.head.appendChild(st); }
-  const textNodes=root=>{ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), a=[]; let n; while((n=w.nextNode())) a.push(n); return a; };
-  const isHid=n=>!!(n.parentElement&&n.parentElement.closest(".cf-h"));
-  function mathBox(el){ if(!el||el._cfMath) return el; el._cfMath=true; const had=document.activeElement===el; mbStyle(); attach(el);
-    const wrap=document.createElement("span"); wrap.className="cf-mb"; const show=document.createElement("div"); show.className="cf-mb-show"; show.setAttribute("aria-hidden","true");
-    const cs=getComputedStyle(el); const w=el.style.width||(el.offsetWidth?el.offsetWidth+"px":""); if(w) wrap.style.width=w; else wrap.style.width="100%";
-    if(el.tagName==="TEXTAREA"&&el.offsetHeight) show.style.minHeight=el.offsetHeight+"px";
-    show.style.fontSize=Math.max(16,parseFloat(cs.fontSize)||16)+"px"; show.style.textAlign=cs.textAlign;
-    el.parentNode.insertBefore(wrap,el); wrap.appendChild(show); wrap.appendChild(el); el.classList.add("cf-mb-in");
-    const mirror=()=>{ wrap.classList.toggle("ok",el.classList.contains("ok")); wrap.classList.toggle("no",el.classList.contains("no")||el.classList.contains("bad")); };
-    new MutationObserver(mirror).observe(el,{attributes:true,attributeFilter:["class"]});
-    /* map: a click on the display -> index in the value */
-    const idxAt=(x,y)=>{ let node=null, off=0;
-      if(document.caretPositionFromPoint){ const c=document.caretPositionFromPoint(x,y); if(c){ node=c.offsetNode; off=c.offset; } }
-      else if(document.caretRangeFromPoint){ const r=document.caretRangeFromPoint(x,y); if(r){ node=r.startContainer; off=r.startOffset; } }
-      if(!node||!show.contains(node)) return el.value.length;
-      if(node.nodeType!==3){ const kids=[...node.childNodes].slice(0,off); let n2=0; kids.forEach(k=>n2+=(k.textContent||"").replace(/\u200b/g,"").length); const pre=textNodes(show); let tot=0; for(const t of pre){ if(node.contains(t)) break; tot+=t.nodeValue.length; } return Math.min(el.value.length,tot+n2); }
-      let tot=0; for(const t of textNodes(show)){ if(t===node) return Math.min(el.value.length,tot+off); if(!t.parentElement.closest(".cf-car")) tot+=t.nodeValue.length; } return el.value.length; };
-    /* draw: value -> display, with the caret (or selection) put back at its index */
-    const draw=()=>{ const v=el.value, foc=document.activeElement===el && !el.readOnly && !el.disabled;
-      wrap.classList.toggle("cf-focus",foc);
-      if(!v){ show.innerHTML=foc?'<span class="cf-car"></span>':(el.placeholder?`<span class="cf-ph">${esc(el.placeholder)}</span>`:"&#8203;"); return; }
-      show.innerHTML=`<span class="cf-mb-line">${html(v,{fractions:true,keep:true})}</span>`;
-      if(!foc) return;
-      const a=el.selectionStart??v.length, b=el.selectionEnd??a;
-      const nodes=textNodes(show); let tot=0, placed=false;
-      const put=(t,off)=>{ const car=document.createElement("span"); car.className="cf-car";
-        if(isHid(t)){ const h=t.parentElement.closest(".cf-h"); h.parentNode.insertBefore(car, off===0? h : h.nextSibling); }
-        else { const r=t.splitText(off); r.parentNode.insertBefore(car,r); } placed=true; };
-      if(b>a){ /* selection: highlight the chosen characters */
-        for(const t of nodes){ const s0=tot, e0=tot+t.nodeValue.length; tot=e0; if(isHid(t)||e0<=a||s0>=b) continue; const i0=Math.max(a,s0)-s0, i1=Math.min(b,e0)-s0; let mid=t; if(i0>0) mid=t.splitText(i0); if(i1-i0<mid.nodeValue.length) mid.splitText(i1-i0); const sp=document.createElement("span"); sp.className="cf-sel"; mid.parentNode.insertBefore(sp,mid); sp.appendChild(mid); }
-        return; }
-      for(let k=0;k<nodes.length&&!placed;k++){ const t=nodes[k], L=t.nodeValue.length;
-        if(a>=tot&&a<=tot+L){ const last=k===nodes.length-1;
-          if(isHid(t)){ if(a===tot) put(t,0); else if(last) put(t,1); }
-          else put(t,a-tot); }
-        tot+=L; }
-      if(!placed) show.appendChild(Object.assign(document.createElement("span"),{className:"cf-car"})); };
-    el._cfDraw=draw;
-    ["input","keyup","keydown","focus","blur","select","click","mouseup","touchend"].forEach(e=>el.addEventListener(e,()=>setTimeout(draw,0)));
-    document.addEventListener("selectionchange",()=>{ if(document.activeElement===el) draw(); });
-    /* clicks: the transparent box is on top; find where the student clicked in the drawing */
-    el.addEventListener("pointerdown",ev=>{ if(ev.button>0) return; el.style.pointerEvents="none"; const i=idxAt(ev.clientX,ev.clientY); el.style.pointerEvents="";
-      ev.preventDefault(); el.focus(); try{ el.setSelectionRange(i,i); }catch(e){} draw(); });
-    /* up/down: hop between numerator and denominator */
-    el.addEventListener("keydown",ev=>{ if(ev.key!=="ArrowUp"&&ev.key!=="ArrowDown") return; const car=show.querySelector(".cf-car"); if(!car) return; const fr=car.closest(".cf-fr"); if(!fr) return; const r=car.getBoundingClientRect(), part=car.parentElement.closest(".cf-fr>span");
-      const kids=[...fr.children].filter(c=>!c.classList.contains("cf-h")); const target= ev.key==="ArrowDown"? kids[1] : kids[0]; if(!target||target===part) return; const tr=target.getBoundingClientRect();
-      ev.preventDefault(); el.style.pointerEvents="none"; const i=idxAt(Math.min(Math.max(r.left,tr.left+1),tr.right-1),tr.top+tr.height/2); el.style.pointerEvents=""; try{ el.setSelectionRange(i,i); }catch(e){} draw(); });
-    /* value set from code (restored answers, resets) */
-    const proto=Object.getPrototypeOf(el), d=Object.getOwnPropertyDescriptor(proto,"value");
-    if(d&&d.set) Object.defineProperty(el,"value",{configurable:true,get(){ return d.get.call(this); },set(x){ d.set.call(this,x); if(!busy) setTimeout(()=>{ fix(el); draw(); },0); }});
-    /* a box that becomes a math box as the student taps it moves in the page, which drops its focus: give the focus back */
-    if(had&&document.activeElement!==el) el.focus({preventScroll:true});
-    draw(); return el; }
-  const api={format,plain,html,attach,attachAll,fix,mathBox,version:"dec25d"};
-  window.ChemFmt=api; if(window.AS) window.AS.FMT=api;
-})();
-
+/* the autoformatter is autoformat.js, which every page loads before this file */
 /* ---- site hooks (Dec 25): every text box on every page formats as the student types ---- */
 (function(){ const F=window.ChemFmt, A=window.AS; if(!F) return;
-  const ok=t=>(t instanceof HTMLTextAreaElement||(t instanceof HTMLInputElement&&/^(text|search|)$/.test(t.type||"")))&&!t.closest("[data-nofmt],.nofmt")&&!t.readOnly;
-  document.addEventListener("input",ev=>{ const t=ev.target; if(ok(t)) F.fix(t); });
+  if(A) A.FMT=F;
   /* calculation setups: a box with data-fmt-live (or the older data-fmt-preview) becomes a math box: fractions stack where the student types */
   const SEL="textarea[data-fmt-preview],input[data-fmt-preview],textarea[data-fmt-live],input[data-fmt-live]"; const one=el=>F.attach(el,{live:true}); const prev=()=>document.querySelectorAll(SEL).forEach(one);
   if(document.readyState!=="loading") prev(); else document.addEventListener("DOMContentLoaded",prev);
