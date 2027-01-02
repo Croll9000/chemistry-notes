@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}.ds-eq{display:flex;flex-direction:column;align-items:center;gap:12px;margin:14px 0 18px;font-size:21px}.ds-eq>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.ds-eq .mth{white-space:nowrap}@media(max-width:600px){.ds-eq{font-size:18px}}</style>
 <title>Calculations with Significant Figures</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
@@ -56,7 +56,9 @@
     <div class="tile"><h2>Precision of a Calculated Answer</h2></div>
     <div class="body">
       <div class="prose"><p>As we just saw, the significant figures in a measurement tell us how precise it is. However, taking a measurement is often not the last step. We use our measurements in calculations to find other quantities, such as the density of a sample. The answer on a calculator can have a large number of digits, but this does not make it more precise. <span class="kr">A calculated answer cannot be more precise than the least precise measurement used to calculate it</span>.</p>
-<p>For instance, say a sample of copper has a mass of 41.20 grams and a volume of 4.6 milliliters, and we divide to find its density. The calculator shows 8.956521739 g/mL. However, most of these 10 digits come from dividing the two numbers, and they do not tell us anything more about the sample.</p><div class="pr-slot" data-fig="0"></div><p>Therefore, we write down the calculator’s answer first, and then we round it. Since volume, the least precise measurement, has 2 significant figures, we round our answer to the same level of precision, 9.0 g/mL.</p></div><!--/prose-->
+<p>For instance, say a sample of copper has a mass of 41.20 grams and a volume of 4.6 milliliters. To find its density, we divide the mass by the volume.</p>
+<div class="ds-eq"><div><span class="mth">density =</span> <span class="mth"><span class="wf"><span>mass</span><span>volume</span></span></span></div><div><span class="mth">density =</span> <span class="mth"><span class="wf"><span>41.20 g</span><span>4.6 mL</span></span></span> <span class="mth">= 8.956521739 g/mL</span></div></div>
+<p>This is the answer on the calculator. However, most of its 10 digits come from dividing the two numbers, and they do not tell us anything more about the sample.</p><div class="pr-slot" data-fig="0"></div><p>Therefore, we write down the calculator’s answer first, and then we round it. Since volume, the least precise measurement, has 2 significant figures, we round our answer to the same level of precision, 9.0 g/mL.</p></div><!--/prose-->
 <ul><li>A calculated answer <span class="kr">cannot be more precise than the least precise measurement</span> used to calculate it.<div class="xbox"><span class="xtag">Example</span><div class="xbody"><div class="xl">41.20 g ÷ 4.6 mL = 8.956521739 g/mL</div><div class="xl">The volume has 2 significant figures, so the density is 9.0 g/mL.</div></div></div></li><li>Write down the calculator’s answer first, and then the final rounded answer.</li></ul>
       <div class="cr"><span><span class="crl">measurements</span><span class="bx"><span class="mth"><span class="wf"><span>41.20 g</span><span>4.6 mL</span></span></span></span></span>=<span><span class="crl">calculator’s answer</span><span class="bx">8.956521739</span></span>→<span><span class="crl">final rounded answer</span><span class="fin">9.0 g/mL</span></span></div>
     </div>
@@ -192,7 +194,7 @@
 
 <script>window.SITE_MODE="gsites";</script>
 <script src="autoformat.js?v=cc201bf7a9"></script>
-<script src="site.js?v=92e2eb2681"></script>
+<script src="site.js?v=09df57f906"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script>
 <script>(function(){
