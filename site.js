@@ -13908,30 +13908,36 @@ const NU=(()=>{
  const isWord=new RegExp(`^(?:${sp}|-)(?:${word})(?![a-z])`,"i");
  const link=/^(?:and|or|to|is|are|was|were|by|has|have|had|rounds?|stays?|gives?|in|with|than|as|since|because|means?|equals?|becomes?|instead|from|at|on|but|for|when|so|then|which|that|goes|marks?|lines?|comes?|must|would|could|can|cannot|will|does|do|has|itself|too|inside|under|above|below|before|after|beside|through|has|it|we|you|the|an?|if|while|though|even|also|not|only|times|here|there|now|up|down|makes?|tells?|keeps?|moves?|shows?|needs?|counts?|×|→|=)(?![a-z])/i;
  const name=/(?:figures?|steps?|parts?|questions?|examples?|ex\.?|groups?|periods?|levels?|trials?|units?|sections?|rows?|tables?|students?|pages?|labs?|labels?|problems?|samples?|lessons?|version|choice|streak|correct|no\.|january|february|march|april|may|june|july|august|september|october|november|december|STS)[ \u00a0]$/i;
- const val=(s,x)=>{ const t=x[0], a=x.index, after=s.slice(a+t.length), before=s.slice(0,a);
+ const EL=/^[ \u00a0\u2009]*(?:e[⁻\uE002]|(?:[A-Z][a-z]?|\()[\d₀-₉()\uE000-\uE00F]*)+(?![a-z])/;
+ const val=(s,x,cell)=>{ const t=x[0], a=x.index, after=s.slice(a+t.length), before=s.slice(0,a);
   if(/^(1[5-9]|20)\d\ds$/.test(x[0])) return false; // 1790s
+  if(cell&&(/^[1-7]s$/.test(t)||before.endsWith(SUP)||!x[2]&&EL.test(after))) return false; // in a table: the charge 3+, the subshell 1s, and the number in front of a formula (2H₂O). Every other number is a value there, counts too
   if(/notation takes $/.test(before)) return false; // a count of digits
   if(x[2]||isWord.test(after)) return true;
   if(/[.,%…]\d?|[−+]|×|[⁻⁰¹²³⁴-⁹]/.test(t)||t.includes(SUP)) return true;
   if(name.test(before)||/^[A-Za-z’']/.test(after)||/^-[A-Za-z]/.test(after)||/^:\d/.test(after)||/\d:$/.test(before)) return false;
   if(/^(1[5-9]|20)\d\d$/.test(t)) return false;
+  if(cell&&!/^[.)] /.test(after)) return true;
   if(/\($/.test(before)&&/^\)/.test(after)) return false;
   if(!before.trim()&&/^[.)] /.test(after)) return false;
   const n=/^[ \u00a0\u2009]([A-Za-z][A-Za-z’-]*)/.exec(after); return !n||link.test(n[1]); };
- const SKN=SKIP+",.fm-n,.fm-chem,h1,h2,h3,h4,h5,th,header,nav,footer,.tag,.src,.srcs,.refs,.credit,.pcred,.ph-c,.g-score,.score,.score-chip,.cb-deck p,.pn,.s6-fnum,.eb-num,.qn,[data-nonum]";
+ const SKN=SKIP+",.fm-n,.fm-chem,.nz,.calc-n,h1,h2,h3,h4,h5,th,header,nav,footer,.tag,.src,.srcs,.refs,.credit,.pcred,.ph-c,.g-score,.score,.score-chip,.cb-deck p,.pn,.s6-fnum,.eb-num,.qn,[data-nonum]";
  const INL=/^inline/;
  const block=n=>{ let e=n.parentElement; while(e&&e.parentElement&&(INL.test(getComputedStyle(e).display)&&!/^(TD|BUTTON|LI)$/.test(e.tagName)||e.tagName==="SUP"||e.tagName==="SUB")) e=e.parentElement; return e; };
  /* the values in a string, as [start, end]. Values joined by ×, ÷, +, −, = or / are one calculation */
- const find=s=>{ const H=[]; let x; re.lastIndex=0; while(x=re.exec(s)){ if(!x[0]){ re.lastIndex++; continue; } const l=H[H.length-1], gap=l?s.slice(l[1],x.index):"", join=l&&/^[ \u00a0\u2009)]*[×÷+−=\/][ \u00a0\u2009(]*$/.test(gap);
-   if(!join&&!(val(s,x)||/^\/[(\d]/.test(s.slice(x.index+x[0].length)))) continue; const z=x.index+x[0].length; if(join) l[1]=z; else H.push([x.index,z]); }
-  H.forEach(h=>{ const t=s.slice(h[0],h[1]), o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length; if(o===1&&s[h[1]]===")") h[1]++; }); return H; };
+ const find=(s,cell)=>{ const H=[]; let x; re.lastIndex=0; while(x=re.exec(s)){ if(!x[0]){ re.lastIndex++; continue; } const l=H[H.length-1], gap=l?s.slice(l[1],x.index):"", join=l&&/^[ \u00a0\u2009)]*[×÷+−=\/][ \u00a0\u2009(]*$/.test(gap);
+   if(!join&&!(val(s,x,cell)||/^\/[(\d]/.test(s.slice(x.index+x[0].length)))) continue; const z=x.index+x[0].length; if(join) l[1]=z; else H.push([x.index,z]); }
+  H.forEach(h=>{ const t=s.slice(h[0],h[1]), o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length; if(o===1&&s[h[1]]===")") h[1]++; if(cell&&s[h[0]-1]==="("&&s[h[1]]===")"&&o===0){ h[0]--; h[1]++; } }); return H; };
  return {find,SKN,block}; })();
-function nums(root){ const host=root.closest("[data-nums]")||root.querySelector("[data-nums]"); if(!host) return; const top=host.contains(root)?root:host;
+function nums(root){ const host=root.closest("[data-nums]")||root.querySelector("[data-nums]"); if(host) return numsIn(host.contains(root)?root:host);
+  /* a page without data-nums: its tables still have all numbers in one font */
+  const d=root.closest("td"); (d?[d]:root.querySelectorAll("td")).forEach(numsIn); }
+function numsIn(top){
   const G=new Map(), w=document.createTreeWalker(top,5); let t, br=false;
   while(t=w.nextNode()){ if(t.nodeType===1){ if(/^(BR|IMG|INPUT|SELECT|TEXTAREA|svg)$/i.test(t.tagName)) br=true; continue; } if(!t.data) continue; const e=t.parentElement; if(!e||e.closest("svg,script,style")) continue; const b=NU.block(t); if(!G.has(b)) G.set(b,[]); G.get(b).push(br?[t]:t); br=false; }
   G.forEach((L,b)=>{ if(!L.some(n=>/\d/.test((n[0]||n).data))) return; let s=""; const M=[];
    L.forEach(n=>{ if(Array.isArray(n)){ n=n[0]; s+=NO; M.push(null); } const e=n.parentElement, off=e.closest(NU.SKN), up=e.closest("sup"), dn=e.closest("sub,.ssup"); if(off){ s+=NO; M.push(null); return; } if(up&&b.contains(up)){ s+=SUP; M.push(null); } else if(dn&&b.contains(dn)){ s+=SUB; M.push(null); } for(let i=0;i<n.data.length;i++) M.push([n,i]); s+=n.data; });
-   const C=[], H=NU.find(s); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
+   const C=[], H=NU.find(s,!!b.closest("td")); H.forEach(([a,z])=>{ for(let i=a;i<z;i++) if(M[i]) C.push(M[i]); });
    const P=new Map(); C.forEach(([n,i])=>{ const q=P.get(n)||[]; const l=q[q.length-1]; if(l&&l[1]===i) l[1]++; else q.push([i,i+1]); P.set(n,q); });
    P.forEach((q,n)=>q.reverse().forEach(([i,j])=>{ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,j); const e=document.createElement("span"); e.className="fm-n"; e.append(r.extractContents()); r.insertNode(e); })); }); }
 A.fmtNums=nums;
