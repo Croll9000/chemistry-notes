@@ -500,37 +500,9 @@ function makeCode(name, section, score) {
 }
 
 /* ===== Notation: live superscript ===== */
-function supify(str) {
-  let out = '', depth = 0, afterSub = false, subLetter = '', run = '', bracketPos = 0;
-  for (const raw of str) {
-    let ch = raw;
-    if (ch === '^') continue;
-    if (ch === '[') { depth = 1; bracketPos = 0; afterSub = false; run = ''; out += ch; continue; }
-    if (ch === ']') { depth = 0; afterSub = false; run = ''; out += ch; continue; }
-    if (depth) { // noble-gas symbol inside brackets: capitalize correctly
-      if (/[a-z]/i.test(ch)) { ch = bracketPos === 0 ? ch.toUpperCase() : ch.toLowerCase(); bracketPos++; }
-      out += ch; continue;
-    }
-    const supIdx = SUP.indexOf(ch);
-    if (supIdx >= 0) { if (afterSub || run) { run += supIdx; afterSub = false; } out += ch; continue; }
-    if (/[0-9]/.test(ch)) {
-      if (out.endsWith(']')) out += ' ';
-      if (afterSub) { out += SUP[+ch]; run = ch; afterSub = false; continue; }
-      if (run) {
-        const cand = run + ch;
-        if ((subLetter === 'd' || subLetter === 'f') && run === '1' && +cand <= CAP[subLetter]) { out += SUP[+ch]; run = cand; continue; }
-        out += ' ' + ch; run = ''; continue;
-      }
-      out += ch; continue;
-    }
-    if (/[spdf]/i.test(ch) && /[1-7]$/.test(out)) { ch = ch.toLowerCase(); out += ch; afterSub = true; subLetter = ch; run = ''; continue; }
-    afterSub = false; run = '';
-    out += ch;
-  }
-  return out;
-}
+const supify = v => ChemFmt.config(v);   // the rules are in autoformat.js
 function attachSupInput(input) {
-  input.setAttribute('autocomplete', 'off'); input.setAttribute('spellcheck', 'false');
+  input.dataset.nofmt = ''; input.setAttribute('autocomplete', 'off'); input.setAttribute('spellcheck', 'false');
   input.addEventListener('input', () => {
     const pos = input.selectionStart, v = input.value, nv = supify(v);
     if (nv !== v) { const np = supify(v.slice(0, pos)).length; input.value = nv; input.setSelectionRange(np, np); }
@@ -886,7 +858,8 @@ const refresh = makeCompletion(document.getElementById('done'), 'RULE', 'Pauli &
   ready: quiz.allDone() && pDone && hDone, score: quiz.score() + pres.filter(x => x === true).length + hres.filter(x => x === true).length, total: quiz.total + PROUNDS.length + HROUNDS.length,
   remaining: 'Finish Pauli Patrol, the Hund’s Rule game, and all ' + quiz.total + ' questions to unlock your code.' }));
 </script><script>window.SITE_MODE="gsites";</script>
-<script src="site.js?v=eebbebcf8f"></script>
+<script src="autoformat.js?v=cc201bf7a9"></script>
+<script src="site.js?v=96c623f8be"></script>
 <script>/* Wrap each h2 section of an orbital page into a notes card (teal tile + body), like the notes pages */
 (function(){
   var wrap=document.querySelector('.wrap'); if(!wrap) return;

@@ -470,7 +470,7 @@ function quiz(host,Qs,o={}){ styles(); const pick=o.levels!==false, key=o.key||"
   if($(".cb-nav")) $(".cb-nav").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(b&&+b.dataset.i!==cur) go(+b.dataset.i); }); if(pick) $(".cb-lv").addEventListener("click",e=>{ const b=e.target.closest("[data-l]"); if(b&&+b.dataset.l!==at()) toLevel(+b.dataset.l); });
   /* the same wrong answer again is not a new try */
   function check(){ if(!pad) return; const L=pad.get(), r=grade(Q(),L), k=id(); if(r.ok) mem.ok[k]=1; else if(!r.wait){ const now=JSON.stringify(L.map(t=>t.replace(/\s+/g,"")).filter(Boolean)); if(mem.w[k]!==now){ mem.w[k]=now; mem.t[k]=(mem.t[k]||0)+1; const T=mem.s[k]=mem.s[k]||{}; T.at=r.step||0; T[T.at]=(T[T.at]||0)+1; } } keep(); pad.say(r.ok?"good":r.wait?r.right?"good":"ask":"bad",(r.ok?"Correct. ":"")+r.msg,r); nav(); modelBox(r.step); if(o.onCheck) o.onCheck(r,mem.t[k]||0); return r; }
-  $(".cb-check").addEventListener("click",check); show1(); return {go,level:toLevel,check,get pad(){ return pad; }}; }
+  $(".cb-check").addEventListener("click",check); show1(); /* Enter makes a new line here, so only Control and Enter goes on */ if(A.NEXT) A.NEXT(host,{keys:false}); return {go,level:toLevel,check,get pad(){ return pad; }}; }
 const rich=t=>String(t).replace(/ × 10(?=<sup>)/g,"\u00a0×\u00a010").replace(/(\d\.?) (?=(?:[a-zA-Zμ°]{1,3}|kPa|J\/g·K|g\/cm|days)(?![a-zA-Z]))/g,"$1\u00a0").replace(/\{([^}]+)\}/g,(_,f)=>`<span style="white-space:nowrap">${S.chem(f)}</span>`).replace(/->/g,"→");
 const ask=(host,q,o={})=>quiz(host,[q],{levels:false,level:q.level||3,...o});
 /* the questions that belong to one lesson page. They start at Easy */
