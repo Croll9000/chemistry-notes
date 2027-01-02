@@ -445,7 +445,7 @@ C["l-cer#sb"]={p:"Plan an experiment, run it, and write a conclusion from your o
   art:t=>["#c8753d","#c9ced6","#f3dc9a"].map((c,i)=>{ const u=clamp(t*[.22,.16,.05][i]), s=44*(1-.6*u); return box(28+i*108,132,88,40,c)+`<rect x="${f(72+i*108-s/2)}" y="${f(131-s)}" width="${f(s)}" height="${f(s)}" fill="#eef8ff" stroke="${INK}" stroke-width="2.5"/>`; }).join("")};
 
 C["l-convert#builder"]={p:"Convert a measurement by setting up conversion factors so that the units cancel.",
-  art:t=>show(go(t,.2,.7),big(72,112,"5.0 km",26)+big(134,112,"×",26))+show(go(t,1,1.5),big(222,88,"1000 m",26)+`<path d="M168 102H276" stroke="${INK}" stroke-width="3"/>`+big(222,134,"1 km",26))+show(go(t,2,2.4),`<path d="M78 118L112 88M212 140L250 110" stroke="#c40000" stroke-width="4"/>`)+show(go(t,2.6,3),big(318,112,"= ?",26))};
+  art:t=>show(go(t,.2,.7),big(72,112,"5.0 km",26)+big(134,112,"×",26))+show(go(t,1,1.5),big(222,88,"1,000 m",26)+`<path d="M168 102H276" stroke="${INK}" stroke-width="3"/>`+big(222,134,"1 km",26))+show(go(t,2,2.4),`<path d="M78 118L112 88M212 140L250 110" stroke="#c40000" stroke-width="4"/>`)+show(go(t,2.6,3),big(318,112,"= ?",26))};
 C["l-convert#which"]={p:"Choose the conversion factor that cancels the given unit.",
   art:t=>[["60 min","1 h"],["1 h","60 min"]].map((q,i)=>show(go(t,.4+i*.7,.9+i*.7),box(36+i*156,42,132,104,"#e2f4f8")+big(102+i*156,82,q[0],23)+`<path d="M${54+i*156} 95H${150+i*156}" stroke="${INK}" stroke-width="3"/>`+big(102+i*156,126,q[1],23))).join("")+show(go(t,1.9,2.4),big(180,190,"Which one?",22))};
 
@@ -531,10 +531,10 @@ C["l-sigfigs#count"]={p:"Count the significant figures in a measurement.",
   art:lines([["25 mL",38],["25.0 mL",38],["How many?",24]])};
 
 C["l-temp#motion"]={p:"Compare the motion of particles at different temperatures.",
-  art:t=>box(24,36,142,130,"#e3effb")+gas(25,37,140,128,7,t,{v:.25,r:9})+box(194,36,142,130,"#fbe3df")+gas(195,37,140,128,7,t,{v:1,r:9,c:["#E00000"]})+big(95,196,"Cold",19)+big(265,196,"Hot",19)};
+  art:t=>box(24,36,142,130,"#e3effb")+gas(25,37,140,128,7,t,{v:.25,r:9,c:["#7300C3"]})+box(194,36,142,130,"#fbe3df")+gas(195,37,140,128,7,t,{v:1,r:9,c:["#7300C3"]})+big(95,196,"Cold",19)+big(265,196,"Hot",19)};
 C["l-temp#dual"]={p:"Compare the Celsius and Kelvin temperature scales.",
   art:t=>{ const u=.45+.28*Math.sin(t*1.2); return thermo(120,26,116,u)+thermo(240,26,116,u)+big(120,200,"°C",22)+big(240,200,"K",22); }};
-C["l-temp#tconv"]=C["t-temp#conv"];
+C["l-temp#tconv"]=Object.assign({},C["t-temp#conv"],{art:problem("K = °C + 273.15",["25 °C","? K"],34)});
 
 [["g-st","l-measure#station"],["g-sn","l-scinot#conv"],["g-mc","l-metric#mconv"],["g-cnt","l-sigfigs#count"],["g-rd","l-sigcalc#round"],["g-sg","l-sigcalc#sgcalc"],["g-ap","l-accuracy#classify"],["g-pt","l-accuracy#place"],["g-pe","l-accuracy#pepr"],["g-k","l-temp#tconv"],["g-da","l-convert#builder"]].forEach(q=>same("l-practice#"+q[0],q[1]));
 C["l-practice#g-reg"]=Object.assign({},C["practice#g-reg"],{p:"Answer Regents questions about measurement and lab skills."});
