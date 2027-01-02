@@ -39,7 +39,7 @@ const ALSO={C2H3O2:["CH3COO","CH3CO2"],ClO:["OCl"]};
 const ROMAN=["","I","II","III","IV","V","VI","VII"], PRE=["","mono","di","tri","tetra","penta","hexa","hepta","octa","nona","deca"];
 const METAL=e=>e in FIXED||VARY.includes(e), ANION=Object.assign({},IDE); delete ANION.C; delete ANION.H;
 const ionName=e=>POLY[e]?POLY[e][1]:MONO[e]?IDE[e]:EL[e];
-const sub=f=>`<span class="nmb-f">${esc(f).replace(/(?<=[A-Za-z)])\d+/g,"<sub>$&</sub>")}</span>`, ch=q=>(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"), ion=(e,q)=>`<span class="nmb-f">${e.replace(/\d+/g,"<sub>$&</sub>")}<sup>${ch(q)}</sup></span>`, tot=q=>Math.abs(q)+(q>0?"+":"−");
+const sub=f=>`<span class="nmb-f">${esc(f).replace(/([A-Za-z)])(\d+)/g,"$1<sub>$2</sub>")}</span>`, ch=q=>(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−"), ion=(e,q)=>`<span class="nmb-f">${e.replace(/\d+/g,"<sub>$&</sub>")}<sup>${ch(q)}</sup></span>`, tot=q=>Math.abs(q)+(q>0?"+":"−");
 
 /* ================= reading what students type ================= */
 const plain=s=>{ s=String(s||"").replace(/[₀-₉]/g,c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"^"+"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).replace(/⁺/g,"+").replace(/[⁻−‐-―]/g,"-"); return s.replace(/[\s_]/g,"").replace(/[[{]/g,"(").replace(/[\]}]/g,")").replace(/\.$/,"").replace(/\((s|l|g|aq|ℓ)\)$/,""); };

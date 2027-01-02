@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="site.css?v=df755745c6">
 <link rel="stylesheet" href="folds.css?v=30ff604b4e">
+<link rel="stylesheet" href="lewis-builder.css?v=0600887b54">
 <link rel="stylesheet" href="boxes.css?v=1b0f2cd04e">
 </head>
 <body>
@@ -86,6 +87,11 @@
     <div id="ff-host"></div>
   </section>
 
+  <section class="lab" id="namebuild">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Name It or Write Its Formula on Your Own</h3></div>
+    <div class="lab-b"><div id="nb-host"></div></div>
+  </section>
+
     <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -101,6 +107,8 @@
 <script src="site.js?v=bba781b8a3"></script>
 <script src="title-cards.js?v=4d20ced27d"></script>
 <script src="folds.js?v=806e9dbe02"></script><script src="flow.js?v=bbaf68d8e1"></script><script src="flow-examples.js?v=581142e5b6"></script>
+<script src="builder-next.js?v=5350f33c71"></script>
+<script src="name-builder.js?v=ee210acae3"></script>
 <script>(function(){
 
 const A=AS, B=A.U4;
@@ -121,6 +129,7 @@ B.WorkedFlow(A.$("#wf-formula"),"formula",[
  {lab:"sulfur hexafluoride",path:["s","d1","c1","c2","c3","c4"],steps:["Sulfur and fluorine are both nonmetals: <b>covalent</b>.","Write the symbols: S, then F.","No prefix on sulfur = 1 S; hexa- = 6 F.","Do not reduce."],ans:"SF<sub>6</sub>"}]);
 B.FlowNamer(A.$("#fn-host"),{mode:"name"});
 B.FlowNamer(A.$("#ff-host"),{mode:"formula"});
+{ A.NAMES.quiz(A.$("#nb-host"),[{name:"Ionic or Covalent",list:["MgCl2","SCl2","N2O3","FeCl3","CO2","Al2O3","PCl5","CuO","SO3","SnF2","N2O4","K2O"]},{name:"With Polyatomic Ions",list:["NaOH","CaCO3","PCl3","NH4Cl","Cu(NO3)2","CS2","Mg(OH)2","SF6","Al2(SO4)3","Cl2O7","PbI2","Ca3(PO4)2"]}],{key:"b-naming-names"}); }
 A.VocabCheck(A.$("#vc-host"),[{"s": "A compound made of a metal and a nonmetal is named with the ___ rules.", "a": "ionic"}, {"s": "A compound made of two nonmetals is named with ___.", "a": "prefixes"}, {"s": "Roman numerals are used for metals that can form more than one ___.", "a": "charge"}, {"s": "In an ionic formula, the subscripts come from the ___ of the ions.", "a": "charges"}]);
 A.QSet(A.$("#qs"),[
  {type:"mc",stem:"Which compound is named using prefixes?",choices:["K<sub>2</sub>O","CaCl<sub>2</sub>","PCl<sub>3</sub>","Al<sub>2</sub>O<sub>3</sub>"],ans:3,explain:"P and Cl are both nonmetals, so PCl₃ is covalent: phosphorus trichloride. The others start with metals (ionic)."},

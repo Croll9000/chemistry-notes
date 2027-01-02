@@ -111,6 +111,11 @@
     <div id="dw-host"></div>
   </section>
 
+  <section class="lab" id="namebuild">
+    <div class="lab-h"><span class="tag t-prac">Practice</span><h3>Name It or Draw It</h3></div>
+    <div class="lab-b"><div id="nb-host"></div></div>
+  </section>
+
   <section class="lab" id="vocab">
     <div class="lab-h"><span class="tag t-game">Game</span><h3>Words We Need</h3></div>
     <div id="vc-host"></div>
@@ -130,6 +135,7 @@
 <script src="lewis-builder.js?v=483160e3a6"></script>
 <script src="organic-builder.js?v=d20aaaabdd"></script>
 <script src="naming.js?v=fb1fe8514b"></script>
+<script src="name-builder.js?v=ee210acae3"></script>
 <script>(function(){
 
 const A=AS, T=A.U7, S=A.U6, P=A.U3, Z=A.U9, AC=A.U13, AB=A.U11, INK="#1b2328";
@@ -145,6 +151,7 @@ N.tabs(E("wt-name"),[{smi:"CC=CCC"},{smi:"C#CCC"},{smi:"CCCCCC"},{smi:"C=CC"}]);
 N.Game(E("sg-host"),{list:["CCC","CCCC","CCCCC","CCCCCC","CCCCCCC","CCCCCCCC","C=CC","C=CCC","CC=CC","CCC=C","CCC=CC","CC=CCC","CCCC=C","CC=CCCC","CCC=CCC","C#CC","CCC#C","CC#CC","CC#CCC","CCC#CC","CCCC#C","CCC#CCC","CCCCC=CC"]});
 N.draw(E("dr-name"),[{smi:"C#CCC"},{smi:"CC=CCCC"}]);
 N.sources(["Rules for naming: P. Flowers, K. Theopold, R. Langley and W. R. Robinson, <i>Chemistry 2e</i>, OpenStax, Section 20.1."]);
+{ A.NAMES.quiz(A.$("#nb-host"),[{name:"Hydrocarbons",list:["CCC","C=CC","CCCC","CC=CC","CC#CC","CCCCC","C=CCCC","C#CCC","CCCCCC","CC=CCC","CC#CCC","CCC=CCC"].map(f=>"org:"+f)}],{key:"oc-naming-names"}); }
 A.VocabCheck(A.$("#vc-host"),[{"s": "The prefix for a chain of 5 carbons is ___-.", "a": "pent"}, {"s": "The ending for a hydrocarbon with a triple bond is ___.", "a": "-yne"}, {"s": "Number the chain from the end closest to the double or ___ bond.", "a": "triple"}, {"s": "The prefix for 8 carbons is ___-.", "a": "oct"}]);
 A.QSet(A.$("#qs"),[{"type": "mc", "stem": "What is the name of CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>?", "choices": ["butane", "butene", "propane", "pentane"], "ans": 1, "explain": "4 carbons, single bonds."}, {"type": "mc", "stem": "Which is the molecular formula of 2-pentene?", "choices": ["C<sub>5</sub>H<sub>8</sub>", "C<sub>5</sub>H<sub>10</sub>", "C<sub>5</sub>H<sub>12</sub>", "C<sub>2</sub>H<sub>5</sub>"], "ans": 2, "explain": "An alkene, C<sub>n</sub>H<sub>2n</sub>."}, {"type": "mc", "stem": "What is the name of CH≡CCH<sub>2</sub>CH<sub>3</sub>?", "choices": ["1-butene", "1-butyne", "2-butyne", "3-butyne"], "ans": 2, "explain": "Triple bond starting at carbon 1 of a 4-carbon chain."}, {"type": "mc", "stem": "Which name is correct?", "choices": ["3-butene", "4-pentene", "2-hexyne", "1-ethene"], "ans": 3, "explain": "The others are numbered from the wrong end or need no number."}, {"type": "mc", "stem": "A student numbers the chain CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH=CHCH<sub>3</sub> from left to right and names it 4-hexene. What is the correct name?", "choices": ["2-hexene", "3-hexene", "4-hexane", "5-hexene"], "ans": 1, "explain": "From the right end, the double bond starts on carbon 2.", "why": ["", "From the right end, count to the first carbon of the double bond.", "The ending -ane means there are only single bonds.", "A double bond on carbon 5 of 6 would be at the very end. Count from the right."]}, {"type": "cr", "stem": "Draw a structural formula for 3-hexyne.", "parts": ["Structure"], "model": ["CH<sub>3</sub>CH<sub>2</sub>C≡CCH<sub>2</sub>CH<sub>3</sub>: a 6-carbon chain with a triple bond between carbons 3 and 4; every carbon has 4 bonds."], "noCredit": "Placing the triple bond between carbons 2 and 3, or giving a carbon 5 bonds."}]);
 
