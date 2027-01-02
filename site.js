@@ -31778,7 +31778,7 @@ S.RatioPick=function(host){ let done=0;
   const $=r=>g.stage.querySelector(`[data-r="${r}"]`); let cur=null;
   function next(){ g.fresh(); g.msg(""); H.reset(); const e=pickA(S.RXN), all=e.r.concat(e.p); let i=Math.floor(Math.random()*all.length), j; do{ j=Math.floor(Math.random()*all.length); } while(j===i);
     $("eq").innerHTML=S.eqHTML(e); $("ask").innerHTML=`What is the mole ratio of ${S.f(all[i])} to ${S.f(all[j])}?`;
-    const ans=`${e.c[i]}:${e.c[j]}`, back=`${e.c[j]}:${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]}:${e.c[k]}`); }); opts.add(`1:1`); ["1:2","2:1","1:3","3:1","2:3"].forEach(t=>opts.add(t)); const val=t=>{ const [a,b]=t.split(" : "); return a/b; }; const L=A.shuffle([...opts].filter(t=>t===ans||Math.abs(val(t)-val(ans))>1e-9).slice(0,4));
+    const ans=`${e.c[i]}:${e.c[j]}`, back=`${e.c[j]}:${e.c[i]}`, opts=new Set([ans,back]); all.forEach((f,k)=>{ if(k!==i) opts.add(`${e.c[i]}:${e.c[k]}`); }); opts.add(`1:1`); ["1:2","2:1","1:3","3:1","2:3"].forEach(t=>opts.add(t)); const val=t=>{ const [a,b]=t.split(":"); return a/b; }; const L=A.shuffle([...opts].filter(t=>t===ans||Math.abs(val(t)-val(ans))>1e-9).slice(0,4));
     cur={e,i,j,ans}; $("pic").innerHTML="";
     const showPic=()=>{ $("pic").innerHTML=`<div class="r5-pl">${all.map((f,k)=>`${k===e.r.length?`<span class="r5-ar">→</span>`:k?`<span class="r5-op">+</span>`:""}<div class="r5-pc" style="${k===i||k===j?"border:2.5px solid #F28C28;background:#fff8ee":"opacity:.55"}"><div class="r5-pn">${e.c[k]} ${R.pnames(f,e.c[k])}</div>${R.molBox(f,e.c[k],{w:R.ions(f)?150:120,h:90,max:1.3})}</div>`).join("")}</div>`; };
     A.DRILL.choice(g,H,$("o"),{options:L.map(t=>({html:t,v:t,ok:t===ans})),
