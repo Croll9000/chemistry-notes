@@ -524,9 +524,9 @@ C["l-sigcalc#round"]={p:"Round a calculator’s answer to the correct place.",
 C["l-sigcalc#sgcalc"]={p:"Calculate an answer and round it to the correct number of significant figures.",
   art:t=>show(go(t,.3,.8),big(180,70,"4.52 × 2.1",34))+show(go(t,1.2,1.7),big(180,122,"= 9.492",32,{c:"#7a868d"}))+show(go(t,2.2,2.7),big(180,178,"= ?",34))};
 C["l-sigfigs#hl"]={p:"Use the Atlantic-Pacific Rule to count the significant figures in a measurement.",
-  art:t=>"0.00450".split("").map((d,i)=>{ const X=[66,96,126,167,208,249,290][i], h=i>=4&&t>1+(i-4)*.6; return (h?`<rect x="${X-19}" y="66" width="38" height="72" rx="4" fill="#ffe28a"/>`:"")+big(X,122,d,56); }).join("")};
+  art:t=>`<g transform="translate(9 11) scale(.855)">${AS.LABEQ.usaMap().g}</g>`+"0.00450".split("").map((d,i)=>{ const X=80.5+i*31, h=i>=4&&t>1+(i-4)*.6; return (d==="."?"":`<rect x="${X-14.500}" y="87" width="29" height="46" rx="5" fill="${h?"#ffe28a":"#fff"}" stroke="${h?"#b98a00":"#c8d3d8"}" stroke-width="2"/>`)+big(X,120,d,29); }).join("")};
 C["l-sigfigs#tap"]={p:"Identify the significant digits in a measurement.",
-  art:t=>"30.20".split("").map((d,i)=>{ const h=t>.8+i*.5&&i!==2; return `<rect x="${64+i*47}" y="60" width="42" height="78" rx="4" fill="${h?"#bfe8cc":"#fff"}" stroke="${i===2?"none":INK}" stroke-width="2.5"/>`+big(85+i*47,118,d,48); }).join("")};
+  art:t=>"30.20".split("").map((d,i)=>{ const h=t>.8+i*.5&&i!==2; return `<rect x="${64+i*47}" y="60" width="42" height="78" rx="4" fill="${h?"#ffe28a":"#fff"}" stroke="${i===2?"none":INK}" stroke-width="2.5"/>`+big(85+i*47,118,d,48); }).join("")};
 C["l-sigfigs#count"]={p:"Count the significant figures in a measurement.",
   art:lines([["25 mL",38],["25.0 mL",38],["How many?",24]])};
 
