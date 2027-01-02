@@ -12025,6 +12025,53 @@ const K={
   for(const a of [.045,.375,.78]){ const x=w*a, q=w*.17, y=h*.2, k=h*.34; g+=R(x-5,y-5,q+10,k+10,"#a3b7d2",3)+R(x,y,q,k,gl)+L(`M${F(x+q/2)} ${F(y)}v${F(k)}M${F(x)} ${F(y+k*.5)}h${F(q)}`,"#a3b7d2",3.500); }
   const pipe=(y,t,c,hi,lo)=>R(0,y,w,t,c)+R(0,y+t*.15,w,t*.2,hi)+R(0,y+t*.72,w,t*.28,lo)+[.24,.5,.74].map(a=>R(w*a-7,y-3,14,t+6,lo,3)+R(w*a-7,y-1,14,t*.35,c,3)).join(""); g+=pipe(h*.05,h*.05,"#e8c3a2","#f2d9c2","#d9ae8a")+pipe(h*.122,h*.032,"#93bfae","#b3d5c8","#7dac9a");
   g+=R(0,gy-h*.1,w,h*.1,"#96aed0")+R(0,gy-h*.1-4,w,4,"#d9e4f3")+R(0,gy,w,h-gy,m.lin([[0,"#c9cdd6"],[1,"#aab1bf"]]))+R(0,gy,w,3,"#8b95a8"); return g+P(`M0 ${F(h*.93)}H${w}V${F(h*.965)}H0Z`,"#ecd48a"); },
+ /* outdoors: sky, clouds and hills. ground = how far down the grass begins */
+ outdoors(m,w,h,o){ const sx=o.sunX||.13, gy=o.ground||h*.82; let g=R(0,0,w,h,m.lin([[0,"#86ccf4"],[.62,"#cfedfb"],[1,"#effaff"]])); if(o.sun!==false) g+=E(w*sx,h*.13,h*.27,h*.27,m.rad([[0,"#fffbe6",.9],[.25,"#fff9dc",.5],[1,"#ffffff",0]]))+E(w*sx,h*.13,h*.058,h*.058,"#ffe066");
+  g+=(o.clouds||[[.07,.5,.95],[.37,.07,.8],[.66,.36,.85]]).map(([a,b,k])=>cloud(w*a,h*b,k*h/440,.96)).join("");
+  g+=P(`M0 ${F(gy-h*.16)}Q${F(w*.14)} ${F(gy-h*.27)} ${F(w*.32)} ${F(gy-h*.15)}T${F(w*.68)} ${F(gy-h*.2)}T${w} ${F(gy-h*.13)}V${h}H0Z`,"#b5dcd0");
+  g+=P(`M0 ${F(gy-h*.05)}Q${F(w*.2)} ${F(gy-h*.14)} ${F(w*.45)} ${F(gy-h*.06)}T${w} ${F(gy-h*.1)}V${h}H0Z`,"#9dd39a");
+  g+=(o.trees||[[.05,-.045,.62],[.1,-.055,.5],[.78,-.06,.62],[.84,-.065,.78]]).map(([a,b,k])=>treeS(w*a,gy+h*b,k*h/440,"#62b36b","#7cc67c","#9a7550")).join("");
+  g+=P(`M0 ${F(gy)}Q${F(w*.3)} ${F(gy-h*.06)} ${F(w*.6)} ${F(gy-h*.015)}T${w} ${F(gy-h*.03)}V${h}H0Z`,m.lin([[0,"#8bd06d"],[1,"#5fae50"]]))+L(`M${F(w*.06)} ${F(gy+h*.05)}q${F(w*.06)} ${F(-h*.016)} ${F(w*.13)} ${F(-h*.016)}M${F(w*.56)} ${F(gy+h*.085)}q${F(w*.07)} ${F(-h*.012)} ${F(w*.15)} ${F(-h*.006)}`,"#a6e086",4,.8);
+  return g; },
+ /* a garage: a board with tools on the wall and a workbench */
+ garage(m,w,h,o){ const top=o.top||h*.74, bx=w*.28, bw=w*.44, by=h*.08, bh=h*.3; let g=R(0,0,w,h,m.lin([[0,"#f3e6d8"],[1,"#e8d3bf"]]))+R(0,top-h*.17,w,h*.17,"#a9c3cf")+R(0,top-h*.17-5,w,5,"#dbe8ee");
+  g+=R(bx,by,bw,bh,"#dcbb93",6,`stroke="#c9a47a" stroke-width="2"`); let d=""; for(let y=by+h*.045;y<by+bh-4;y+=h*.045) for(let x=bx+h*.045;x<bx+bw-4;x+=h*.045) d+=`M${F(x)} ${F(y)}h.01`; g+=L(d,"#c39c70",3,.8);
+  const T=(x,k,s)=>`<g transform="translate(${F(bx+bw*x)} ${F(by+bh*.16)}) scale(${F(k*h/400)})" opacity=".78">${s}</g>`, c="#8fa5b2", a="#cf8672", b="#7ea6b8";
+  g+=T(.13,1,R(-4,16,8,62,a,4)+R(-19,0,38,19,c,5))+T(.345,1,P("M3 48L-11 -2Q-2 2 9 44Z",c)+P("M-3 48L11 -2Q2 2 -9 44Z","#a3b6c1")+L("M5 46Q12 54 12 60M-5 46Q-12 54 -12 60",a,7)+`<ellipse cx="-13" cy="71" rx="8.500" ry="11" fill="none" stroke="${a}" stroke-width="6.500"/><ellipse cx="13" cy="71" rx="8.500" ry="11" fill="none" stroke="${a}" stroke-width="6.500"/><circle cx="0" cy="45" r="4" fill="#f3e6d8"/>`)+T(.56,1,R(-2.500,34,5,46,c,2)+R(-7,0,14,36,b,6))+T(.8,1,P("M-58 24L20 10V56L"+[...Array(9)].map((_,i)=>`${F(20-i*8.700)} ${F(55-i*1.900)}L${F(13-i*8.700)} ${F(63-i*1.900)}`).join("L")+"L-58 39Z",c)+L("M-50 27L14 16","#c3d0d8",3)+P("M14 10Q14 3 21 3H33Q43 3 44 13L48 52Q49 64 38 64H27Q14 64 14 52ZM25 19Q23 19 23 22V43Q23 49 28 49H33Q37 49 36.500 44L34.500 24Q34 19 30 19Z",a,'fill-rule="evenodd"'));
+  const sh=(x,y,q)=>R(x+8,y+7,5,14,"#a9876a")+R(x+w*.2-13,y+7,5,14,"#a9876a")+R(x,y,w*.2,8,"#c9a47a",2)+q; g+=sh(w*.04,h*.33,R(w*.055,h*.33-46,34,46,"#a9c9a4",4)+R(w*.055,h*.33-30,34,12,"#dcebd6")+R(w*.115,h*.33-34,38,34,"#e2b48e",4)+R(w*.182,h*.33-40,26,40,"#9fbfd2",4))+sh(w*.76,h*.33,R(w*.78,h*.33-28,66,28,"#d99a88",4)+R(w*.78+26,h*.33-34,14,6,"#b97a69",2)+R(w*.885,h*.33-42,30,42,"#a7b6d6",4)+R(w*.885,h*.33-30,30,10,"#dbe2f2"));
+  return g+table(m,w,h,top,{a:"#d9a873",b:"#c48d56",f:"#a06d3c",hi:"#e6bf90",grain:"#b27c47",line:"#96653a",fe:o.fe}); },
+ /* a forest: a row of trees far away, whole trees nearer, and two big trees at the sides that frame the open middle */
+ forest(m,w,h,o){ const gy=o.ground||h*.74, u=h/400; let g=R(0,0,w,h,m.lin([[0,"#c6e7ee"],[.7,"#eef7dd"]]))+E(w*.47,h*.3,w*.36,h*.46,m.rad([[0,"#fffde0",.95],[1,"#fffde0",0]]));
+  /* the leaves of a tree: one soft shape, a lighter part toward the sun, and a few strokes for leaves */
+  const crown=(Q,a,b,c,t)=>(Q=Q.map(([x,y,r])=>[x*side,y,r]),side<0?"<g transform=\"scale(-1 1)\">":"<g>")+Q.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${a}"/>`).join("")+Q.map(([x,y,r])=>`<circle cx="${F(x-r*.14)}" cy="${F(y-r*.16)}" r="${F(r*.8)}" fill="${b}"/>`).join("")+(c?Q.map(([x,y,r])=>L(`M${F(x-r*.62)} ${F(y-r*.18)}q${F(r*.06)} ${F(-r*.3)} ${F(r*.34)} ${F(-r*.42)}`,c,t||3.500)).join(""):"")+"</g>"; let side=1;
+  const at=(x,y,s,q,f)=>`<g transform="translate(${F(x)} ${F(y)}) scale(${F(s*u*(f?-1:1)*100)/100} ${F(s*u*100)/100})">${q}</g>`;
+  /* far away */
+  let d=`M0 ${F(gy)}V${F(gy-62*u)}`; const n=Math.ceil(w/(52*u)); for(let i=0;i<n;i++){ const q=w/n, k=.5+.14*((i*3)%4); d+=`a${F(q*.52)} ${F(q*k)} 0 0 1 ${F(q)} 0`; } g+=P(d+`V${F(gy)}Z`,"#bfe0bd");
+  /* whole trees */
+  const tree=(a,b,c,t,t2)=>P("M-7 2Q-4 -30 -5 -62H5Q4 -30 8 2Z",t)+P("M1 2Q2 -30 1 -62H5Q4 -30 8 2Z",t2)+L("M-1 -44L-15 -60M1 -50L14 -66",t,4.500)+crown([[-24,-74,20],[22,-76,21],[0,-98,26],[-2,-72,19]],a,b,c);
+  g+=[[.16,.6],[.295,.52],[.42,.5],[.575,.48],[.705,.56],[.84,.62]].map(([x,k])=>at(w*x,gy-5*u,k,tree("#b9dfb3","#c6e6c0","","#c6bca0","#bbb092"))).join("");
+  g+=at(w*.235,gy+1,.95,tree("#a5d29f","#b8deaf","","#b9a88c","#a99779"))+at(w*.345,gy-3*u,.62,tree("#b0d8aa","#c1e3b9","","#c0b296","#b2a386"))+at(w*.655,gy-3*u,.66,(side=-1,tree)("#b0d8aa","#c1e3b9","","#c0b296","#b2a386"),1)+at(w*.765,gy+1,1,tree("#a5d29f","#b8deaf","","#b9a88c","#a99779"),1);
+  g+=P(`M0 ${F(gy-h*.02)}Q${F(w*.25)} ${F(gy-h*.06)} ${F(w*.5)} ${F(gy-h*.02)}T${w} ${F(gy-h*.03)}V${h}H0Z`,"#b3d9a0");
+  /* the big trees: a trunk with roots and bark, two branches, and leaves that reach past the edge */
+  const big=()=>P("M-34 8Q-16 0 -15 -40Q-13 -120 -17 -210H17Q12 -120 15 -42Q17 -2 38 8Q20 6 13 2Q4 10 -6 3Q-16 8 -34 8Z","#a98c6c")+P("M4 5Q7 -90 5 -210H17Q12 -120 15 -42Q17 -2 38 8Q20 6 13 2Q8 6 4 5Z","#95785a")+L("M8 -138Q34 -150 46 -182M-10 -120Q-30 -134 -40 -160","#a98c6c",11)+L("M-7 -30V-52M-5 -78V-104M-9 -118V-130M1 -56V-74M2 -18V-32","#8b6f52",2.600,.7)+crown([[-52,-196,44],[56,-206,42],[-16,-226,56],[30,-250,50],[4,-184,34]],"#7dbb7c","#93cb8d","#b5dfaa",5);
+  g+=at(w*.055,gy+10*u,1,(side=1,big()))+at(w*.95,gy+10*u,1.060,(side=-1,big()),1);
+  const fern=(x,k)=>`<g transform="translate(${F(x)} ${F(gy+h*.03)}) scale(${F(k*h/400)})">`+P("M0 0Q-34 -12 -44 -40Q-14 -32 0 0Q-16 -34 -8 -58Q12 -34 0 0Q8 -36 36 -46Q32 -14 0 0Z","#8fc887")+`</g>`;
+  g+=P(`M0 ${F(gy+h*.012)}Q${F(w*.3)} ${F(gy-h*.028)} ${F(w*.6)} ${F(gy+h*.012)}T${w} ${F(gy)}V${h}H0Z`,m.lin([[0,"#9fce7e"],[1,"#7bb064"]]))+fern(w*.155,.72)+fern(w*.855,.8);
+  return g+L(`M${F(w*.05)} ${F(h*.91)}q${F(w*.06)} ${F(-h*.018)} ${F(w*.13)} ${F(-h*.01)}M${F(w*.79)} ${F(h*.93)}q${F(w*.07)} ${F(-h*.016)} ${F(w*.15)} ${F(-h*.006)}`,"#bfe3a0",4,.8); },
+ /* a doctor's office: a wall with a chart, a cabinet and a clean counter */
+ clinic(m,w,h,o){ const top=o.top||h*.78; let g=R(0,0,w,h,m.lin([[0,"#dff3ec"],[1,"#c6e6dc"]]))+R(0,top-h*.2,w,h*.2,"#a9d5ca")+R(0,top-h*.2-5,w,5,"#eef9f5");
+  const x=w*.06,y=h*.09,q=h*.3,k=h*.42; g+=R(x,y,q,k,"#ffffff",5,`stroke="#b4d8cf" stroke-width="2"`)+P("M0 24C-34 2 -24 -24 -9 -23Q-2 -22 0 -14Q2 -22 9 -23C24 -24 34 2 0 24Z","#f0a9a4",`transform="translate(${F(x+q/2)} ${F(y+k*.33)}) scale(${F(h/330)})"`)+L(`M${F(x+q*.14)} ${F(y+k*.74)}h${F(q*.2)}l${F(q*.07)} ${F(-k*.09)}l${F(q*.1)} ${F(k*.18)}l${F(q*.08)} ${F(-k*.13)}l${F(q*.05)} ${F(k*.04)}h${F(q*.22)}`,"#9cc7dc",3.500);
+  /* the cabinet: two open shelves with bottles, a first aid box, bandages, a jar of cotton and towels */
+  const cw=Math.min(w*.25,h*.5), cx=w*.96-cw, cy=h*.07, S=cw/200;
+  const X=(x,y,s,f)=>P(`M${x-s} ${y-s*3}H${x+s}V${y-s}H${x+s*3}V${y+s}H${x+s}V${y+s*3}H${x-s}V${y+s}H${x-s*3}V${y-s}H${x-s}Z`,f);
+  const bot=(x,y,a,H,f,f2)=>R(x+a*.2,y-H-9,a*.6,9,"#ffffff",2,`stroke="#c3d6da" stroke-width="1.500"`)+R(x,y-H,a,H,f,5)+R(x+a*.7,y-H+3,a*.3,H-3,f2,4)+R(x,y-H*.66,a,H*.4,"#fdfefe")+R(x+a*.2,y-H*.52,a*.6,3,"#b9cdd3",1.500);
+  const roll=(x,y,r)=>`<circle cx="${x}" cy="${y-r}" r="${r}" fill="#fbf3e6" stroke="#dcccb2" stroke-width="2"/><circle cx="${x}" cy="${y-r}" r="${r*.55}" fill="none" stroke="#dcccb2" stroke-width="2"/><circle cx="${x}" cy="${y-r}" r="${r*.18}" fill="#c9b595"/>`;
+  g+=`<g transform="translate(${F(cx)} ${F(cy)}) scale(${+S.toFixed(3)})">`+R(0,0,200,154,"#f8fcfb",7,`stroke="#a5cdc3" stroke-width="2.500"`)+R(10,10,180,134,"#cfe7e6",3)+R(10,10,180,7,"#b9d8d6")
+   +bot(22,72,24,36,"#f2b582","#e5a36d")+bot(54,72,20,28,"#9dbfe4","#88add6")+R(88,36,54,36,"#7fc4ab",5)+R(106,29,18,10,"none",4,`stroke="#68ae95" stroke-width="4"`)+R(88,64,54,8,"#6db499",3)+X(115,51,3.600,"#ffffff")+bot(154,72,24,40,"#b9b1e0","#a69dd3")
+   +R(10,72,180,8,"#ffffff")+R(10,80,180,5,"#b3d3d1")
+   +[["#f3b9bd",0],["#fbe3b2",1],["#a9cdea",2]].map(([f,i])=>R(20,144-11*(i+1),56,11,f,5.500)+R(20,144-11*(i+1)+7,56,2,"#6f8f99",1,`opacity=".18"`)).join("")+roll(95,144,13)+roll(122,144,13)
+   +R(143,104,36,40,"#eef8fb",6,`stroke="#a9cbd6" stroke-width="2"`)+[[152,135],[163,136],[171,133],[156,124],[167,123]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#ffffff" stroke="#d9e6ea" stroke-width="1.200"/>`).join("")+R(140,97,42,9,"#9dbfe4",3)+`</g>`;
+  return g+table(m,w,h,top,{a:"#f6f5f1",b:"#dfe3e2",f:"#9fc3bd",hi:"#ffffff",line:"#a9bcb8",fe:o.fe}); },
  /* under the sea: light from the surface, rocks far away and sand */
  sea(m,w,h,o){ const gy=o.ground||h*.78; let g=R(0,0,w,h,m.lin([[0,"#9fe0ec"],[.45,"#58b3d6"],[1,"#3f8fc0"]])); g+=[[.1,.06,.16],[.28,.05,.12],[.47,.07,.2],[.7,.05,.14]].map(([a,q,k])=>P(`M${F(w*a)} 0H${F(w*(a+q))}L${F(w*(a+q+k+.06))} ${F(gy)}H${F(w*(a+k))}Z`,m.lin([[0,"#ffffff",.34],[1,"#ffffff",0]]))).join("");
   g+=P(`M0 ${F(gy-h*.22)}Q${F(w*.06)} ${F(gy-h*.34)} ${F(w*.13)} ${F(gy-h*.2)}Q${F(w*.2)} ${F(gy-h*.1)} ${F(w*.3)} ${F(gy-h*.06)}T${F(w*.62)} ${F(gy-h*.05)}Q${F(w*.76)} ${F(gy-h*.1)} ${F(w*.84)} ${F(gy-h*.26)}Q${F(w*.91)} ${F(gy-h*.36)} ${w} ${F(gy-h*.24)}V${h}H0Z`,"#4798bf");
@@ -17122,4 +17169,35 @@ EQ.CASTS=new Set(Object.keys(EQ.CAST));
 [...EQ.CASTS].forEach(k=>{ const f=EQ[k]; if(typeof f!=="function"||f.cast) return; EQ[k]=Object.assign(function(...a){ const it=f.apply(this,a); if(it&&it.g) try{ it.nm=k; }catch(e){} return it; },f,{cast:1}); });
 /* the picture of one object shows the shadow. The size of the picture stays the same, and the shadow may reach past its right edge */
 { const svg=EQ.svg; EQ.svg=(it,o={})=>{ if(!it||!it.nm||o.shadow===false||!EQ.CASTS.has(it.nm)) return svg(it,o); const c=EQ.castOn(it,it.nm,EQ.CAST); return svg({...it,g:`<g data-cast="${c.x.toFixed(0)},${it.w.toFixed(0)}"></g>`+c.g,sht:null},o); }; }
+})();
+
+(()=>{ const EQ=window.AS&&AS.LABEQ; if(!EQ) return; const INK="#3b332e", F=x=>+(+x).toFixed(1), CL=v=>Math.max(0,Math.min(1,+v||0)); let no=0;
+const st=m=>m?` stroke="${INK}" stroke-width="${F(2.2*m)}" stroke-linejoin="round" stroke-linecap="round"`:"";
+const p=(d,f,m=1)=>`<path d="${d}" fill="${f}"${st(m)}/>`, l=(d,c,w,a=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${a<1?` opacity="${a}"`:""}/>`, b=(x,y,w,h,r,f,m=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${st(m)}/>`, e=(x,y,a,c,f,m=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${c}" fill="${f}"${st(m)}/>`;
+const TX=(x,y,t,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="${s}" fill="${c}">${t}</text>`, OT=(t,c,w)=>t.replace("<text",`<text stroke="${c}" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke"`), sh=(x,y,a,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${c}" fill="#1b2328" opacity=".18"/>`;
+const clip=(d,q)=>{ const i="vb"+(EQ.zb=(EQ.zb||0)+1); return `<clipPath id="${i}"><path d="${d}"/></clipPath><g clip-path="url(#${i})">${q}</g>`; }, RR=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+/* one soft part: C = light, middle, dark. t = height of the light top, u = height of the dark underside. more = anything painted on it */
+const B=(d,C,m=1.250,t=4,u=6,more="")=>clip(d,p(d,C[0],0)+`<path d="${d}" fill="${C[1]}" transform="translate(${F(t*.3)} ${t})"/><path d="${EQ.obx(d,u)}${d}" fill-rule="evenodd" fill="${C[2]}" transform="translate(${F(-u*.35)} ${-u})"/>`+more)+p(d,"none",m), BR=(x,y,w,h,r,C,m,t,u,more)=>B(RR(x,y,w,h,r),C,m,t,u,more);
+const YE=["#ffe272","#ffc21a","#e09000"], OR=["#ffc46b","#ff9a1f","#d96f00"], GY=["#7d8b9a","#4d5966","#333c47"], DK=["#5d6976","#39424d","#262d36"], ST=["#f7fbff","#cbd8e5","#93a5b9"], WH=["#ffffff","#eef4fa","#c3d2e2"], BL=["#7db4ff","#2f7bee","#1b4fb0"], RD=["#ff8d8a","#f03e3e","#b3202a"], GL=["#e9f8ff","#a4defb","#79c5ef"], BS=["#fff0b0","#ffcf3f","#d99a00"], WD=["#e2954a","#b9681f","#7a3f10"];
+const bar=(d,c,w,o=3.600)=>l(d,INK,w+o)+l(d,c,w), win=(d,x,y,h=20)=>B(d,GL,1.100,3,3,`<path d="M${x} ${y+h}L${x+h*.62} ${y}H${F(x+h*1.060)}L${F(x+h*.44)} ${y+h}Z" fill="#fff" opacity=".85"/>`);
+/* a wheel: tire with blocks of tread, a dark ring, a rim with bolts, and a round cap */
+const wheel=(x,y,r,C=ST,n=20,o={})=>{ const at=(q,a)=>`${F(x+q*Math.cos(a))} ${F(y+q*Math.sin(a))}`, T=o.turn||0, k=o.rim||.56; let d=""; for(let i=0;i<n;i++){ const a=i*2*Math.PI/n+T*Math.PI/180, s=Math.PI/n; d+=`${i?"L":"M"}${at(r,a-s*.55)}L${at(r,a+s*.55)}L${at(r*.945,a+s*.78)}L${at(r*.945,a+s*1.220)}`; } d=n?d+"Z":`M${F(x-r)} ${y}A${r} ${r} 0 1 1 ${F(x+r)} ${y}A${r} ${r} 0 1 1 ${F(x-r)} ${y}Z`;
+  let g=clip(d,p(d,"#2b333c",0)+e(x-r*.05,y-r*.07,r*.93,r*.93,"#414c58",0)+e(x,y,r*.76,r*.76,"#2b333c",0))+p(d,"none",1.250)+`<g${T?` transform="rotate(${F(T)} ${x} ${y})"`:""}>`+l(Array.from({length:n},(_,i)=>{ const a=i*2*Math.PI/n; return `M${at(r*.8,a)}L${at(r*.89,a)}`; }).join(""),"#8a98a7",F(Math.max(1.400,r*.055)))+"</g>";
+  const R=r*k; g+=e(x,y,F(R),F(R),C[2],1.100)+e(F(x-R*.05),F(y-R*.08),F(R*.86),F(R*.86),C[1],0)+`<path d="M${F(x-R*.72)} ${F(y-R*.2)}A${F(R*.76)} ${F(R*.76)} 0 0 1 ${F(x+R*.1)} ${F(y-R*.76)}" fill="none" stroke="${C[0]}" stroke-width="${F(R*.16)}" stroke-linecap="round"/>`;
+  if(o.spokes) g+=`<g transform="rotate(${F(T)} ${x} ${y})">`+Array.from({length:o.spokes},(_,i)=>{ const a=(i/o.spokes*2-.5)*Math.PI; return bar(`M${x} ${y}L${F(x+R*.74*Math.cos(a))} ${F(y+R*.74*Math.sin(a))}`,o.sc||"#7d8b9a",r*.13,3.400); }).join("")+"</g>"; else if(!o.plain) g+=Array.from({length:8},(_,i)=>{ const a=i*Math.PI/4+.39+T*Math.PI/180; return e(F(x+R*.63*Math.cos(a)),F(y+R*.63*Math.sin(a)),F(R*.095),F(R*.095),INK,0); }).join("");
+  return g+e(x,y,F(R*.32),F(R*.32),o.cap||"#4d5966",1)+e(F(x-R*.09),F(y-R*.1),F(R*.1),F(R*.1),"#ffffff",0); };
+/* a red pickup truck, seen from the side. In its bed are the fan that fills a balloon and the rolled-up balloon. c = color of the truck, load = false: an empty bed. turn = degrees the wheels have turned */
+EQ.crewTruck=(o={})=>{ const C=o.c||RD, Y=89, W0=250, Bd="M8 80V55Q8 48 15 48H117V27Q117 13 131 13H158Q168 13 174 21L192 46Q212 47.500 226 52Q238 56 238 68V80Q238 88 230 88H217A23 23 0 0 0 171 88H77A23 23 0 0 0 31 88H16Q8 88 8 80Z";
+  let g=[54,194].map(x=>sh(x,105.500,22,3)).join("");
+  if(o.load!==false){ /* the fan: a cage, three blades and a motor in the middle */
+   g+=bar("M27 50L31 38M57 50L53 38",ST[1],2.600)+e(42,27,20,20,GY[1],1.200)+e(42,27,15.500,15.500,ST[0],1)+[0,1,2].map(i=>`<g transform="rotate(${i*120+15} 42 27)">${p("M42 27Q34 22 37 14.500Q43 11.500 47 15.500Q47 22 42 27Z",BL[1],.8)}</g>`).join("")+e(42,27,4,4,YE[1],.95);
+   /* the balloon, rolled up and tied with two straps */
+   g+=BR(69,24,42,32,12,BL,1.150,4,6)+bar("M81 25V50M99 25V50",YE[1],3,3); }
+  g+=[54,194].map(x=>p(`M${x-23} 89A23 23 0 1 1 ${x+23} 89Z`,"#262d36",.9)).join("")+BR(3,74,20,11,4.500,ST,1,2,3)+BR(225,74,21,11,4.500,ST,1,2,3);
+  g+=B(Bd,C,1.200,3.500,0,`<path d="M0 79.500H250V96H0Z" fill="${C[2]}"/>`)+BR(5,44,113,8.500,3.500,C,1.050,2.500,2.500);
+  g+=win("M130 20.500H155Q162 20.500 166 26L178 42.500Q180 46 176 46H130Q126 46 126 42V24.500Q126 20.500 130 20.500Z",133,23,20);
+  g+=l("M117 54V82M173 53V68",INK,1.800)+bar("M128 57H138",WH[0],2.100,2.800)+BR(173,38.500,12,10,4,C,1,2,2.500);
+  g+=BR(8,56,9,14,3,RD,1,2,3).replace(/#f03e3e/g,"#ff6b5e")+B("M237.500 64V69.500H227Q219 69.500 219.500 62.500Q220 57 226 57H231Q236.500 59 237.500 64Z",["#fffbe0","#ffe680","#e8b72c"],1,2,2);
+  g+=l("M24 60H104","#ffd0cf",2.400)+l("M200 52Q210 53 218 55.500","#ffd0cf",2.400)+[54,194].map(x=>wheel(x,Y,16.500,ST,0,{plain:1,rim:.62,cap:"#8b98a6",turn:o.turn})).join("");
+  const w=o.w||W0, k=w/W0; return {g:k===1?g:`<g transform="scale(${+k.toFixed(4)})">${g}</g>`,w,h:110*k,pts:{base:[124*k,105.500*k]}}; };
 })();
